@@ -184,7 +184,11 @@ Later the same day the ten visitors went to real computers three more times, and
 - **GIMP lost a click.** Whoever clicks on the photo and presses OK 0.3 seconds later can be too quick for a busy computer. The box stayed open and the teacher said nothing. Now the teacher at least answers the click on the photo.
 - **"Nothing changed", and a moment later "The pink is gone".** The teacher gave GIMP three seconds, but counted them from the click on the visitor's side. With 2.4 seconds for a message and its answer, hardly any of it was left for GIMP. Now the page asks for the picture as it was three seconds after the click, and that question travels the same line as the click.
 
-A fourth surprise was the check's own fault. It clicked on a piece of sea that lies right at the border between "that's it" and "too warm", so a slightly rougher picture turned the answer around. I first wanted to move the border. Then I worked out what a click on every fourth dot of the photo would do: one good click in six on the sails lies near it, so the border stayed and the check now clicks where the sea is plainly blue.
+In the evening the first visitor with the teacher's voice on went to a real computer, and met one more:
+
+- **The undo button cut the teacher short.** Whoever listens and holds Undo hears each step named, and the next step waits for the end of the sentence. But the page began a new sentence and looked for the end of the old one in the same moment, so now and then the next step came at once: "The sea tilts ag…". Now it looks once more first. A pretend computer answers so evenly that this never showed there, so a unit test plays it through with answers of every speed.
+
+Another surprise was the check's own fault. It clicked on a piece of sea that lies right at the border between "that's it" and "too warm", so a slightly rougher picture turned the answer around. I first wanted to move the border. Then I worked out what a click on every fourth dot of the photo would do: one good click in six on the sails lies near it, so the border stayed and the check now clicks where the sea is plainly blue.
 
 In the last full run on 25 December, 62 of the 65 passed at once. My own line needed up to ten seconds for a request that day, and the other three met a computer that came too late or a break at the wrong moment. On a better line they passed twice.
 

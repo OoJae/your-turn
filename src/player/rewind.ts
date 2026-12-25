@@ -23,7 +23,7 @@ export class Rewind {
 
   /** Call this for every look at the screen. It speaks only about what the photo already shows, so a slow line can't make it wrong. */
   look(screen: Pixels, pink: boolean, now = performance.now()) {
-    const photo = part(screen, CANVAS), shows = undoneSteps(screen, this.signs), since = now - this.at;
+    const photo = part(screen, CANVAS), shows = undoneSteps(screen, this.signs), since = now - this.at, said = this.say;
     if (!this.last || difference(photo, this.last) > STILL) this.changed = now;
     this.last = photo;
     const answered = this.changed > this.at, done = this.settled(this.at);
@@ -39,7 +39,8 @@ export class Rewind {
       this.pinkSince = pink ? (this.pinkSince ?? this.steps) : undefined;
       this.say = this.pinkSince === undefined ? YOURS : UNDONE[Math.min(this.steps - this.pinkSince, UNDONE.length - 2)];
     } else if (this.steps && done && pink) { this.undone = true; this.say = UNDONE.at(-1)!; } // nothing left to undo
-    if (!this.undone && this.steps < MOST && since > BACK && !this.busy() && (!this.steps || (shows && shows !== this.from) || done)) this.go("z", shows, now);
+    // A new sentence first: the voice begins it only after this look, so `busy` can't know of it yet.
+    if (!this.undone && this.steps < MOST && since > BACK && this.say === said && !this.busy() && (!this.steps || (shows && shows !== this.from) || done)) this.go("z", shows, now);
   }
   private go(key: "z" | "y", shows: number, now: number) {
     this.press(key); this.steps += key === "z" ? 1 : -1; this.at = now; this.from = shows;

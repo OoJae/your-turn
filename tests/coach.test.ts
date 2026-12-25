@@ -108,8 +108,8 @@ test("screens are compared dot by dot, and a part can be left out or looked at a
 });
 
 /** GIMP's history, seen through a line that answers after `lag` ms. The visitor's own steps come after the teacher's four.
- *  Like the real one it draws in pieces with a pause in between, which once fooled the button. `zoomed`: the visitor moved the photo, so nothing is familiar. */
-function gimp(lag: number, { own = 0, zoomed = false } = {}) {
+ *  Like the real one it draws in pieces with a pause in between, which once fooled the button. `zoomed`: the visitor moved the photo, so nothing is familiar. `talk`: the voice is on, and needs so many ms for a sentence. */
+function gimp(lag: number, { own = 0, zoomed = false, talk = 0 } = {}) {
   const W = 1280, H = 720, screen = (i: number) => plain(i * 42, W, H), history = Array.from({ length: 5 + own }, (_, i) => screen(Math.max(1, i))), top = history.length - 1;
   if (!zoomed) for (let y = HAIR.y + 10; y < HAIR.y + 20; y++) history[0].data.fill(200, (y * W + HAIR.x) * 4, (y * W + HAIR.x + HAIR.w) * 4);
   const known = [3, 2, 1].map(screen), signs = signsFrom(known[0], [...known, zoomed ? known[2] : history[0]]); // after one, two, three and four undos
@@ -119,18 +119,25 @@ function gimp(lag: number, { own = 0, zoomed = false } = {}) {
   const rewind = new Rewind((key) => {
     keys.push(key); const next = Math.max(0, Math.min(top, step + (key === "z" ? -1 : 1))); if (next === step) return;
     step = next; [0, 200, 600].forEach((ms, i) => due.push([now + lag + ms, next, i * 240, (i + 1) * 240]));
-  }, signs, (moment) => now >= moment + 1500 + lag);
+  }, signs, (moment) => now >= moment + 1500 + lag, () => now < until);
+  let until = 0; const cut: string[] = []; // with the voice on: when the sentence is over, and which ones were cut short
   const at = () => history.findIndex((h) => !difference(h, shows, undefined, 0));
   const run = (ms: number, held: boolean) => {
     rewind.hold(held, now);
     for (const end = now + ms; now < end; now += 200) {
       for (due.sort((a, b) => a[0] - b[0]); due.length && due[0][0] <= now;) { const [, step, from, to] = due.shift()!; shows.data.set(history[step].data.subarray(from * W * 4, to * W * 4), from * W * 4); }
       rewind.look(shows, shows.data[(SAIL[1] * W + SAIL[0]) * 4] < 4 * 42, now);
-      if (said.at(-1) !== rewind.say) { said.push(rewind.say); const n = UNDONE.indexOf(rewind.say); if (n >= 0 && !zoomed) expect(at()).toBe(3 - n); } // never ahead of the picture
+      if (said.at(-1) !== rewind.say) { if (talk && rewind.say) { if (now < until) cut.push(said.at(-1)!); until = now + talk; } said.push(rewind.say); const n = UNDONE.indexOf(rewind.say); if (n >= 0 && !zoomed) expect(at()).toBe(3 - n); } // never ahead of the picture
     }
   };
-  return { run, keys, said, at, top, rewind };
+  return { run, keys, said, cut, at, top, rewind };
 }
+test("whoever listens hears each step to its end, however late the picture comes", () => {
+  for (const lag of [40, 800, 1200, 4000]) {
+    const g = gimp(lag, { talk: 1900 }); g.run(600, false); g.run(16_000 + 5 * lag, true);
+    expect(g.said).toEqual(["", ...UNDONE]); expect(g.cut, `${lag} ms late`).toEqual([]);
+  }
+}, 20_000);
 test("holding the button undoes the teacher's four steps one by one, and letting go does them all again", () => {
   for (const lag of [40, 1200, 4000]) { // next door, a bad line, a terrible one
     const g = gimp(lag);

@@ -95,7 +95,10 @@ class Visitor {
   async press(name: string) { const b = this.page.getByRole("button", { name }); await (this.finger ? b.tap() : b.click()); }
   async place([x, y]: Spot): Promise<Spot> { const r = (await this.page.locator(".screen").boundingBox())!; return [r.x + (x / 1280) * r.width, r.y + (y / 720) * r.height]; }
   async click(spot: Spot) { const at = await this.place(spot); await (this.finger ? this.page.touchscreen.tap(...at) : this.page.mouse.click(...at)); }
-  async drag(from: Spot, to: Spot) { const m = this.page.mouse; await m.move(...(await this.place(from))); await m.down(); await m.move(...(await this.place(to)), { steps: 8 }); await m.up(); }
+  async drag(from: Spot, to: Spot) { const m = this.page.mouse; await m.move(...(await this.place(from))); await m.down();
+    if (process.env.REAL) for (let i = 1; i < 8; i++) { await m.move(...(await this.place([from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8]))); await this.page.waitForTimeout(40); } // as fast as a quick hand. A real desktop misses a drag that is over in a few ms.
+    await m.move(...(await this.place(to)), { steps: 8 }); await m.up();
+  }
   /** The same with a finger, which holds still for a moment before it lets go. */
   async swipe(from: Spot, to: Spot) {
     const line = await this.page.context().newCDPSession(this.page), [a, b] = await this.place(from), [c, d] = await this.place(to), touch = (type: "touchStart" | "touchMove" | "touchEnd", k = 0) => line.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: a + (c - a) * k, y: b + (d - b) * k }] });
@@ -126,7 +129,7 @@ class Visitor {
       return all.filter(({ w, at }, i) => { const k = spoken.slice(n).findIndex((s: { says: string }) => w.startsWith(s.says)); if (k >= 0) n += k + 1; return k < 0 && (all[i + 1]?.at ?? performance.now()) - at > 1200; }).map(({ w }) => w);
     });
     if (left.length) throw new Error(`the voice left out: ${left.join(" / ")}`);
-    const news = ["Hold on.", UNDONE.at(-1)!, OWN.yours(false), OWN.saving]; // the computer is there, this visitor lets go of the button or clicks at once, and the photo is ready
+    const news = ["Hold on.", "Your click is on its way.", "Your tap is on its way.", UNDONE.at(-1)!, OWN.yours(false), OWN.saving]; // the computer is there, the answer is there, this visitor lets go of the button or clicks at once, and the photo is ready
     const cut = await this.page.evaluate((news) => (window as any).spoken.filter((s: { says: string; cut?: boolean }) => s.cut && !news.some((n) => s.says.startsWith(n))).map((s: { says: string }) => s.says), news);
     if (cut.length) throw new Error(`the voice was cut short: ${cut.join(" / ")}`);
   }
@@ -382,8 +385,8 @@ const checks: Check[] = [
       const roll = await v.page.locator(".credits").innerText(); if (!/an AI voice, \d\d sentences/.test(roll)) throw new Error(`the voice is not in the credits: ${roll}`);
     },
   },
-  {
-    name: "the teacher's voice on a phone, switched on and off in the turn", voice: "turn", phone: true, says: [opening(true), DONE, TAP, KEPT],
+  ...[["the teacher's voice on a phone, switched on and off in the turn", false], ["the teacher's voice on a phone, in Safari's engine", true]].map(([name, safari]) => ({
+    name, safari, voice: "turn", phone: true, says: [opening(true), DONE, TAP, KEPT],
     play: async (v) => {
       const number = () => v.page.evaluate(() => (window as any).spoken.length);
       if (await number()) throw new Error("the teacher speaks before anybody asked for it");
@@ -391,7 +394,7 @@ const checks: Check[] = [
       await v.press("AI voice on"); const before = await number(); if (!(await v.page.evaluate(() => (window as any).voice.paused))) throw new Error("the voice goes on after it was switched off");
       await v.hears(TAP); await v.page.waitForTimeout(900); await v.click(OK); await v.hears(KEPT); await v.page.waitForTimeout(1200); if ((await number()) !== before) throw new Error("the teacher goes on speaking");
     },
-  },
+  }) as Check),
   { name: "a restless mouse and a double click", says: [TURN, DONE], dots: 1, play: async (v) => { await v.click(SAIL); await v.roam(3000); await v.click(SAIL); await v.click(SAIL); await v.roam(5000); } },
   { name: "a click that gets lost", lines: ["deaf"], says: [TURN, NOTHING, DONE], dots: 1, play: async (v) => { await v.click(SAIL); await v.roam(3000); await v.hears(NOTHING, 3000); await v.click(SAIL); await v.hears(DONE); } },
   { name: "a thin line", lines: ["thin"], says: [TURN, SLOW, DONE], dots: 1, play: async (v) => { await v.click(SAIL); await v.roam(3000); await v.hears(DONE); await v.roam(3000); } },

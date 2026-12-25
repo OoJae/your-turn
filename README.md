@@ -2,7 +2,7 @@
 
 **A how-to video you can click inside.** The film stops, and the computer in it is yours, at exactly that second.
 
-**Try it: https://its-your-turn.pages.dev** (no sign-in, no sound, works on a phone)
+**Try it: https://its-your-turn.pages.dev** (no sign-in, works on a phone, silent until you switch the sound on)
 
 ![The film stops. A click on the sail in the film turns the pink photo blue-grey, because it is a real computer now.](docs/your-turn.gif)
 
@@ -54,6 +54,10 @@ The nearest things I know:
 
 It runs every visitor's computer. A desktop is saved while it runs, and comes back with GIMP still open, two to three seconds after a visitor asks ([spike/1-freeze.ts](spike/1-freeze.ts), [convex/daytona.ts](convex/daytona.ts)). The visitor's address opens one port, and the computer can't reach the internet.
 
+## What AssemblyAI does
+
+It is the teacher's voice, an AI voice, and the page says so. All 124 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
+
 ## Measured, not promised
 
 | What | Result | Try it yourself |
@@ -63,8 +67,8 @@ It runs every visitor's computer. A desktop is saved while it runs, and comes ba
 | 40 at once, on real computers, without Convex | 40 of 40 | `LESSON=1 bun spike/us.ts us 40 19,19,19,19,19,40` |
 | Live screen against the film | 350 of 350 checks matched | `bun spike/7-replay.ts us` |
 | Two visitors vanished without a word | Noticed after 50 s, computers wiped | `bun run real-crowd 19 2` |
-| 65 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own | 65 of 65, on pretend computers | `bun run browser` |
-| The same on real computers, for 10 of them | 10 of 10, after I fixed six faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
+| 68 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on | 68 of 68, on pretend computers | `bun run browser` |
+| The same on real computers, for 11 of them | 11 of 11, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
 | One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
 
 Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).
@@ -72,7 +76,6 @@ Speeds were measured by a helper computer in the US, beside the machines. Add yo
 ## What it can't do yet
 
 - **There is one lesson.** Everything is built for more: a lesson is one script ([lessons/old-photo.ts](lessons/old-photo.ts)), one saved computer and one film.
-- **The teacher doesn't speak.** You read what the teacher says.
 - **It runs on free credit.** There are about 200 turns a day, two for each browser. After that you get the film and the recording. The page always says which of the two you're in.
 - **All computers are in the US.** From Lagos, where I built it, one message and its answer take 0.2 s on a good line and 3 s on a bad one, so far away a click feels slower.
 - **Firefox and real phones are checked less.** The tests use Chrome and Safari's engine with a phone's screen and touch.
@@ -92,7 +95,7 @@ For real computers you need a free Convex account and a Daytona key. [.env.local
 ```
 bun run test        # the rules: line, ledger, limits, teacher, colours
 bun run check       # types
-bun run browser     # 65 visitors in hidden browsers
+bun run browser     # 68 visitors in hidden browsers
 ```
 
 | Folder | What is in it |

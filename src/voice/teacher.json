@@ -1,0 +1,2092 @@
+{
+ "by": "AssemblyAI",
+ "voice": "aai-hoyt",
+ "model": "assemblyai-tts-1-1",
+ "lines": {
+  "Watch first. Then the computer in the film is yours.": {
+   "id": "15658c9b57",
+   "ms": 3561,
+   "words": [
+    80,
+    480,
+    1200,
+    1440,
+    1760,
+    2080,
+    2240,
+    2400,
+    2720,
+    2880
+   ]
+  },
+  "Watch first. Then you try it yourself.": {
+   "id": "c2d2a2ab4a",
+   "ms": 2608,
+   "words": [
+    80,
+    480,
+    1120,
+    1360,
+    1600,
+    1760,
+    2240
+   ]
+  },
+  "This photo is from 1973. These sails were white.": {
+   "id": "4470706186",
+   "ms": 4250,
+   "words": [
+    0,
+    166,
+    566,
+    806,
+    1846,
+    2726,
+    3046,
+    3526,
+    3766
+   ]
+  },
+  "Time turned everything pink. This is GIMP, a free photo program.": {
+   "id": "6231430947",
+   "ms": 5146,
+   "words": [
+    80,
+    480,
+    800,
+    1440,
+    2480,
+    2640,
+    3040,
+    3520,
+    3680,
+    4000,
+    4480
+   ]
+  },
+  "A hair is stuck to the old slide. I paint clean water over it.": {
+   "id": "9206ffaaa3",
+   "ms": 4331,
+   "words": [
+    0,
+    171,
+    571,
+    731,
+    971,
+    1131,
+    1291,
+    1691,
+    2411,
+    2651,
+    2971,
+    3371,
+    3771,
+    4011
+   ]
+  },
+  "The sea tilts. I draw along the horizon and press Straighten.": {
+   "id": "23c774e913",
+   "ms": 4334,
+   "words": [
+    16,
+    176,
+    576,
+    1376,
+    1616,
+    2016,
+    2256,
+    2416,
+    3056,
+    3296,
+    3776
+   ]
+  },
+  "Then I cut off the black edges.": {
+   "id": "1bb76f587c",
+   "ms": 1904,
+   "words": [
+    0,
+    113,
+    353,
+    593,
+    753,
+    993,
+    1233
+   ]
+  },
+  "Now the pink. In the Colors menu, I open Levels.": {
+   "id": "230bbbeeb9",
+   "ms": 3799,
+   "words": [
+    80,
+    320,
+    480,
+    1440,
+    1600,
+    1760,
+    2160,
+    2560,
+    2800,
+    3120
+   ]
+  },
+  "I press “linear”. Without it, the photo goes nearly black.": {
+   "id": "b57d9e9e46",
+   "ms": 4276,
+   "words": [
+    0,
+    198,
+    518,
+    1558,
+    2038,
+    2358,
+    2518,
+    2998,
+    3318,
+    3798
+   ]
+  },
+  "I drag the white triangle left. Brighter, but still pink.": {
+   "id": "91db7e03b8",
+   "ms": 3782,
+   "words": [
+    0,
+    141,
+    461,
+    621,
+    861,
+    1501,
+    2221,
+    2701,
+    3021,
+    3341
+   ]
+  },
+  "I take the grey dropper. It needs something that should be white or grey.": {
+   "id": "30a3010d3e",
+   "ms": 4376,
+   "words": [
+    80,
+    320,
+    560,
+    720,
+    1040,
+    1760,
+    1920,
+    2320,
+    2640,
+    2880,
+    3040,
+    3280,
+    3600,
+    3840
+   ]
+  },
+  "This photo from 1973 has gone pink. One click on something white brings it back.": {
+   "id": "cb333f5557",
+   "ms": 5795,
+   "words": [
+    0,
+    261,
+    661,
+    1701,
+    1941,
+    2181,
+    2421,
+    3381,
+    3701,
+    3861,
+    4101,
+    4501,
+    4821,
+    5141,
+    5381
+   ]
+  },
+  "Your turn. Click the big sail. Yes, in the video.": {
+   "id": "eb05f21d5b",
+   "ms": 3483,
+   "words": [
+    0,
+    181,
+    901,
+    1061,
+    1221,
+    1541,
+    2181,
+    2581,
+    2741,
+    2901
+   ]
+  },
+  "Your click is on its way. The connection is slow.": {
+   "id": "d0e7dca615",
+   "ms": 3471,
+   "words": [
+    0,
+    263,
+    663,
+    823,
+    983,
+    1303,
+    1863,
+    2183,
+    2583,
+    2903
+   ]
+  },
+  "Kept. Now hold the button below, and watch everything we did go backwards.": {
+   "id": "79a8843034",
+   "ms": 5240,
+   "words": [
+    160,
+    1120,
+    1520,
+    1760,
+    1920,
+    2320,
+    2640,
+    2800,
+    3120,
+    3680,
+    3840,
+    4240,
+    4480
+   ]
+  },
+  "That took my settings back too. Start again for a fresh computer.": {
+   "id": "f3645fb61f",
+   "ms": 4286,
+   "words": [
+    0,
+    204,
+    444,
+    604,
+    1084,
+    1324,
+    2524,
+    2844,
+    3084,
+    3164,
+    3324,
+    3804
+   ]
+  },
+  "The box is in front of the big sail. Drag it away by its top bar.": {
+   "id": "1f36a97043",
+   "ms": 4439,
+   "words": [
+    0,
+    151,
+    391,
+    631,
+    791,
+    951,
+    1111,
+    1271,
+    1591,
+    2391,
+    2631,
+    2871,
+    3111,
+    3271,
+    3591,
+    3911
+   ]
+  },
+  "The box closed, and your colours went with it. Start again for a fresh computer.": {
+   "id": "78f4a49c50",
+   "ms": 4748,
+   "words": [
+    0,
+    144,
+    544,
+    1024,
+    1184,
+    1344,
+    1744,
+    1984,
+    2144,
+    2944,
+    3264,
+    3504,
+    3664,
+    3824,
+    4224
+   ]
+  },
+  "Nothing changed yet. Try the big sail on the left.": {
+   "id": "19c46f4002",
+   "ms": 3547,
+   "words": [
+    80,
+    480,
+    880,
+    1760,
+    2000,
+    2160,
+    2400,
+    2720,
+    2880,
+    3040
+   ]
+  },
+  "It moves, because it’s a real window. Now click the big sail.": {
+   "id": "139431eb93",
+   "ms": 4549,
+   "words": [
+    0,
+    164,
+    644,
+    884,
+    1124,
+    1204,
+    1604,
+    2724,
+    3364,
+    3604,
+    3684,
+    4004
+   ]
+  },
+  "That took the pink away too.": {
+   "id": "584ea02668",
+   "ms": 1615,
+   "words": [
+    0,
+    193,
+    433,
+    593,
+    913,
+    1153
+   ]
+  },
+  "The pink is gone. Now press OK in the box to keep your colours.": {
+   "id": "9cd4755a72",
+   "ms": 4261,
+   "words": [
+    0,
+    140,
+    380,
+    620,
+    1260,
+    1660,
+    2220,
+    2460,
+    2540,
+    2700,
+    3020,
+    3180,
+    3420,
+    3660
+   ]
+  },
+  "OK is out of sight now. Drag the box back until you see it.": {
+   "id": "1b2042aa4c",
+   "ms": 3876,
+   "words": [
+    160,
+    480,
+    640,
+    800,
+    1040,
+    1360,
+    1840,
+    2160,
+    2320,
+    2640,
+    3040,
+    3200,
+    3440,
+    3520
+   ]
+  },
+  "You did that. Fifty years of pink, gone.": {
+   "id": "fcf539b394",
+   "ms": 3282,
+   "words": [
+    0,
+    204,
+    444,
+    1004,
+    1404,
+    1724,
+    1964,
+    2684
+   ]
+  },
+  "That changed the colours too. Now try the big sail.": {
+   "id": "a91c1590a7",
+   "ms": 3569,
+   "words": [
+    80,
+    320,
+    720,
+    880,
+    1280,
+    2080,
+    2400,
+    2560,
+    2720,
+    3040
+   ]
+  },
+  "You picked something red, so the photo went green. Try the big sail.": {
+   "id": "302ab524b9",
+   "ms": 4523,
+   "words": [
+    0,
+    159,
+    479,
+    879,
+    1359,
+    1519,
+    1679,
+    1999,
+    2319,
+    3279,
+    3519,
+    3679,
+    3999
+   ]
+  },
+  "Nearly. That bit of sail isn’t clean white. So the photo came out too warm. Try an empty part of the big one.": {
+   "id": "cc4a5dcec7",
+   "ms": 7964,
+   "words": [
+    80,
+    880,
+    1120,
+    1280,
+    1520,
+    1840,
+    2160,
+    2560,
+    3280,
+    3440,
+    3600,
+    4000,
+    4160,
+    4480,
+    4800,
+    5840,
+    6160,
+    6400,
+    6800,
+    6960,
+    7120,
+    7280,
+    7520
+   ]
+  },
+  "That spot was never white or grey. So the photo came out too warm. Try the big sail.": {
+   "id": "52ecf93358",
+   "ms": 6157,
+   "words": [
+    0,
+    299,
+    539,
+    859,
+    1179,
+    1419,
+    1579,
+    2299,
+    2539,
+    2699,
+    3099,
+    3259,
+    3579,
+    3899,
+    4859,
+    5179,
+    5339,
+    5659
+   ]
+  },
+  "That side lies in blue shade. So the photo came out too warm. Try the big sail.": {
+   "id": "156e876944",
+   "ms": 5911,
+   "words": [
+    80,
+    400,
+    800,
+    1040,
+    1280,
+    1680,
+    2480,
+    2640,
+    2800,
+    3200,
+    3360,
+    3680,
+    4000,
+    4640,
+    4960,
+    5120,
+    5440
+   ]
+  },
+  "The sea isn’t grey, it’s blue. So the photo came out too warm. Try the big sail.": {
+   "id": "a4e0e96e1f",
+   "ms": 6266,
+   "words": [
+    0,
+    141,
+    381,
+    861,
+    1261,
+    1581,
+    2381,
+    2541,
+    2701,
+    3101,
+    3341,
+    3661,
+    3901,
+    4941,
+    5261,
+    5421,
+    5741
+   ]
+  },
+  "Now drag the box by its top bar. No video lets you do that.": {
+   "id": "a46f080382",
+   "ms": 4654,
+   "words": [
+    160,
+    560,
+    800,
+    960,
+    1280,
+    1440,
+    1760,
+    2080,
+    2880,
+    3200,
+    3600,
+    3840,
+    4000,
+    4240
+   ]
+  },
+  "It’s a real window on a real computer. Press OK in it to keep your colours.": {
+   "id": "bfdbde5379",
+   "ms": 5182,
+   "words": [
+    0,
+    183,
+    343,
+    663,
+    1143,
+    1303,
+    1463,
+    2023,
+    2903,
+    3383,
+    3543,
+    3703,
+    3943,
+    4103,
+    4343,
+    4583
+   ]
+  },
+  "Now press OK in the box to keep your colours.": {
+   "id": "dd51e772aa",
+   "ms": 2689,
+   "words": [
+    0,
+    211,
+    691,
+    931,
+    1011,
+    1171,
+    1571,
+    1731,
+    1891,
+    2131
+   ]
+  },
+  "The pink is back. Click the big sail again.": {
+   "id": "46a0c5fede",
+   "ms": 2625,
+   "words": [
+    0,
+    124,
+    284,
+    604,
+    1164,
+    1404,
+    1484,
+    1804,
+    2204
+   ]
+  },
+  "And the hair. That’s how it looked. Let go to bring it all back.": {
+   "id": "1ddf37de41",
+   "ms": 4114,
+   "words": [
+    0,
+    89,
+    249,
+    1129,
+    1369,
+    1529,
+    1769,
+    2329,
+    2649,
+    2889,
+    3049,
+    3209,
+    3369,
+    3689
+   ]
+  },
+  "One click, and all that pink is gone.": {
+   "id": "c1f5b3bb78",
+   "ms": 2596,
+   "words": [
+    80,
+    400,
+    800,
+    1040,
+    1280,
+    1520,
+    1760,
+    2000
+   ]
+  },
+  "There it is again, your own version.": {
+   "id": "9100bf18e6",
+   "ms": 2011,
+   "words": [
+    0,
+    122,
+    282,
+    602,
+    842,
+    1082,
+    1402
+   ]
+  },
+  "Which photo shall we bring back?": {
+   "id": "0efd2f571f",
+   "ms": 1930,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1200,
+    1440
+   ]
+  },
+  "I can’t open that one. Try a JPG or a PNG.": {
+   "id": "0fe6a459e9",
+   "ms": 4083,
+   "words": [
+    0,
+    67,
+    467,
+    787,
+    1027,
+    1507,
+    1747,
+    1907,
+    2867,
+    2947,
+    3107
+   ]
+  },
+  "Your photo is on its way into GIMP.": {
+   "id": "3838ab3246",
+   "ms": 2326,
+   "words": [
+    0,
+    166,
+    646,
+    806,
+    966,
+    1286,
+    1686,
+    1926
+   ]
+  },
+  "GIMP is starting again for you. That can take 20 seconds.": {
+   "id": "50a548087a",
+   "ms": 3863,
+   "words": [
+    160,
+    480,
+    720,
+    1200,
+    1440,
+    1600,
+    2160,
+    2400,
+    2560,
+    2800,
+    3200
+   ]
+  },
+  "Your computer is on its way. Your photo goes straight in.": {
+   "id": "4351304281",
+   "ms": 3872,
+   "words": [
+    0,
+    400,
+    800,
+    1040,
+    1120,
+    1440,
+    2000,
+    2320,
+    2720,
+    3120,
+    3360
+   ]
+  },
+  "More had changed than I can take back, so your photo goes in once more.": {
+   "id": "75ff5f1e3e",
+   "ms": 4709,
+   "words": [
+    80,
+    400,
+    640,
+    1040,
+    1200,
+    1440,
+    1600,
+    1920,
+    2560,
+    2800,
+    3040,
+    3440,
+    3680,
+    3920,
+    4240
+   ]
+  },
+  "Your turn. Click something in it that should be white or grey.": {
+   "id": "4e3b41761b",
+   "ms": 3642,
+   "words": [
+    0,
+    216,
+    936,
+    1256,
+    1576,
+    1736,
+    1896,
+    2056,
+    2216,
+    2456,
+    2856,
+    3096
+   ]
+  },
+  "That was beside your photo. Click something in it.": {
+   "id": "5fb67185bb",
+   "ms": 2698,
+   "words": [
+    0,
+    127,
+    527,
+    767,
+    927,
+    1647,
+    1887,
+    2207,
+    2367
+   ]
+  },
+  "The box closed. No harm done, I’ll open it again.": {
+   "id": "16a9fd6b69",
+   "ms": 3696,
+   "words": [
+    0,
+    124,
+    524,
+    1404,
+    1644,
+    1964,
+    2284,
+    2604,
+    2844,
+    3244
+   ]
+  },
+  "That took my settings back too. I’ll set them again.": {
+   "id": "fb6693927b",
+   "ms": 3040,
+   "words": [
+    0,
+    151,
+    391,
+    631,
+    1111,
+    1351,
+    1751,
+    2071,
+    2231,
+    2551
+   ]
+  },
+  "One step back, and the grey dropper once more.": {
+   "id": "04bceb930f",
+   "ms": 2772,
+   "words": [
+    80,
+    400,
+    720,
+    960,
+    1120,
+    1280,
+    1600,
+    2000,
+    2320
+   ]
+  },
+  "Kept. Now save your photo.": {
+   "id": "8648b30202",
+   "ms": 2312,
+   "words": [
+    19,
+    899,
+    1299,
+    1539,
+    1779
+   ]
+  },
+  "GIMP is saving it.": {
+   "id": "a3eecd04f0",
+   "ms": 1437,
+   "words": [
+    160,
+    480,
+    720,
+    1120
+   ]
+  },
+  "Your time is nearly up, so I’m saving it for you.": {
+   "id": "6a0073dcb8",
+   "ms": 3057,
+   "words": [
+    0,
+    273,
+    593,
+    753,
+    1153,
+    1393,
+    1553,
+    1873,
+    2273,
+    2433,
+    2593
+   ]
+  },
+  "There it is. Slide to compare.": {
+   "id": "7bebd15ca2",
+   "ms": 2264,
+   "words": [
+    22,
+    182,
+    342,
+    1062,
+    1382,
+    1782
+   ]
+  },
+  "That didn’t work. Try once more, or take another photo.": {
+   "id": "683672648e",
+   "ms": 3504,
+   "words": [
+    0,
+    171,
+    491,
+    1211,
+    1531,
+    1851,
+    2171,
+    2331,
+    2651,
+    2971
+   ]
+  },
+  "This computer is still yours. Bring your own photo.": {
+   "id": "eef562aa09",
+   "ms": 3218,
+   "words": [
+    0,
+    343,
+    743,
+    983,
+    1303,
+    1943,
+    2103,
+    2343,
+    2663
+   ]
+  },
+  "Nothing changed, so that spot was grey already. Click another one, or save your photo.": {
+   "id": "445329612a",
+   "ms": 5400,
+   "words": [
+    80,
+    480,
+    1040,
+    1280,
+    1520,
+    1840,
+    2080,
+    2480,
+    3200,
+    3600,
+    3840,
+    4160,
+    4320,
+    4560,
+    4800
+   ]
+  },
+  "Most of the pink is gone. Save it, or try something whiter.": {
+   "id": "0df97b29ec",
+   "ms": 3865,
+   "words": [
+    80,
+    320,
+    480,
+    640,
+    880,
+    1200,
+    2000,
+    2160,
+    2480,
+    2640,
+    2960,
+    3360
+   ]
+  },
+  "The pink is gone. Save it, or try another spot.": {
+   "id": "6036c5e8e1",
+   "ms": 2974,
+   "words": [
+    0,
+    124,
+    284,
+    604,
+    1164,
+    1404,
+    1644,
+    1884,
+    2204,
+    2604
+   ]
+  },
+  "Now it leans to yellow. If that looks wrong, click something greyer.": {
+   "id": "d8412c5391",
+   "ms": 4405,
+   "words": [
+    0,
+    235,
+    395,
+    795,
+    955,
+    1675,
+    1835,
+    2075,
+    2395,
+    3115,
+    3355,
+    3835
+   ]
+  },
+  "Now it leans to green. If that looks wrong, click something greyer.": {
+   "id": "996709f53a",
+   "ms": 4397,
+   "words": [
+    160,
+    480,
+    640,
+    1040,
+    1200,
+    1920,
+    2160,
+    2400,
+    2720,
+    3120,
+    3440,
+    3840
+   ]
+  },
+  "Now it leans to blue. If that looks wrong, click something greyer.": {
+   "id": "c0caf46145",
+   "ms": 4570,
+   "words": [
+    160,
+    480,
+    640,
+    1040,
+    1200,
+    2160,
+    2320,
+    2560,
+    2880,
+    3360,
+    3600,
+    4080
+   ]
+  },
+  "Now it leans to purple. If that looks wrong, click something greyer.": {
+   "id": "271368fa37",
+   "ms": 4539,
+   "words": [
+    80,
+    320,
+    560,
+    880,
+    1040,
+    1920,
+    2080,
+    2320,
+    2640,
+    3280,
+    3520,
+    4000
+   ]
+  },
+  "Less pink, but not all of it is gone. Try something whiter.": {
+   "id": "213c433170",
+   "ms": 3999,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1280,
+    1440,
+    1520,
+    1680,
+    1920,
+    2800,
+    3040,
+    3440
+   ]
+  },
+  "Now it leans to pink. If that looks wrong, click something greyer.": {
+   "id": "eb0fb3c654",
+   "ms": 4277,
+   "words": [
+    160,
+    480,
+    640,
+    1040,
+    1200,
+    1840,
+    2080,
+    2320,
+    2560,
+    3040,
+    3280,
+    3760
+   ]
+  },
+  "That changed the colours a little. Save it, or try another spot.": {
+   "id": "001182904c",
+   "ms": 3761,
+   "words": [
+    0,
+    204,
+    524,
+    684,
+    1004,
+    1164,
+    1964,
+    2124,
+    2444,
+    2684,
+    3004,
+    3404
+   ]
+  },
+  "The yellow is gone. Save it, or try another spot.": {
+   "id": "0d6d4a3830",
+   "ms": 3033,
+   "words": [
+    0,
+    125,
+    445,
+    605,
+    1245,
+    1405,
+    1725,
+    1885,
+    2205,
+    2605
+   ]
+  },
+  "Most of the yellow is gone. Save it, or try something whiter.": {
+   "id": "9caa12d736",
+   "ms": 3951,
+   "words": [
+    80,
+    320,
+    480,
+    720,
+    960,
+    1200,
+    2000,
+    2160,
+    2560,
+    2720,
+    3040,
+    3440
+   ]
+  },
+  "Less yellow, but not all of it is gone. Try something whiter.": {
+   "id": "89577b2557",
+   "ms": 3951,
+   "words": [
+    80,
+    400,
+    880,
+    1040,
+    1360,
+    1520,
+    1600,
+    1760,
+    2000,
+    2720,
+    3040,
+    3440
+   ]
+  },
+  "The green is gone. Save it, or try another spot.": {
+   "id": "dc73599af8",
+   "ms": 3061,
+   "words": [
+    0,
+    170,
+    410,
+    650,
+    1210,
+    1450,
+    1690,
+    1930,
+    2250,
+    2650
+   ]
+  },
+  "Most of the green is gone. Save it, or try something whiter.": {
+   "id": "10f0e4121b",
+   "ms": 3648,
+   "words": [
+    80,
+    320,
+    480,
+    640,
+    880,
+    1120,
+    1760,
+    1920,
+    2240,
+    2480,
+    2720,
+    3120
+   ]
+  },
+  "Less green, but not all of it is gone. Try something whiter.": {
+   "id": "7b0feedd56",
+   "ms": 4317,
+   "words": [
+    80,
+    400,
+    800,
+    1120,
+    1440,
+    1600,
+    1680,
+    1840,
+    2080,
+    3040,
+    3280,
+    3760
+   ]
+  },
+  "The blue is gone. Save it, or try another spot.": {
+   "id": "a98176af4c",
+   "ms": 3145,
+   "words": [
+    0,
+    193,
+    353,
+    593,
+    1153,
+    1393,
+    1793,
+    2033,
+    2353,
+    2753
+   ]
+  },
+  "Most of the blue is gone. Save it, or try something whiter.": {
+   "id": "257a33cc86",
+   "ms": 3819,
+   "words": [
+    80,
+    400,
+    560,
+    720,
+    880,
+    1200,
+    1920,
+    2080,
+    2400,
+    2640,
+    2880,
+    3280
+   ]
+  },
+  "Less blue, but not all of it is gone. Try something whiter.": {
+   "id": "8b282320c1",
+   "ms": 3922,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1280,
+    1440,
+    1600,
+    1760,
+    2000,
+    2640,
+    2960,
+    3360
+   ]
+  },
+  "The purple is gone. Save it, or try another spot.": {
+   "id": "a035af9189",
+   "ms": 3031,
+   "words": [
+    0,
+    157,
+    477,
+    717,
+    1277,
+    1437,
+    1677,
+    1917,
+    2237,
+    2637
+   ]
+  },
+  "Most of the purple is gone. Save it, or try something whiter.": {
+   "id": "3e21512afd",
+   "ms": 4141,
+   "words": [
+    80,
+    320,
+    480,
+    640,
+    960,
+    1280,
+    2080,
+    2320,
+    2720,
+    2960,
+    3200,
+    3600
+   ]
+  },
+  "Less purple, but not all of it is gone. Try something whiter.": {
+   "id": "a825cf7b2e",
+   "ms": 4242,
+   "words": [
+    80,
+    400,
+    960,
+    1120,
+    1440,
+    1600,
+    1760,
+    1920,
+    2160,
+    2960,
+    3280,
+    3680
+   ]
+  },
+  "Your computer is taking too long. Click the big sail in this recording for now.": {
+   "id": "6f9ce550e5",
+   "ms": 4848,
+   "words": [
+    0,
+    400,
+    720,
+    960,
+    1280,
+    1520,
+    2320,
+    2560,
+    2640,
+    2960,
+    3280,
+    3440,
+    3840,
+    4240,
+    4400
+   ]
+  },
+  "This photo from 1973 has gone pink. One tap on something white brings it back.": {
+   "id": "59d11ae006",
+   "ms": 5685,
+   "words": [
+    0,
+    192,
+    672,
+    1712,
+    1952,
+    2192,
+    2432,
+    3312,
+    3632,
+    3872,
+    4032,
+    4512,
+    4752,
+    5072,
+    5232
+   ]
+  },
+  "Your turn. Tap the big sail. Yes, in the video.": {
+   "id": "1a527a8759",
+   "ms": 3751,
+   "words": [
+    80,
+    320,
+    1200,
+    1440,
+    1600,
+    1920,
+    2480,
+    2880,
+    3040,
+    3120
+   ]
+  },
+  "Your tap is on its way. The connection is slow.": {
+   "id": "a204bc6513",
+   "ms": 3221,
+   "words": [
+    0,
+    217,
+    537,
+    697,
+    857,
+    1177,
+    1737,
+    2057,
+    2297,
+    2617
+   ]
+  },
+  "It moves, because it’s a real window. Now tap the big sail.": {
+   "id": "db10d69e68",
+   "ms": 4341,
+   "words": [
+    0,
+    182,
+    582,
+    902,
+    1142,
+    1222,
+    1622,
+    2582,
+    3142,
+    3382,
+    3542,
+    3782
+   ]
+  },
+  "The pink is gone. Now tap OK in the box to keep your colours.": {
+   "id": "00dc73d8ec",
+   "ms": 4291,
+   "words": [
+    0,
+    140,
+    380,
+    620,
+    1500,
+    1820,
+    2300,
+    2540,
+    2620,
+    2780,
+    3100,
+    3260,
+    3420,
+    3660
+   ]
+  },
+  "Now tap OK in the box to keep your colours.": {
+   "id": "57c3650d4d",
+   "ms": 2809,
+   "words": [
+    13,
+    333,
+    813,
+    1053,
+    1133,
+    1293,
+    1613,
+    1773,
+    1933,
+    2173
+   ]
+  },
+  "It’s a real window on a real computer. Tap OK in it to keep your colours.": {
+   "id": "c5241fb6a2",
+   "ms": 5320,
+   "words": [
+    0,
+    161,
+    321,
+    641,
+    1121,
+    1281,
+    1441,
+    2001,
+    2961,
+    3521,
+    3681,
+    3841,
+    4081,
+    4241,
+    4481,
+    4721
+   ]
+  },
+  "The pink is back. Tap the big sail again.": {
+   "id": "292f906b87",
+   "ms": 2665,
+   "words": [
+    0,
+    129,
+    369,
+    609,
+    1089,
+    1329,
+    1489,
+    1729,
+    2209
+   ]
+  },
+  "Your turn. Tap something in it that should be white or grey.": {
+   "id": "2d9d497532",
+   "ms": 4312,
+   "words": [
+    80,
+    400,
+    1360,
+    1680,
+    2080,
+    2160,
+    2400,
+    2560,
+    2800,
+    3040,
+    3440,
+    3760
+   ]
+  },
+  "That was beside your photo. Tap something in it.": {
+   "id": "d046567e89",
+   "ms": 2627,
+   "words": [
+    0,
+    171,
+    571,
+    811,
+    971,
+    1611,
+    1931,
+    2251,
+    2411
+   ]
+  },
+  "Nothing changed, so that spot was grey already. Tap another one, or save your photo.": {
+   "id": "2114196493",
+   "ms": 5701,
+   "words": [
+    80,
+    480,
+    1120,
+    1360,
+    1680,
+    1920,
+    2160,
+    2720,
+    3520,
+    3840,
+    4080,
+    4400,
+    4640,
+    4880,
+    5120
+   ]
+  },
+  "Now it leans to yellow. If that looks wrong, tap something greyer.": {
+   "id": "fe2a70c211",
+   "ms": 4759,
+   "words": [
+    160,
+    480,
+    720,
+    1040,
+    1200,
+    2240,
+    2400,
+    2640,
+    2960,
+    3520,
+    3760,
+    4240
+   ]
+  },
+  "Now it leans to green. If that looks wrong, tap something greyer.": {
+   "id": "a3c8783d89",
+   "ms": 4642,
+   "words": [
+    80,
+    480,
+    640,
+    1040,
+    1200,
+    1920,
+    2160,
+    2400,
+    2720,
+    3360,
+    3600,
+    4080
+   ]
+  },
+  "Now it leans to blue. If that looks wrong, tap something greyer.": {
+   "id": "12531c8b26",
+   "ms": 4837,
+   "words": [
+    80,
+    480,
+    640,
+    1040,
+    1200,
+    2080,
+    2240,
+    2560,
+    2880,
+    3520,
+    3840,
+    4320
+   ]
+  },
+  "Now it leans to purple. If that looks wrong, tap something greyer.": {
+   "id": "385508d14a",
+   "ms": 4369,
+   "words": [
+    0,
+    150,
+    390,
+    710,
+    870,
+    1910,
+    2070,
+    2310,
+    2630,
+    3110,
+    3430,
+    3830
+   ]
+  },
+  "Now it leans to pink. If that looks wrong, tap something greyer.": {
+   "id": "85bc5e9746",
+   "ms": 4755,
+   "words": [
+    80,
+    480,
+    720,
+    1040,
+    1200,
+    2000,
+    2160,
+    2400,
+    2720,
+    3440,
+    3680,
+    4160
+   ]
+  },
+  "Your computer is taking too long. Tap the big sail in this recording for now.": {
+   "id": "0d07e068d6",
+   "ms": 4927,
+   "words": [
+    0,
+    343,
+    663,
+    823,
+    1223,
+    1463,
+    2343,
+    2583,
+    2743,
+    2983,
+    3303,
+    3463,
+    3863,
+    4263,
+    4423
+   ]
+  },
+  "That took the pink away too. The real program did this when we filmed it.": {
+   "id": "ddb5e20e49",
+   "ms": 4202,
+   "words": [
+    0,
+    176,
+    416,
+    576,
+    896,
+    1136,
+    1856,
+    2016,
+    2336,
+    2816,
+    3056,
+    3296,
+    3456,
+    3696,
+    3936
+   ]
+  },
+  "That sail was the clue.": {
+   "id": "a485c46222",
+   "ms": 1806,
+   "words": [
+    80,
+    480,
+    880,
+    1040,
+    1280
+   ]
+  },
+  "That sail was the clue. The real program did this when we filmed it.": {
+   "id": "87fbd66a64",
+   "ms": 4240,
+   "words": [
+    0,
+    276,
+    676,
+    836,
+    996,
+    1796,
+    1956,
+    2276,
+    2836,
+    3076,
+    3316,
+    3476,
+    3716,
+    3876
+   ]
+  },
+  "The sky was the clue. It should be grey too.": {
+   "id": "d2b3151de5",
+   "ms": 3317,
+   "words": [
+    10,
+    250,
+    650,
+    890,
+    1050,
+    1690,
+    1930,
+    2250,
+    2490,
+    2810
+   ]
+  },
+  "The sky was the clue. It should be grey too. The real program did this when we filmed it.": {
+   "id": "5a54098927",
+   "ms": 5822,
+   "words": [
+    0,
+    300,
+    620,
+    860,
+    1020,
+    1580,
+    1900,
+    2140,
+    2380,
+    2700,
+    3580,
+    3740,
+    4060,
+    4540,
+    4700,
+    4940,
+    5100,
+    5260,
+    5580
+   ]
+  },
+  "The white hull was the clue.": {
+   "id": "2dae200674",
+   "ms": 1795,
+   "words": [
+    0,
+    124,
+    524,
+    844,
+    1004,
+    1244
+   ]
+  },
+  "The white hull was the clue. The real program did this when we filmed it.": {
+   "id": "739c832fdd",
+   "ms": 4346,
+   "words": [
+    0,
+    100,
+    500,
+    820,
+    980,
+    1140,
+    1940,
+    2100,
+    2420,
+    2980,
+    3140,
+    3460,
+    3620,
+    3780,
+    4100
+   ]
+  },
+  "The white foam was the clue.": {
+   "id": "4e40394309",
+   "ms": 1830,
+   "words": [
+    0,
+    169,
+    489,
+    809,
+    1049,
+    1289
+   ]
+  },
+  "The white foam was the clue. The real program did this when we filmed it.": {
+   "id": "236f4f1aae",
+   "ms": 4301,
+   "words": [
+    0,
+    168,
+    488,
+    808,
+    968,
+    1208,
+    1928,
+    2088,
+    2408,
+    2968,
+    3128,
+    3368,
+    3528,
+    3768,
+    4008
+   ]
+  },
+  "That spot was the clue.": {
+   "id": "5bee0b971b",
+   "ms": 1691,
+   "words": [
+    80,
+    480,
+    800,
+    960,
+    1120
+   ]
+  },
+  "That spot was the clue. The real program did this when we filmed it.": {
+   "id": "ab753c1461",
+   "ms": 4468,
+   "words": [
+    80,
+    480,
+    720,
+    960,
+    1120,
+    1920,
+    2160,
+    2480,
+    3040,
+    3200,
+    3440,
+    3600,
+    3840,
+    4080
+   ]
+  },
+  "The same again. Colors, then Levels.": {
+   "id": "88e41aea91",
+   "ms": 3100,
+   "words": [
+    0,
+    180,
+    580,
+    1460,
+    2100,
+    2420
+   ]
+  },
+  "“Linear”, and the white triangle to the left.": {
+   "id": "7638cd116e",
+   "ms": 2828,
+   "words": [
+    80,
+    800,
+    960,
+    1120,
+    1440,
+    2000,
+    2160,
+    2320
+   ]
+  },
+  "And the grey dropper.": {
+   "id": "96eb89d312",
+   "ms": 1149,
+   "words": [
+    0,
+    98,
+    258,
+    578
+   ]
+  },
+  "“Linear”. Your photo is bright enough already.": {
+   "id": "42529461b0",
+   "ms": 3032,
+   "words": [
+    80,
+    960,
+    1200,
+    1600,
+    1840,
+    2160,
+    2560
+   ]
+  },
+  "Just missed. OK is at the bottom right of the box.": {
+   "id": "3f69eb926e",
+   "ms": 3784,
+   "words": [
+    80,
+    480,
+    1440,
+    1760,
+    1920,
+    2080,
+    2240,
+    2640,
+    2880,
+    3040,
+    3200
+   ]
+  },
+  "Your click, and my brightness.": {
+   "id": "d37030bcc8",
+   "ms": 2238,
+   "words": [
+    80,
+    480,
+    880,
+    1120,
+    1440
+   ]
+  },
+  "The black edges are back.": {
+   "id": "4681edc451",
+   "ms": 1528,
+   "words": [
+    0,
+    193,
+    433,
+    833,
+    1073
+   ]
+  },
+  "The sea tilts again.": {
+   "id": "22b88856e6",
+   "ms": 1483,
+   "words": [
+    0,
+    138,
+    458,
+    938
+   ]
+  },
+  "Bringing it all back…": {
+   "id": "f08a68b286",
+   "ms": 1233,
+   "words": [
+    0,
+    317,
+    477,
+    797
+   ]
+  },
+  "Keep it pressed, and don’t let go yet.": {
+   "id": "c0b6d41837",
+   "ms": 2456,
+   "words": [
+    80,
+    320,
+    560,
+    880,
+    1120,
+    1520,
+    1760,
+    2000
+   ]
+  },
+  "That one was yours.": {
+   "id": "fb808d6b8f",
+   "ms": 1455,
+   "words": [
+    80,
+    400,
+    560,
+    800
+   ]
+  },
+  "Time’s up. Choose a photo, and I’ll get you another computer.": {
+   "id": "e7a1a30809",
+   "ms": 3398,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1120,
+    1600,
+    1760,
+    2000,
+    2160,
+    2480,
+    2880
+   ]
+  },
+  "That computer is gone. Choose a photo, and I’ll get you another computer.": {
+   "id": "7d76d3b8c0",
+   "ms": 4079,
+   "words": [
+    0,
+    315,
+    635,
+    875,
+    1355,
+    1595,
+    1755,
+    2235,
+    2395,
+    2635,
+    2795,
+    3115,
+    3595
+   ]
+  },
+  "Hold on. Your computer is on its way.": {
+   "id": "49dbb7c11f",
+   "ms": 2269,
+   "words": [
+    0,
+    203,
+    603,
+    923,
+    1163,
+    1243,
+    1563,
+    1803
+   ]
+  },
+  "The connection dropped. Going back to your computer.": {
+   "id": "e4142fbaa9",
+   "ms": 3096,
+   "words": [
+    0,
+    251,
+    731,
+    1611,
+    1931,
+    2091,
+    2251,
+    2571
+   ]
+  },
+  "Your computer is here, and its time is running. Press the button below.": {
+   "id": "8543aca3fa",
+   "ms": 4610,
+   "words": [
+    0,
+    345,
+    665,
+    905,
+    1225,
+    1385,
+    1705,
+    2105,
+    2345,
+    3225,
+    3465,
+    3625,
+    4105
+   ]
+  },
+  "Time’s up. That computer has been wiped.": {
+   "id": "86c9f0f51d",
+   "ms": 2473,
+   "words": [
+    80,
+    480,
+    880,
+    1280,
+    1600,
+    1760,
+    2000
+   ]
+  },
+  "That’s a wrap.": {
+   "id": "6e1e73186c",
+   "ms": 712,
+   "words": [
+    0,
+    231,
+    391
+   ]
+  },
+  "That’s a wrap. Your computer has been wiped.": {
+   "id": "8a7ca25aed",
+   "ms": 2640,
+   "words": [
+    0,
+    198,
+    358,
+    918,
+    1318,
+    1718,
+    1878,
+    2118
+   ]
+  }
+ }
+}
