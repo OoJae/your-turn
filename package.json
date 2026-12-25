@@ -1,0 +1,44 @@
+{
+  "name": "your-turn",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "computers": "bun dev/server.ts us",
+    "pretend": "PRETEND=1 bun dev/server.ts us",
+    "browser": "bun dev/browser.ts",
+    "crowd": "bun dev/crowd.ts",
+    "real-crowd": "bun dev/real-crowd.ts us",
+    "connect": "bun dev/connect.ts",
+    "online": "bun dev/online.ts",
+    "build": "vite build",
+    "check": "tsc --noEmit && tsc --noEmit -p spike",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/bun": "^1.5.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "convex-test": "^0.0.76",
+    "playwright-core": "1.66.1",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "@convex-dev/batch-worker": "^0.3.7",
+    "@convex-dev/rate-limiter": "^0.5.0",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource/caprasimo": "^5.3.1",
+    "@novnc/novnc": "^1.7.0",
+    "convex": "^1.52.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

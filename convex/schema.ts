@@ -1,0 +1,60 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+/** What a click did to the lesson's photo. "photo": somebody brought back a photo of their own. We only count it, and never see it. */
+export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"));
+export const potName = v.union(v.literal("everyone"), v.literal("contest"));
+
+export default defineSchema({
+  // Each lesson has one saved computer, frozen at the second the teacher stops.
+  lessons: defineTable({ slug: v.string(), title: v.string(), snapshot: v.string() }).index("by_slug", ["slug"]),
+
+  // One visitor's turn: waiting in line, then with a computer of their own, then over.
+  turns: defineTable({
+    browser: v.string(),
+    lesson: v.id("lessons"),
+    contest: v.boolean(), // came through the link we gave the contest
+    state: v.union(v.literal("line"), v.literal("asked"), v.literal("starting"), v.literal("ready"), v.literal("over")),
+    changedAt: v.number(),
+    tries: v.number(), // computers used so far, three at most
+    counted: v.optional(v.boolean()), // whether it is one of the browser's turns for the day
+    pot: v.optional(potName),
+    held: v.number(), // micro-dollars set aside for the computer that is running
+    heldAt: v.optional(v.number()),
+    startedAt: v.optional(v.number()),
+    readyAt: v.optional(v.number()),
+    endsAt: v.optional(v.number()),
+    daytona: v.optional(v.string()),
+    address: v.optional(v.string()),
+    number: v.optional(v.number()),
+    why: v.optional(v.string()),
+  }).index("by_state", ["state", "contest"]).index("by_browser", ["browser"]),
+
+  // The places that are taken. A list of its own, because a turn changes several times while its computer starts,
+  // and the doorkeeper must not have to start over each time.
+  seats: defineTable({ turn: v.id("turns"), contest: v.boolean() }).index("by_turn", ["turn"]),
+
+  // Signs of life. Kept apart from turns, so that a beat doesn't wake up everything that watches a turn.
+  pulses: defineTable({ turn: v.id("turns"), at: v.number(), step: v.string(), marks: v.number() }).index("by_turn", ["turn"]),
+
+  // The free credit, in micro-dollars. Only the doorkeeper in admission.ts pays back into it, one batch at a time.
+  // `computers` counts those that really came. `given` never goes down, so that no two visitors have the same number.
+  pots: defineTable({ name: potName, computers: v.number(), given: v.optional(v.number()), left: v.number(), day: v.number(), daySpent: v.number(), hour: v.number(), hourSpent: v.number() }).index("by_name", ["name"]),
+
+  // Money that comes back. `unused`: no computer ever came for it.
+  refunds: defineTable({ pot: potName, amount: v.number(), heldAt: v.number(), unused: v.boolean() }),
+
+  // Where people clicked and what the photo turned into. Nothing else about them.
+  answers: defineTable({ turn: v.id("turns"), x: v.number(), y: v.number(), colour, at: v.commitTs() }).index("by_at", ["at"]),
+
+  // How full the house is: one tiny document that every open page watches, renewed at most every ten seconds.
+  house: defineTable({
+    inside: v.number(),
+    computers: v.number(),
+    left: v.object({ everyone: v.number(), contest: v.number() }), // turns left today
+    line: v.array(v.id("turns")), // who waits, in order. Here, so that a long line costs no more to watch than a short one.
+  }),
+
+  // Everyone's sea: the newest 200 clicks, each packed into one number, and a count of them all. Only pages that show it watch it.
+  sea: defineTable({ dots: v.array(v.number()), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()) }) }),
+});

@@ -1,0 +1,27 @@
+# GIMP's windows as the lesson starts: the photo on the left, the tools on the right, where the Levels box opens later. No brushes and layers.
+(session-info "toplevel"
+    (factory-entry "gimp-single-image-window")
+    (position 0 29)
+    (size 1278 600)
+    (open-on-exit)
+    (aux-info
+        (left-docks-width "1")
+        (right-docks-width "520")
+        (maximized "no"))
+    (gimp-toolbox
+        (side right)
+        (book
+            (current-page 0)
+            (dockable "gimp-tool-options" (tab-style icon) (aux-info (show-button-bar "true")))
+            (dockable "gimp-device-status" (tab-style icon) (aux-info (show-button-bar "true")))
+            (dockable "gimp-undo-history" (tab-style icon) (aux-info (show-button-bar "true")))
+            (dockable "gimp-image-list" (tab-style icon) (aux-info (show-button-bar "true"))))))
+(session-info "toplevel"
+    (factory-entry "gimp-levels-tool-dialog")
+    (position 753 53)
+    (size 525 583))
+(hide-docks no)
+(single-window-mode yes)
+(show-tabs yes)
+(tabs-position 0)
+(last-tip-shown 0)

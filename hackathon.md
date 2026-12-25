@@ -1,0 +1,60 @@
+# Hackathon log
+
+- **Project:** Your Turn
+- **Event:** Build Break
+- **What it does:** A how-to video you can click inside: the film stops, and the cloud computer in it becomes the visitor's at exactly that second.
+- **Live app:** https://its-your-turn.pages.dev
+- **Repo:** https://github.com/OoJae/your-turn
+- **Frontend:** Other (Cloudflare Pages)
+- **Convex deployment:** https://proper-dragon-966.convex.cloud
+- **Components:** @convex-dev/rate-limiter, @convex-dev/batch-worker
+- **Partner stack:** convex, daytona
+- **Convex features:** schema, indexes, commit timestamps, queries, mutations, actions, HTTP actions, crons, scheduled functions, realtime queries
+- **Auth:** none
+- **AI models:** none
+- **Started:** 2026-12-23T09:36:26Z
+- **Last updated:** 2026-12-25T17:05:00Z
+
+## Partner evidence
+
+- **Convex:** lets visitors in, keeps the line, knows whose computer is whose, holds the ledger, shows everyone's clicks live (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/answers.ts`, `convex/schema.ts`)
+- **Daytona:** every visitor's computer, a desktop that was saved while GIMP was running and comes back with it still open (`convex/daytona.ts`, `spike/1-freeze.ts`)
+
+## Measured
+
+On real computers, by a helper in the US beside the machines. How to repeat each one is in `README.md`, and what failed on the way is in `spike/README.md`.
+
+- 19 visitors in the same second: 19 of 19 got their own computer, and the slowest saw its live screen after 2.9 s.
+- Their first click: 17 of 17 answered, the slowest in 0.21 s. The other two were told to vanish without a word, which was noticed after 50 s.
+- 40 at once, without Convex in between: 40 of 40.
+- The live screen against the film: 350 of 350 checks matched.
+- One turn costs about 1 cent of free credit, and 3 at most if somebody stays busy for ten minutes.
+- One visit costs about 70 KB of database traffic and 39 function calls, and one with a photo of your own 96 KB and 48 calls.
+- 65 visitors in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own): 65 of 65, on pretend computers. Ten of them again on real computers: 10 of 10, after I fixed six faults that only real computers showed.
+
+## What it can't do yet
+
+- There is one lesson, and the teacher doesn't speak.
+- It runs on free credit, so there are about 200 turns a day. After that visitors get the film and a recording, and the page says so.
+- All computers are in the US, so a click feels slower from far away.
+- Firefox and real phones are checked less than Chrome and Safari's engine.
+- Copying a visitor's running computer took 13 to 16 s, so an idea that needed it was dropped: labels that show what each button would do to your own picture.
+
+## Log
+
+### 2026-12-23
+Tested whether the idea can work at all, before any design. On an account with no payment card, a Daytona desktop can be saved while it runs and brought back with its program still open. Built the lesson's computer with GIMP 3.2.8 and brought it back 10 times out of 10, with its internet blocked. Worked out the one click that gives the photo its colours back, and proved it in GIMP (`spike/0-allowed.ts`, `spike/1-freeze.ts`, `spike/2-survive.ts`, `spike/6-dropper.py`).
+
+### 2026-12-24
+Measured crowds and clicks on real computers, after two false stops that came from my own setup. Built the page: a film made of exact screen changes, a check that the live screen matches it, the teacher's answers to wrong clicks, and undo that goes back through the teacher's own work (`machine/film.py`, `src/player/`, `src/live/`).
+
+Moved everything that hands out computers to Convex: the line, one doorkeeper, the ledger, signs of life, limits, everyone's clicks. The first try took 10 s to let 40 people in, because every visitor wrote to one shared counter. Now a crowd only joins the line, and it takes about 2 s. Convex features: schema, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, two components (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/daytona.ts`).
+
+### 2026-12-25
+Made it ready for strangers: a long line no longer uses up the free plan, a network can't take every place, and a silent line is left after 6 s (`convex/limits.ts`, `convex/answers.ts`, `src/live/line.ts`). Went online on Cloudflare Pages, with a daily stop on the live Convex copy.
+
+Added the visitor's own photo. It goes straight to their computer, the teacher repeats the steps on it, they make the click, and GIMP saves it. The browser repeats the change of colours on the original in its full size. End credits name everything that really ran, with its times (`machine/darkroom.py`, `machine/door.py`, `src/own/`, `src/credits/Credits.tsx`).
+
+Two rounds of reviewers played every part of it and found about thirty weak spots. The real ones are fixed, most of them with a visitor of their own in `dev/browser.ts`. A turn of the day now counts only once somebody is really inside a computer (`convex/inside.ts`, `convex/admission.ts`). The teacher waits until the picture has caught up before judging it, so a slow line can't make the answer wrong (`src/live/live.ts`, `src/own/useOwn.ts`). What went wrong on the way is in `spike/README.md`.
+
+Sent ten of the visitors to real computers again and again, and fixed what only those showed: the teacher blamed a visitor for a brightening that GIMP was still drawing, stayed silent when GIMP lost a click, and said "Nothing changed" too early on a slow line (`src/own/useOwn.ts`, `src/player/Player.tsx`). Put the visitor's own photo and the credits online. Until this day the project lived in a folder without git, so the repository begins with one large commit.

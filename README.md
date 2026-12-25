@@ -1,0 +1,111 @@
+# Your Turn
+
+**A how-to video you can click inside.** The film stops, and the computer in it is yours, at exactly that second.
+
+**Try it: https://its-your-turn.pages.dev** (no sign-in, no sound, works on a phone)
+
+![The film stops. A click on the sail in the film turns the pink photo blue-grey, because it is a real computer now.](docs/your-turn.gif)
+
+## The first minute
+
+1. A teacher rescues a photo from 1973 in [GIMP](https://www.gimp.org), a free photo program. A hair goes, the sea gets straight, the black edges are cut off. The photo is still pink.
+2. The teacher stops: "Your turn. Click the big sail. Yes, in the video."
+3. You click in the film, and the colours come back. What was a film a second ago is a real computer in the cloud, started for you alone.
+4. Click somewhere wrong and the teacher answers that: "You picked something red, so the photo went green." Drag a window. Open a menu. Whatever you break is wiped afterwards.
+5. Press OK, then hold one button and watch everything go backwards: your click, and then the teacher's own work, step by step.
+6. Now your own photo. The teacher does the same steps on it in the same GIMP, you make the click, and you take it home in its full size.
+
+## Why not just a video?
+
+You watch a how-to video, go to the program, and it looks different: other files, other settings, and you've forgotten which button it was. Here there is no going to the program. You're in it, with everything set up to the second where it gets interesting, and the teacher sees what you did.
+
+The nearest things I know:
+
+| | What it does | What is different here |
+|---|---|---|
+| [Scrimba](https://scrimba.com) | You pause a coding lesson and change the teacher's code | Any program with a window, not only code |
+| [Arcade](https://www.arcade.software/product/interactive-demo) | Clickable demos stitched together from a recording | The real program, so clicks nobody planned work too |
+| [Skydive](https://openai.com/index/meet-skydive/) | An assistant that works and points on your own screen | Nothing to install, nothing to pay, and none of your files at risk |
+
+## How it works
+
+**The film is not a video file.** It is a list of exact screen changes, taken from the same computer that you will get ([machine/film.py](machine/film.py)). A normal video shifts colours a little, and you would see the switch.
+
+**The computer is saved in the middle of the lesson.** GIMP is open, the teacher's box is open, and everything is set for your click. Fourteen seconds before your turn the page asks for a copy, and it arrives with all of that still running.
+
+**The page checks before it promises.** It compares the live screen with the last picture of the film. Only if they match does it hand you the mouse. If your computer is late, you click inside a recording, and the page says so. It never shows a recording as live.
+
+**The teacher looks at the picture, not at a script.** The page measures what your click did to the colours, and the answer follows from that. That works on your own photo too, which nobody has seen before.
+
+**Your photo goes to your cloud computer and nowhere else.** Your browser sends a small copy there, and it is wiped with the computer, which has no internet. From GIMP's answer the browser learns what happened to every shade, and makes the same change to your original, which never leaves your device ([src/own/photo.ts](src/own/photo.ts)).
+
+## What Convex does
+
+| Job | Where |
+|---|---|
+| Lets people in, 40 at once, and keeps the line for the rest. A crowd only joins the line. One doorkeeper (the `batch-worker` component) lets people in, so that forty arriving in the same second don't trip over each other | [convex/admission.ts](convex/admission.ts) |
+| Knows whose computer is whose, notices who left without a word, and wipes | [convex/claim.ts](convex/claim.ts) |
+| Keeps the ledger. The most that a computer could cost is set aside before it starts, and the rest comes back | [convex/budget.ts](convex/budget.ts) |
+| Starts and wipes the computers, called by the page, so that a crowd's calls run side by side | [convex/daytona.ts](convex/daytona.ts) |
+| Shows everyone's clicks live, in one small document that is renewed every ten seconds at most, however many people click | [convex/answers.ts](convex/answers.ts) |
+| Counts turns per browser and per network, without keeping anybody's address (the `rate-limiter` component) | [convex/limits.ts](convex/limits.ts) |
+
+## What Daytona does
+
+It runs every visitor's computer. A desktop is saved while it runs, and comes back with GIMP still open, two to three seconds after a visitor asks ([spike/1-freeze.ts](spike/1-freeze.ts), [convex/daytona.ts](convex/daytona.ts)). The visitor's address opens one port, and the computer can't reach the internet.
+
+## Measured, not promised
+
+| What | Result | Try it yourself |
+|---|---|---|
+| 19 visitors in the same second, on real computers | 19 of 19 got one. The slowest saw its live screen after 2.9 s | `bun run real-crowd 19 2` |
+| Their first click | 17 of 17 answered, the slowest in 0.21 s (two were told to vanish without a click) | the same |
+| 40 at once, on real computers, without Convex | 40 of 40 | `LESSON=1 bun spike/us.ts us 40 19,19,19,19,19,40` |
+| Live screen against the film | 350 of 350 checks matched | `bun spike/7-replay.ts us` |
+| Two visitors vanished without a word | Noticed after 50 s, computers wiped | `bun run real-crowd 19 2` |
+| 65 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own | 65 of 65, on pretend computers | `bun run browser` |
+| The same on real computers, for 10 of them | 10 of 10, after I fixed six faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
+| One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
+
+Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).
+
+## What it can't do yet
+
+- **There is one lesson.** Everything is built for more: a lesson is one script ([lessons/old-photo.ts](lessons/old-photo.ts)), one saved computer and one film.
+- **The teacher doesn't speak.** You read what the teacher says.
+- **It runs on free credit.** There are about 200 turns a day, two for each browser. After that you get the film and the recording. The page always says which of the two you're in.
+- **All computers are in the US.** From Lagos, where I built it, one message and its answer take 0.2 s on a good line and 3 s on a bad one, so far away a click feels slower.
+- **Firefox and real phones are checked less.** The tests use Chrome and Safari's engine with a phone's screen and touch.
+
+## Run it yourself
+
+The whole lesson, with no account and nothing to pay. A pretend computer draws saved pictures instead of GIMP:
+
+```
+bun install
+bun run pretend     # in one terminal
+bun run dev         # in another, then open http://localhost:5183
+```
+
+For real computers you need a free Convex account and a Daytona key. [.env.local.example](.env.local.example) says where the key goes, and [spike/README.md](spike/README.md) how the computer is built, saved and filmed. `bun run connect` then hands both to your own Convex.
+
+```
+bun run test        # the rules: line, ledger, limits, teacher, colours
+bun run check       # types
+bun run browser     # 65 visitors in hidden browsers
+```
+
+| Folder | What is in it |
+|---|---|
+| `convex/` | who gets in, whose computer it is, the ledger, everyone's clicks |
+| `src/` | the page: film, teacher, live screen, your own photo, credits |
+| `lessons/` | the lesson as a script: the teacher's steps and words |
+| `machine/` | what runs inside the cloud computer |
+| `dev/` | filming, going online, the pretend computer, the hidden visitors |
+| `spike/` | the first tests, which decided whether this could be built at all, and their diary |
+
+## Thanks
+
+The photo is by Mike Lien, from June 1973: [US National Archives, 412-DA-6915](https://catalog.archives.gov/id/549400), free to use. GIMP does the real work. [TigerVNC](https://tigervnc.org) and [noVNC](https://novnc.com) carry its screen to you.
+
+The code here is under the [MIT licence](LICENSE). What it uses comes with licences of its own.

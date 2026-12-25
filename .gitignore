@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env.local
+.env
+spike/results/
+.DS_Store
+.playwright-mcp/
+# tools of the editor, not part of the project
+.agents/
+.claude/
+skills-lock.json

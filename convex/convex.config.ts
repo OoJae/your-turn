@@ -1,0 +1,15 @@
+import batchWorker from "@convex-dev/batch-worker/convex.config.js";
+import rateLimiter from "@convex-dev/rate-limiter/convex.config.js";
+import { defineApp } from "convex/server";
+import { v } from "convex/values";
+
+const app = defineApp({
+  env: {
+    DAYTONA_API_KEY: v.optional(v.string()),
+    // Only for building without credit: where dev/pretend.ts listens. The page then says "Pretend computer".
+    PRETEND_SCREEN: v.optional(v.string()),
+  },
+});
+app.use(rateLimiter);
+app.use(batchWorker);
+export default app;
