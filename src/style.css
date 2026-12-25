@@ -45,7 +45,7 @@ h1 { white-space: nowrap; font: 400 1.75rem/1 Caprasimo, serif; color: var(--ora
 @keyframes trace { from { stroke-dashoffset: 1; opacity: 1; } 35% { stroke-dashoffset: 0; } 70% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
 /* The keys the teacher presses, on the free strip under GIMP's window. */
 .keys { position: absolute; left: 2.2%; bottom: 1.6%; display: flex; gap: .4em; font-size: clamp(.6875rem, calc(var(--wide) * .017), 1.25rem); animation: say .15s ease-out; }
-.aside { position: absolute; right: 2.2%; bottom: 2.6%; max-width: 78%; text-align: right; font-size: clamp(.75rem, calc(var(--wide) * .0145), 1.125rem); pointer-events: none; animation: say .4s ease-out; }
+.aside { position: absolute; right: 2.2%; bottom: 2.6%; max-width: 78%; text-wrap: balance; text-align: right; font-size: clamp(.75rem, calc(var(--wide) * .0145), 1.125rem); pointer-events: none; animation: say .4s ease-out; }
 kbd { min-width: 2.1em; padding: .12em .6em .22em; border: 2px solid var(--ink); border-bottom-width: 5px; border-radius: .45em; background: #fff6df; font: 600 1em/1.35 "Jost Variable", Futura, sans-serif; text-align: center; }
 
 .card { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -63,6 +63,8 @@ kbd { min-width: 2.1em; padding: .12em .6em .22em; border: 2px solid var(--ink);
 .say p { text-wrap: balance; animation: say .25s ease-out; }
 @keyframes say { from { opacity: 0; translate: 0 6px; } }
 .live .say { color: var(--rust); } .say .later { opacity: .62; } /* the words that the voice hasn't reached yet */
+.say .manual { display: none; margin-top: 6px; color: var(--ink); font: 500 .9375rem/1.3 "Jost Variable", Futura, sans-serif; text-wrap: balance; } .aside:has(.manual) { max-width: 95%; bottom: 1.1%; line-height: 1.2; } .aside .manual a { pointer-events: auto; } /* an upright phone has no room for it in the picture, and a low one none at all */
+.noted { align-self: center; max-width: 24em; text-align: center; text-wrap: balance; line-height: 1.25; animation: say .3s ease-out; }
 .say small { display: block; margin-top: 6px; color: var(--ink); font: 500 .9375rem/1.3 "Jost Variable", Futura, sans-serif; }
 
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 48px; }
@@ -84,6 +86,7 @@ button:disabled { opacity: .6; cursor: default; }
 /* about.html and 404.html */
 .words { max-width: 38rem; margin: 0 auto; padding: 32px 24px 56px; }
 .words h1 { font-size: 2.25rem; margin-bottom: 28px; } .words h1 a { text-decoration: none; }
+.words ol { padding-left: 1.4em; margin-bottom: 12px; } .words li + li { margin-top: 10px; } .words li small { display: block; margin-top: 2px; font-size: .9375rem; opacity: .85; }
 .words h2 { font: 400 1.375rem/1.2 Caprasimo, serif; color: var(--rust); margin: 28px 0 8px; } .words p + p { margin-top: 12px; }
 a.button { display: inline-block; margin-top: 20px; padding: 12px 22px; border-radius: 24px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; } a.button:hover { background: var(--rust); color: var(--paper); }
 nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24px; } nav a.quiet { padding: 10px 22px; border: 2px solid var(--ink); background: transparent; color: var(--ink); } nav a.quiet:hover { background: #2e1a1014; color: var(--ink); }
@@ -137,11 +140,12 @@ a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--rust);
   .gate { aspect-ratio: auto; height: var(--tall); box-shadow: 0 0 0 6px var(--ink); border-radius: 12px; } .live .gate { box-shadow: 0 0 0 6px var(--orange); }
   .screen { inset: auto; top: calc((var(--tall) - var(--scr) * 9 / 16) * var(--low, 0)); width: var(--scr); aspect-ratio: 16 / 9; left: max(calc(var(--wide) - var(--scr)), calc(var(--scr) * var(--look, 85) / -1280)); transition: left .6s ease-in-out, top .6s ease-in-out; }
   nav { width: var(--wide); } nav > button:not(.helper), nav > a.button { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); display: grid; place-content: center; padding: 2px 8px; font-size: 1rem; line-height: 1.15; text-align: center; } /* two by two, however long their words are */
-  .keys { font-size: 1rem; left: 12px; bottom: 10px; }
+  .keys { font-size: 1rem; left: 12px; bottom: 10px; } .noted { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); font-size: .9375rem; }
   .sea figcaption { padding: 12px 20px; text-align: left; font-size: 1.1875rem; } .sea figcaption b { display: block; margin-bottom: 8px; font-size: 1.75rem; }
 }
 @media (max-width: 640px) and (min-height: 481px) and (max-height: 700px), (max-width: 640px) and (max-height: 480px) and (orientation: portrait) { .player { row-gap: 8px; --tall: min(calc(var(--wide) * 1.16), calc(100dvh - 252px)); } .say { margin-top: 8px; } /* room for two rows of buttons */
   .pick { gap: 10px; padding: 10px; } .slide.yours { width: calc(var(--tall) * .7); } .sea figcaption { padding: 8px 14px; font-size: 1rem; line-height: 1.25; } .sea figcaption b { display: inline; margin: 0 8px 0 0; font-size: 1.25rem; } }
+@media (max-width: 640px) and (min-height: 701px) { .say .manual { display: block; } }
 @media (max-width: 380px) { h1 { font-size: 1.15rem; } header { gap: 8px; } }
 /* A phone held sideways, or a low window: the whole picture, and the words beside it. */
 @media (orientation: landscape) and (max-height: 640px) {

@@ -31,7 +31,9 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly DAYTONA_API_KEY: string | undefined;
+  readonly FIRECRAWL_API_KEY: string | undefined;
   readonly PRETEND_SCREEN: string | undefined;
+  readonly SENTRY_DSN: string | undefined;
 };
 
 /**

@@ -16,8 +16,21 @@ export const onItsWay = (phone: boolean) => `Your ${phone ? "tap" : "click"} is 
 export const opening = (phone: boolean) => `Your turn. ${phone ? "Tap" : "Click"} the big sail. Yes, in the video.`;
 const GONE = "The box closed, and your colours went with it. Start again for a fresh computer.";
 export const MISSED = "Just missed. OK is at the bottom right of the box.", HIDDEN = "OK is out of sight now. Drag the box back until you see it.";
-const COVERED = "The box is in front of the big sail. Drag it away by its top bar.";
+export const COVERED = "The box is in front of the big sail. Drag it away by its top bar.";
 export const DONE = "You did that. Fifty years of pink, gone.", REST = 3000; // ms that the photo gets, with only these words
+
+/** Where somebody can be stuck. "own": at the click in a photo of their own. */
+export type Snag = "click" | "drag" | "ok" | "undo" | "own";
+/** The same step once more in other words, for whoever is stuck. */
+export const tip = (at: Snag, phone: boolean) => ({
+  click: `It’s the tall pale shape on the left. ${phone ? "Tap" : "Click"} inside the ring.`,
+  drag: phone ? "Put a finger on the bar in the ring, and pull it aside." : "Hold the mouse button down on the bar in the ring, and move.",
+  ok: `OK is the button in the ring. One ${phone ? "tap" : "click"} is enough.`,
+  undo: "Press the button below, and don’t let go for a few seconds.",
+  own: `Look for a white shirt, a grey wall or a cloud, and ${phone ? "tap" : "click"} on it.`,
+})[at];
+/** Where somebody is stuck, if there is a tip for it. */
+export const stuckAt = (step: Step): Snag | undefined => (step === "click" || step === "drag" || step === "ok" || step === "undo" ? step : undefined);
 
 const CLUE: Record<Place, string> = {
   sail: "That sail was the clue.", sky: "The sky was the clue. It should be grey too.", hull: "The white hull was the clue.", sea: "The white foam was the clue.", boat: "That spot was the clue.",

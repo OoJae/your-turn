@@ -6,7 +6,9 @@ import { internalMutation, mutation, type MutationCtx } from "./_generated/serve
 import { knock } from "./admission";
 import { refresh } from "./answers";
 import { MARGIN, RATE, TURN } from "./budget";
-import { own, whose } from "./inside";
+import { own } from "./inside";
+import { whose } from "./schema";
+import { report } from "./sentry";
 
 const TRIES = 3, SILENT = 45_000, STUCK = 60_000;
 
@@ -39,11 +41,12 @@ export const refused = internalMutation({
     if (!sure) await ctx.db.patch("turns", turn, { held: 0 });
     const t = (await ctx.db.get("turns", turn))!;
     if (t.state === "starting") await again(ctx, t); else await settle(ctx, t);
+    await report(ctx, "computer", "Daytona gave no computer", ["none"]);
   },
 });
 
-/** The computer came, but its screen didn't open or didn't match the film. */
-export const bad = mutation({ args: whose, handler: async (ctx, args) => { const t = await own(ctx, args); if (t?.state === "ready") await again(ctx, t); } });
+/** The computer came, but its screen is no use. */
+export const bad = mutation({ args: whose, handler: async (ctx, args) => { const t = await own(ctx, args); if (t?.state !== "ready") return; await again(ctx, t); await report(ctx, "computer", "A screen didn't open, or didn't match the film", ["screen"]); } });
 
 /** Looks in on a turn every half minute, and at its end. */
 export const watch = internalMutation({

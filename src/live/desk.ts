@@ -3,6 +3,7 @@ import { ConvexClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { Colour } from "../../lessons/old-photo";
+import type { Snag } from "../player/coach";
 import { Line } from "./line";
 
 export type Why = "left" | "time" | "gone" | "spent" | "hour" | "tries" | "used" | "busy" | "closed" | "again" | "blind"; // "gone": for good. "blind" is the page's own: it can't see pictures in this browser
@@ -11,6 +12,8 @@ export type Turn = { id?: string; state: "line" | "asked" | "starting" | "ready"
 export type Mark = { x: number; y: number; colour: Colour | "photo" }; // "photo": the visitor brought back a photo of their own. Convex only counts it.
 export type House = { inside: number; computers: number; left: { everyone: number; contest: number }; line: string[] }; // `line`: the turns that wait, in order
 export type Clicks = { dots: number[]; totals: Record<Colour, number> & { photo?: number } }; // each dot packed into one number (see Sea.tsx)
+export type Manual = { lines: { step: string; says: string; url: string }[]; readAt: number };
+export type Noted = { before: number; noted: boolean }; // `before`: how many others were stuck there. `noted`: Sentry hears of it
 export interface Desk {
   /** How many updates it has brought so far. */
   news: number;
@@ -23,6 +26,12 @@ export interface Desk {
   /** How full it is, and what everyone clicked. Both tell the news until they are stopped. */
   house(changed: (h: House | null) => void): () => void;
   sea(changed: (c: Clicks | null) => void): () => void;
+  /** What GIMP's own manual says about the teacher's steps, if anybody has looked it up. */
+  manual(): Promise<Manual | null>;
+  /** The visitor asks for help. Nothing comes back if they have no turn, or if the line is down. */
+  stuck(step: Snag, phone: boolean, recording: boolean): Promise<Noted | null>;
+  /** The page itself broke. */
+  broke(what: string, where: string): void;
 }
 const over = (why: Why): Turn => ({ state: "over", why, tries: 0, pretend: false });
 export const contest = new URLSearchParams(location.search).get("from") === "buildbreak";
@@ -69,6 +78,9 @@ class ConvexDesk implements Desk {
   }
   house(changed: (h: House | null) => void) { return this.client.onUpdate(api.answers.house, {}, (h) => { this.news++; changed(h); }); }
   sea(changed: (c: Clicks | null) => void) { return this.client.onUpdate(api.answers.sea, {}, (c) => { this.news++; changed(c); }); }
+  manual() { return this.client.query(api.firecrawl.manual, {}).catch(() => null); }
+  async stuck(step: Snag, phone: boolean, recording: boolean) { return this.turn ? this.client.mutation(api.sentry.stuck, { turn: this.turn, browser: this.browser, step, phone, recording }).catch((e: Error) => { console.warn(e.message); return null; }) : null; }
+  broke(what: string, where: string) { void this.client.mutation(api.sentry.broke, { what, where }).catch(() => {}); }
 }
 
 /** dev/server.ts. It knows no line and no money, and only this page’s own clicks. */
@@ -94,6 +106,9 @@ class StandIn implements Desk {
   }
   leave() { this.asked++; this.end(); }
   house() { return () => {}; }
+  manual() { return Promise.resolve(null); }
+  stuck() { return Promise.resolve(null); }
+  broke() {}
   sea(changed: (c: Clicks | null) => void) { this.seen = changed; this.still("", false, []); return () => { this.seen = () => {}; }; }
 }
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;

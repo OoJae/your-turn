@@ -7,11 +7,10 @@ import { refresh } from "./answers";
 import { EXTRA, hold, LONGEST, MARGIN, RATE } from "./budget";
 import { close } from "./claim";
 import { count } from "./limits";
-import { colour } from "./schema";
+import { colour, whose } from "./schema";
 
 const MARKS = 40; // clicks one turn may add to everyone's sea
 const OUTSIDE = new Set(["film", "waiting", "recording"]); // where a visitor may be while their computer is still out of sight
-export const whose = { turn: v.id("turns"), browser: v.string() };
 /** Only the browser that asked for a turn may see or use it. */
 export async function own(ctx: Pick<QueryCtx, "db">, { turn, browser }: { turn: Id<"turns">; browser: string }) {
   const t = await ctx.db.get("turns", turn);

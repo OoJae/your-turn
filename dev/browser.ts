@@ -2,12 +2,12 @@
 // Usage: bun run browser            everything, in three to four minutes
 //        bun run browser finger     only the checks with this word in their name. "far|Convex" takes two words
 //        REAL=1 bun run browser "^a mouse"     the same visitors on real computers, for about a cent each. PRETEND_SCREEN must be gone from Convex
-// LOG=1 also prints what the page logs.
+// LOG=1 also prints what the page logs. SHOTS=<folder> keeps a picture of every place where a visitor is stuck.
 // Needs the page (`bun run dev`, or the finished one: `bun dev/online.ts try`), the pretend computer (`bun run pretend`) and PRETEND_SCREEN set on Convex.
 // SAFARI=<path to a WebKit> also tries Safari's engine. Never test in a window you can see: one move of your own mouse over it ends the hold.
 import { chromium, webkit, type Browser, type Page } from "playwright-core";
 import { JACKET, LEVELS, OK, ownSay, SAIL, SAY, SKIPPED, UNDONE, type Spot } from "../lessons/old-photo";
-import { DONE, HIDDEN, onItsWay, opening, reply } from "../src/player/coach";
+import { DONE, HIDDEN, onItsWay, opening, reply, type Snag, tip } from "../src/player/coach";
 import { RETURNING } from "../src/player/rewind";
 import { OWN } from "../src/own/words";
 import "./pretending";
@@ -171,12 +171,20 @@ class Visitor {
       const [r, g, b] = pen.getImageData(0, 0, 1, 1).data; return { name: link?.download ?? file!.name, wide: image.width, grey: Math.max(r, g, b) - Math.min(r, g, b) < 16 };
     });
   }
+  /** Waits until the button for help comes, presses it, and hears the step once more in other words. The ring is there, and everything still fits. */
+  async stuck(at: Snag, others = "") {
+    await this.lacks("I’m stuck"); await this.press("I’m stuck"); await this.hears(tip(at, this.finger)); await this.lacks("I’m stuck"); await this.page.locator(".noted").waitFor({ timeout: 8000 }).catch(() => { throw new Error(`nobody noted "${at}"`); }); await this.page.waitForTimeout(700);
+    if ((await this.page.locator(".ring").count()) !== (at === "undo" || at === "own" ? 0 : 1)) throw new Error(`the ring for "${at}" is wrong`);
+    const { width, height } = this.page.viewportSize()!, room = width > 960 || (width <= 640 && height > 700), manual = await this.page.locator(".manual a:visible").count(); if (manual !== (room && (at === "click" || at === "undo" || at === "own") ? 1 : 0)) throw new Error(`the manual's line for "${at}" is ${manual ? "there" : "missing"}`);
+    if (process.env.SHOTS) await this.page.screenshot({ path: `${process.env.SHOTS}/${this.finger ? "phone" : "mouse"}-${this.page.viewportSize()!.width}-${at}${others}.png` });
+    const sizes = this.sizes; this.sizes = true; await this.fits(`stuck at ${at}`); this.sizes = sizes;
+  }
   sizes?: true;
   /** In the checks of small windows: the words and every button are in sight. */
   async fits(where: string) {
     if (!this.sizes) return;
     await this.page.waitForTimeout(400);
-    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
+    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, .manual, .noted, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
     if (out.length) throw new Error(`out of sight at "${where}": ${out.join(", ")}`);
   }
 }
@@ -228,6 +236,18 @@ const checks: Check[] = [
     },
   },
   { name: "own photo: with a mouse, in full size", says: WHOLE(false), play: whole(LARGE, FULL, 2000) },
+  {
+    name: "stuck at every step, with a mouse", says: [opening(false), tip("click", false), DONE, DRAG, tip("drag", false), "It’s a real window", tip("ok", false), KEPT, tip("undo", false), ...LESSON.slice(2), WRAP],
+    play: async (v) => {
+      await v.stuck("click"); await v.click(SAIL); await v.hears(DONE); await v.hears(DRAG); await v.stuck("drag"); await v.drag(BAR, [BAR[0] - 40, BAR[1] + 40]); await v.hears("It’s a real window"); await v.stuck("ok"); await v.click([OK[0] - 40, OK[1] + 40]); await v.hears(KEPT); await v.stuck("undo"); await v.hold();
+      await v.press("Finish"); await v.hears(WRAP); const roll = await v.page.locator(".credits").innerText(); if (!roll.includes("Firecrawl")) throw new Error(`the credits forget the manual: ${roll}`);
+    },
+  },
+  ...([[375, 553], [390, 844], [667, 331]] as [number, number][]).map((size): Check => ({
+    name: `stuck on a phone, ${size.join(" x ")}`, size, phone: true, says: [opening(true), tip("click", true), DONE, TAP, tip("ok", true), KEPT, tip("undo", true), ...LESSON.slice(2), OWN.pick, OWN.sending, ...SETS, OWN.yours(true), tip("own", true), GONE],
+    play: async (v) => { await v.stuck("click"); await v.press("Tap the sail for me"); await v.hears(TAP); await v.stuck("ok"); await v.press("Press OK for me"); await v.hears(KEPT); await v.stuck("undo"); await v.hold(); await v.press("Do this to your own photo"); await v.hears(OWN.pick); await v.take(); await v.hears(OWN.yours(true)); await v.stuck("own"); await v.click(SAIL); await v.hears(GONE); },
+  })),
+  { name: "stuck without any computer", lines: ["never"], says: [LATE, tip("click", false), CLUE], play: async (v) => { await v.hears(LATE); await v.stuck("click", "-recording"); await v.press("Click the sail for me"); await v.hears(CLUE); await v.lacks("I’m stuck"); } },
   { name: "own photo: with a finger", phone: true, says: WHOLE(true), play: whole(PHOTO, SMALL, 960) },
   { name: "own photo: with a finger, in Safari's engine", safari: true, phone: true, says: WHOLE(true), play: whole(LARGE, FULL, 2000) },
   ...([[375, 553], [390, 664], [360, 560]] as [number, number][]).map((size): Check => ({ name: `own photo: a small phone, ${size.join(" x ")}`, size, phone: true, says: WHOLE(true), play: whole(PHOTO, SMALL, 960) })),

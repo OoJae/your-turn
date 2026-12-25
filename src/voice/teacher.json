@@ -235,6 +235,99 @@
     2903
    ]
   },
+  "It’s the tall pale shape on the left. Click inside the ring.": {
+   "id": "7512e3b395",
+   "ms": 4315,
+   "words": [
+    0,
+    187,
+    427,
+    827,
+    1307,
+    1547,
+    1707,
+    1867,
+    2747,
+    3387,
+    3627,
+    3787
+   ]
+  },
+  "Hold the mouse button down on the bar in the ring, and move.": {
+   "id": "e9dc6ff16c",
+   "ms": 3283,
+   "words": [
+    0,
+    210,
+    370,
+    690,
+    1010,
+    1250,
+    1410,
+    1570,
+    1810,
+    1970,
+    2130,
+    2450,
+    2690
+   ]
+  },
+  "OK is the button in the ring. One click is enough.": {
+   "id": "a962c4f832",
+   "ms": 3295,
+   "words": [
+    80,
+    480,
+    640,
+    800,
+    1120,
+    1200,
+    1360,
+    2000,
+    2320,
+    2480,
+    2880
+   ]
+  },
+  "Press the button below, and don’t let go for a few seconds.": {
+   "id": "17f4e9ddf8",
+   "ms": 3799,
+   "words": [
+    80,
+    320,
+    480,
+    960,
+    1440,
+    1680,
+    2000,
+    2320,
+    2560,
+    2640,
+    2800,
+    3120
+   ]
+  },
+  "Look for a white shirt, a grey wall or a cloud, and click on it.": {
+   "id": "0c00a8f914",
+   "ms": 3588,
+   "words": [
+    0,
+    194,
+    354,
+    514,
+    834,
+    1234,
+    1394,
+    1714,
+    2034,
+    2194,
+    2354,
+    2754,
+    2994,
+    3154,
+    3314
+   ]
+  },
   "Kept. Now hold the button below, and watch everything we did go backwards.": {
    "id": "79a8843034",
    "ms": 5240,
@@ -1389,6 +1482,81 @@
     2057,
     2297,
     2617
+   ]
+  },
+  "It’s the tall pale shape on the left. Tap inside the ring.": {
+   "id": "db7bbed806",
+   "ms": 4025,
+   "words": [
+    0,
+    188,
+    428,
+    748,
+    1148,
+    1388,
+    1548,
+    1708,
+    2508,
+    3148,
+    3388,
+    3548
+   ]
+  },
+  "Put a finger on the bar in the ring, and pull it aside.": {
+   "id": "327a6a9b9d",
+   "ms": 3005,
+   "words": [
+    0,
+    47,
+    207,
+    527,
+    687,
+    847,
+    1087,
+    1247,
+    1407,
+    1727,
+    1887,
+    2047,
+    2447
+   ]
+  },
+  "OK is the button in the ring. One tap is enough.": {
+   "id": "82ca37a076",
+   "ms": 3461,
+   "words": [
+    80,
+    480,
+    640,
+    800,
+    1120,
+    1200,
+    1360,
+    2080,
+    2400,
+    2720,
+    3040
+   ]
+  },
+  "Look for a white shirt, a grey wall or a cloud, and tap on it.": {
+   "id": "4e514db91d",
+   "ms": 3782,
+   "words": [
+    0,
+    236,
+    396,
+    556,
+    876,
+    1356,
+    1516,
+    1836,
+    2156,
+    2316,
+    2476,
+    2956,
+    3116,
+    3356,
+    3516
    ]
   },
   "It moves, because it’s a real window. Now tap the big sail.": {

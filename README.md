@@ -56,7 +56,15 @@ It runs every visitor's computer. A desktop is saved while it runs, and comes ba
 
 ## What AssemblyAI does
 
-It is the teacher's voice, an AI voice, and the page says so. All 124 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
+It is the teacher's voice, an AI voice, and the page says so. All 133 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
+
+## What Firecrawl does
+
+GIMP has a good manual that nobody opens in the middle of a video. Once a week Firecrawl reads the five pages of it that belong to this lesson, and picks the sentence about each step. You see that line, with its link, when you pause the film or press "I'm stuck". An AI does the picking, so a line is only kept if it stands on the page word for word ([convex/firecrawl.ts](convex/firecrawl.ts), [the about page](https://its-your-turn.pages.dev/about)). One reading costs 35 of the 1,000 free credits a month, however many people visit.
+
+## What Sentry does
+
+If you don't click for six seconds, a button appears: "I'm stuck". The teacher then says it another way, a ring shows the place, and you learn how many people were stuck there before you. Sentry gets a note and puts all notes about one step together, so I can see which step of the lesson is badly explained. It also hears of pages that broke and computers that didn't come. The note says which step it was, and whether you were on a phone. It never says who you are ([convex/sentry.ts](convex/sentry.ts), [src/live/broke.ts](src/live/broke.ts)).
 
 ## Measured, not promised
 
@@ -67,8 +75,8 @@ It is the teacher's voice, an AI voice, and the page says so. All 124 sentences 
 | 40 at once, on real computers, without Convex | 40 of 40 | `LESSON=1 bun spike/us.ts us 40 19,19,19,19,19,40` |
 | Live screen against the film | 350 of 350 checks matched | `bun spike/7-replay.ts us` |
 | Two visitors vanished without a word | Noticed after 50 s, computers wiped | `bun run real-crowd 19 2` |
-| 68 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on | 68 of 68, on pretend computers | `bun run browser` |
-| The same on real computers, for 11 of them | 11 of 11, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
+| 73 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on, stuck at every step | 73 of 73, on pretend computers | `bun run browser` |
+| The same on real computers, for 13 of them | 13 of 13, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
 | One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
 
 Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).
@@ -95,7 +103,7 @@ For real computers you need a free Convex account and a Daytona key. [.env.local
 ```
 bun run test        # the rules: line, ledger, limits, teacher, colours
 bun run check       # types
-bun run browser     # 68 visitors in hidden browsers
+bun run browser     # 73 visitors in hidden browsers
 ```
 
 | Folder | What is in it |

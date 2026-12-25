@@ -8,18 +8,20 @@
 - **Frontend:** Other (Cloudflare Pages)
 - **Convex deployment:** https://proper-dragon-966.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/batch-worker
-- **Partner stack:** convex, daytona, assemblyai
+- **Partner stack:** convex, daytona, assemblyai, firecrawl, sentry
 - **Convex features:** schema, indexes, commit timestamps, queries, mutations, actions, HTTP actions, crons, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** assemblyai-tts-1-1 (the teacher's voice, recorded once)
 - **Started:** 2026-12-23T09:36:26Z
-- **Last updated:** 2026-12-25T18:49:00Z
+- **Last updated:** 2026-12-25T21:15:00Z
 
 ## Partner evidence
 
 - **Convex:** lets visitors in, keeps the line, knows whose computer is whose, holds the ledger, shows everyone's clicks live (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/answers.ts`, `convex/schema.ts`)
 - **Daytona:** every visitor's computer, a desktop that was saved while GIMP was running and comes back with it still open (`convex/daytona.ts`, `spike/1-freeze.ts`)
-- **AssemblyAI:** the teacher's voice. All 124 sentences were recorded once with the time of every word, so the page shows each word as it is spoken, and the film waits for the end of a sentence (`dev/voice.ts`, `src/voice/voice.ts`, `src/voice/teacher.json`)
+- **AssemblyAI:** the teacher's voice. All 133 sentences were recorded once with the time of every word, so the page shows each word as it is spoken, and the film waits for the end of a sentence (`dev/voice.ts`, `src/voice/voice.ts`, `src/voice/teacher.json`)
+- **Firecrawl:** reads five pages of GIMP's official manual once a week and picks the line about each step of the lesson. Visitors see it with its link when they pause the film or are stuck. A line is only kept if it stands on the page word for word (`convex/firecrawl.ts`, `src/player/Player.tsx`, `src/words.ts`)
+- **Sentry:** gathers the presses on "I'm stuck" by step, so the badly explained step stands out, and also hears of broken pages and computers that didn't come. Never who it was (`convex/sentry.ts`, `src/live/broke.ts`)
 
 ## Measured
 
@@ -31,7 +33,7 @@ On real computers, by a helper in the US beside the machines. How to repeat each
 - The live screen against the film: 350 of 350 checks matched.
 - One turn costs about 1 cent of free credit, and 3 at most if somebody stays busy for ten minutes.
 - One visit costs about 70 KB of database traffic and 39 function calls, and one with a photo of your own 96 KB and 48 calls.
-- 68 visitors in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own, sound on): 68 of 68, on pretend computers. Eleven of them again on real computers: 11 of 11, after I fixed seven faults that only real computers showed.
+- 73 visitors in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own, sound on, stuck at every step): 73 of 73, on pretend computers. Thirteen of them again on real computers: 13 of 13, after I fixed seven faults that only real computers showed.
 
 ## What it can't do yet
 
@@ -61,3 +63,5 @@ Two rounds of reviewers played every part of it and found about thirty weak spot
 Sent ten of the visitors to real computers again and again, and fixed what only those showed: the teacher blamed a visitor for a brightening that GIMP was still drawing, stayed silent when GIMP lost a click, and said "Nothing changed" too early on a slow line (`src/own/useOwn.ts`, `src/player/Player.tsx`). Put the visitor's own photo and the credits online. Until this day the project lived in a folder without git, so the repository begins with one large commit.
 
 Gave the teacher a voice with AssemblyAI. It is silent until somebody asks for it. The first version cut sentences short whenever the teacher's hand was quicker than the voice; now the hand waits, and so does the undo button, which only a real computer showed (`dev/voice.ts`, `src/voice/voice.ts`, `src/own/useOwn.ts`, `src/player/rewind.ts`). The voice is online.
+
+Built "I'm stuck". Whoever doesn't click for six seconds can ask: the teacher says it another way, a ring shows the place, GIMP's own manual has its say, and the visitor learns how many were stuck there before (`src/player/coach.ts`, `src/player/Player.tsx`). Firecrawl finds the manual's lines and Sentry gathers the steps where people are stuck (`convex/firecrawl.ts`, `convex/sentry.ts`, `lessons/old-photo.ts`). At first every press was refused, and the page kept quiet about it: three server files imported each other in a circle, which only the real Convex showed, not the test tool. Convex features: a weekly cron that calls an outside service, deployment metadata. Both are online: a hidden visitor was stuck at every step of the live page, on a real computer, and all four notes arrived.

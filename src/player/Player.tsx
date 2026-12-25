@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { CANVAS, dim, dropper, FILMED, GREY, HAIR_LINE, LEVELS, likeness, LOOK, NEAR_OK, NOTES, OK, OK_CORNER, onPhoto, placeAt, RING, SAIL, SAY, sailColour, SKIPPED, UNDO, WHITE, within, type Colour, type Spot } from "../../lessons/old-photo";
+import { CANVAS, dim, dropper, FILMED, GREY, HAIR_LINE, LEVELS, likeness, LINE, LOOK, NEAR_OK, NOTES, OK, OK_CORNER, onPhoto, placeAt, RING, SAIL, SAY, sailColour, SKIPPED, UNDO, WHITE, within, type Colour, type Spot } from "../../lessons/old-photo";
 import { Credits, type Visit } from "../credits/Credits";
 import { colourAt, difference, type Pixels } from "../live/compare";
-import { type Clicks, desk, type House, type Mark, type Turn, usedUp } from "../live/desk";
+import { type Clicks, desk, type House, type Manual, type Mark, type Noted, type Turn, usedUp } from "../live/desk";
 import { Live } from "../live/live";
 import { Compare, Keep, Pick, Sending, size } from "../own/Cards";
 import { useOwn } from "../own/useOwn";
 import { OWN } from "../own/words";
 import { recorded, useVoice } from "../voice/voice";
 import { Sea } from "../wall/Sea";
-import { coach, MISSED, onItsWay, opening, reply, REST, type Step } from "./coach";
+import { coach, COVERED, HIDDEN, MISSED, onItsWay, opening, reply, REST, type Snag, stuckAt, type Step, tip } from "./coach";
 import { AWAY, blind, GONE, INSTEAD, LOST, phone, price, sorry, tally } from "./excuses";
 import { Film } from "./film";
 import { picture, signsOf } from "./pictures";
@@ -21,7 +21,7 @@ type Beat = { name: string; say: string; from: number; seconds: number; stage: n
 const AHEAD = 14, PATIENCE = 8, SKIP = 8; // seconds: ask for the computer this long before it is needed, wait this long before offering the recording, and show this much of the film to someone who skips it
 const LONGER = 25, LATE = 12, REDO = 40; // seconds: the patience of someone with a photo of their own, for whom there is no recording, when that photo is saved without being asked, and how long one more try takes
 const CALM = 3000; // ms that the computer gets, on its own side of the line, before the teacher says that a click changed nothing: a busy one may need longer than usual
-const STUCK = 25_000; // ms without a word from the teacher before the page offers to start again: until then the button would only lure people away from their computer
+const UNSURE = 6000, STUCK = 25_000; // ms without a word from the teacher before the page offers help, and before it offers to start again: until then that button would only lure people away from their computer
 const BEAT = 12, SOON = 3; // seconds between two signs of life, and while a computer is starting: a line that goes silent then must be noticed in time
 const LEADER = 4; // seconds, enough to read what is about to happen
 const LATER = `Your computer is taking too long. ${INSTEAD} for now.`, HERE = "Your computer is here, and its time is running. Press the button below.";
@@ -40,9 +40,16 @@ function box([x, y]: Spot, { spot, by }: Press): Spot | undefined {
   return by && within([spot[0] - by[0], spot[1] - by[1]], bar) ? [x + by[0], Math.max(-LEVELS.y, y + by[1])] : undefined;
 }
 /** A ring drawn by hand: a little more than once around, and the end misses the beginning. */
-const ring = ({ x, y, rx, ry }: typeof RING) => Array.from({ length: 41 }, (_, i) => { const a = -2.2 + (i / 40) * 6.9, k = 1 + 0.07 * (i / 40); return `${i ? "L" : "M"}${(x + Math.cos(a) * rx * k).toFixed(1)} ${(y + Math.sin(a) * ry * k).toFixed(1)}`; }).join("");
+type Round = { x: number; y: number; rx: number; ry: number };
+const ring = ({ x, y, rx, ry }: Round) => Array.from({ length: 41 }, (_, i) => { const a = -2.2 + (i / 40) * 6.9, k = 1 + 0.07 * (i / 40); return `${i ? "L" : "M"}${(x + Math.cos(a) * rx * k).toFixed(1)} ${(y + Math.sin(a) * ry * k).toFixed(1)}`; }).join("");
 /** The hair's line, without its corners. */
 const trace = `M${HAIR_LINE[0]}${HAIR_LINE.slice(1, -1).map(([x, y], i) => `Q${x} ${y} ${(x + HAIR_LINE[i + 2][0]) / 2} ${(y + HAIR_LINE[i + 2][1]) / 2}`).join("")}L${HAIR_LINE.at(-1)}`;
+
+/** GIMP's own manual about this step, as Firecrawl found it (convex/firecrawl.ts). */
+function Line({ manual, step }: { manual: Manual | null; step?: string }) {
+  const it = step && manual?.lines.find((l) => l.step === LINE[step]);
+  return it ? <span className="manual"><a href={it.url} target="_blank" rel="noopener">GIMP’s manual</a>: “{it.says}”</span> : null;
+}
 
 function plan(film: Film): Beat[] {
   let from = 0;
@@ -71,13 +78,15 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
   const [house, setHouse] = useState<House | null>(null), [clicks, setClicks] = useState<Clicks | null>(), [mine, setMine] = useState<Mark[]>([]), [sea, setSea] = useState(false);
   const time = useRef(0), live = useRef<Live>(undefined), current = useRef<Turn>(undefined), stepNow = useRef<Step>("click"), modeNow = useRef<Mode>("film");
   const unsent = useRef<Mark[]>([]), touched = useRef(0), waiting = useRef(0), born = useRef(0), closed = useRef<number>(undefined);
-  const visit = useRef<Omit<Visit, "news" | "photo" | "spoken"> & { from?: number }>({ seconds: 0, bytes: 0 }); // for the end credits
+  const visit = useRef<Omit<Visit, "news" | "photo" | "spoken" | "manual"> & { from?: number }>({ seconds: 0, bytes: 0 }); // for the end credits
   const press = useRef<Press>(undefined); // the click or drag the teacher is about to answer. It outlives a dropped connection, like the ones below.
   const moved = useRef(false), helped = useRef(false), praised = useRef(0), boxAt = useRef<Spot>([0, 0]), [aside, setAside] = useState(0), rewind = useRef<Rewind>(undefined), [back, setBack] = useState(""), [keys, setKeys] = useState(""), [ringed, setRinged] = useState(false), [slow, setSlow] = useState(false), [answered, setAnswered] = useState(false);
   const [dry, setDry] = useState(false); // the last time we asked, today's free computers were used up
   const more = turns !== 0 && !dry && !blind, moreNow = useRef(more); // whether there would be a computer for another go
   const paused = useRef(false); paused.current = !playing;
   const speaking = useRef<{ on: boolean; busy(): boolean }>({ on: false, busy: () => false }); // the teacher's voice: whether it is switched on, and in the middle of a sentence
+  const [manual, setManual] = useState<Manual | null>(null), [asked, setAsked] = useState<{ at: Snag; under: string; ring?: Round } & Partial<Noted>>(); // `asked`: they pressed "I'm stuck", while the teacher's words were those in `under`
+  useEffect(() => { let here = true; void desk.manual().then((m) => { if (here) setManual(m); }); return () => { here = false; }; }, []);
   modeNow.current = mode; stepNow.current = step; moreNow.current = more;
   useEffect(() => { if (turns !== undefined) usedUp(turns === 0); }, [turns]);
 
@@ -305,7 +314,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
       const next = open || gone ? coach(stepNow.current, { colour, boxOpen: open, reset: clicked && open && colour === "pink" && dim(sail), clicked, place, rested: performance.now() - praised.current > REST && !speaking.current.busy(), dragged: dragged || (arrived && stepNow.current === "click"), moved: moved.current || helped.current, hidden, undone: back.undone, cancelled: gone && back.idle && colour === "pink" && dim(sail) && performance.now() - closed.current! < 6000 }, phone) : undefined;
       moved.current ||= dragged;
       if (dragged) press.current = undefined;
-      if (next) { if (next.step === "see") praised.current = performance.now(); setStep(next.step); setSay(next.say); setAge(undefined); } else if (missed && !clicked) setSay(MISSED);
+      if (next) { if (next.step === "see") praised.current = performance.now(); setStep(next.step); setSay(next.say); setAge(undefined); setAsked(undefined); } else if (missed && !clicked) setSay(MISSED);
       // Nobody loses their turn over a closed box. If the teacher can't open it again, what the coach said stands.
       if (next?.step === "lost") void reopen(open ? OWN.reset : OWN.closed, WHITE, open || dim(sail) ? [] : UNDO).then((ok) => {
         if (!ok) return;
@@ -339,6 +348,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
     const colour: Colour = !blind && film.last ? dropper(colourAt(film.last, [Math.round(spot[0]), Math.round(spot[1])], 2)) : red ? "green" : place === "sea" ? "other" : "white";
     const was = await picture(`after-${likeness(colour, place)}`).catch(() => undefined);
     if (modeNow.current !== "recording") return;
+    setAsked(undefined);
     if (!was) return setSay(`That answer didn’t load. Check your connection and ${phone ? "tap" : "click"} again.`);
     film.canvas.getContext("2d")!.drawImage(was.image, 0, 0); setAnswered(true);
     setSay(`${reply(colour, place)}${colour === "white" ? " The real program did this when we filmed it." : ""}`);
@@ -355,17 +365,26 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
   const hold = (on: boolean) => { if (on) touched.current = performance.now(); rewind.current?.hold(on); };
   const news = house && mode === "film" ? tally(house) : undefined, none = !more || news?.turns === 0; // the news stands above the picture, on a phone below it
   const inside = mode === "live", over = mode === "over", waits = !!own.photo && own.saved?.of !== own.photo; // `waits`: a photo that hasn't been brought back yet
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => { setStuck(false); const id = setTimeout(() => setStuck(true), STUCK); return () => clearTimeout(id); }, [mode, step, say]);
+  const [unsure, setUnsure] = useState(false), [stuck, setStuck] = useState(false);
+  useEffect(() => { setUnsure(false); setStuck(false); const some = setTimeout(() => setUnsure(true), UNSURE), long = setTimeout(() => setStuck(true), STUCK); return () => { clearTimeout(some); clearTimeout(long); }; }, [mode, step, say, own.at, own.say]);
   const again = over || (mode === "recording" && (turn?.state === "over" || (stuck && !inLine))) || (inside && !AFTER.has(step) && (step === "lost" || stuck));
-  const words = mode === "film" ? (slow ? "Threading the film…" : skipped ? SKIPPED(phone) : scene.name === "leader" && none ? SAY["leader, no computer"] : scene.say)
+  const usual = mode === "film" ? (slow ? "Threading the film…" : skipped ? SKIPPED(phone) : scene.name === "leader" && none ? SAY["leader, no computer"] : scene.say)
     : mode === "dropped" && own.at !== "saved" ? "The connection dropped. Going back to your computer."
     : mode === "waiting" && busy ? full
     : inside && back ? back
     : own.at === "pick" || own.at === "sending" || (own.at && !over) ? own.say
     : mode === "waiting" ? "Hold on. Your computer is on its way." : over ? ending : say;
+  const snag: Snag | undefined = own.at ? (own.at === "yours" && !own.tried && inside ? "own" : undefined) : mode === "recording" ? (answered || ready ? undefined : "click") : inside && !back ? (step === "click" && say === COVERED ? "drag" : stuckAt(step)) : undefined;
+  const hint = asked && asked.at === snag && asked.under === usual ? asked : undefined, words = hint ? tip(hint.at, phone) : usual;
+  /** The teacher says it once more in other words, with a ring around the place, and Convex notes that this step isn't clear enough. */
+  const unstick = () => {
+    const at = snag!, [x, y] = boxAt.current; touched.current = performance.now();
+    setAsked({ at, under: usual, ring: at === "click" ? { x: SAIL[0], y: SAIL[1], rx: 74, ry: 62 } : at === "drag" ? { x: LEVELS.x + x + LEVELS.w / 2, y: LEVELS.y + y + LEVELS.bar / 2, rx: 210, ry: 27 } : at === "ok" ? { x: OK[0] + x, y: OK[1] + y, rx: 46, ry: 27 } : undefined });
+    void desk.stuck(at, phone, mode === "recording").then((n) => { if (!n) return; if (n.noted) visit.current.noted = true; setAsked((a) => (a?.at === at ? { ...a, ...n } : a)); });
+  };
   const voice = useVoice(words, (mode === "film" && !playing) || !seen); speaking.current = voice;
-  const note = mode === "film" && !slow ? NOTES[scene.name] : mode === "live" && !own.at && age !== undefined && !turn?.pretend ? `Started ${age} seconds ago by Daytona. Handed to you by Convex.` : undefined;
+  const read = hint?.at ?? (mode === "film" && !playing && !slow ? scene.name : undefined), line = read && manual?.lines.some((l) => l.step === LINE[read]) ? <Line manual={manual} step={read} /> : undefined; // whoever pauses or is stuck has the time for it
+  const note = line ?? (hint ? undefined : mode === "film" && !slow ? NOTES[scene.name] : mode === "live" && !own.at && age !== undefined && !turn?.pretend ? `Started ${age} seconds ago by Daytona. Handed to you by Convex.` : undefined);
   const count = scene.name === "leader" ? Math.min(LEADER, Math.max(1, LEADER - Math.floor(time.current - scene.from))) : 0, seaShown = sea && mode !== "film" && !own.at;
   const helper = mode === "recording" || (mode === "live" && !own.at && step === "click") ? `${phone ? "Tap" : "Click"} the sail for me` : mode === "live" && !own.at && step === "ok" && !moved.current ? "Press OK for me" : "";
   const wrap = () => { ownLeave(); finish(over ? ending : `That’s a wrap.${inside || mode === "dropped" ? " Your computer has been wiped." : ""}`, true); };
@@ -383,6 +402,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
         <div className="screen" ref={screen} onClick={mode === "recording" ? (e) => void inRecording(spotIn(film.canvas, e)) : undefined}>
           <div className="live" ref={liveHost} inert={mode !== "live" || (!!own.at && own.at !== "yours")} />
           {mode === "film" && ringed && <svg className="ring" viewBox="0 0 1280 720" aria-hidden="true"><path pathLength="1" d={ring(RING)} /><path className="trace" pathLength="1" d={trace} /></svg>}
+          {hint?.ring && <svg className="ring" viewBox="0 0 1280 720" aria-hidden="true"><path pathLength="1" d={ring(hint.ring)} /></svg>}
           <div className="hand" ref={hand} aria-hidden="true"><Hand /></div>
         </div>
         {scene.name === "photo" && mode === "film" && <img className="card photo" src="/film/photo.jpg" alt="A sailing boat in 1973. The whole photo has faded to pink." />}
@@ -390,13 +410,13 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
         {mode === "film" && keys && <div className="keys" aria-hidden="true">{keys.split("+").map((k) => <kbd key={k}>{CAPS[k] ?? k.toUpperCase()}</kbd>)}</div>}
         {note && <p className="aside">{note}</p>}
         {seaShown && <Sea clicks={clicks} mine={mine} />}
-        {over && !sea && !own.at && <Credits visit={{ ...visit.current, news: desk.news, photo: !!own.saved, spoken: voice.spoken() }} clicks={clicks ? clicks.totals.pink + clicks.totals.white + clicks.totals.green + clicks.totals.other : 0} />}
+        {over && !sea && !own.at && <Credits visit={{ ...visit.current, news: desk.news, photo: !!own.saved, spoken: voice.spoken(), manual: manual?.readAt }} clicks={clicks ? clicks.totals.pink + clicks.totals.white + clicks.totals.green + clicks.totals.other : 0} />}
         {own.at === "pick" && <Pick take={own.take} open={() => { touched.current = performance.now(); }} count={clicks?.totals.photo ?? 0} />}
         {own.at === "sending" && <Sending photo={own.reading ? undefined : own.photo} />}
         {own.at === "saved" && own.saved && <Compare saved={own.saved} />}
       </div></div>
-      <div className="say" aria-live="polite"><p key={words}>{voice.at === undefined ? words : words.split(" ").map((w, i) => <span key={i} className={i > voice.at! ? "later" : undefined}>{w} </span>)}{own.at === "saved" && own.saved && !own.making && <small>{size(own.saved)}</small>}</p></div>
-      <nav>{own.at && own.at !== "saved" && !over && !inside ? <button className="quiet" onClick={wrap}>Never mind</button>
+      <div className="say" aria-live="polite"><p key={words}>{voice.at === undefined ? words : words.split(" ").map((w, i) => <span key={i} className={i > voice.at! ? "later" : undefined}>{w} </span>)}{own.at === "saved" && own.saved && !own.making && <small>{size(own.saved)}</small>}</p>{line}</div>
+      <nav>{hint?.before !== undefined && <p className="noted">{hint.before ? `Noted. ${hint.before} other${hint.before === 1 ? " was" : "s were"} stuck here too.` : "Noted, so that we can make it clearer."}</p>}{own.at && own.at !== "saved" && !over && !inside ? <button className="quiet" onClick={wrap}>Never mind</button>
         : own.at ? <>
           {own.at === "pick" && <button className="quiet" onClick={own.back}>Back</button>}
           {own.at === "yours" && own.tried && <button className={own.changed ? "" : "quiet"} onClick={() => own.save()}>Save my photo</button>}
@@ -404,13 +424,15 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
           {(own.at === "saved" || own.at === "pick") && own.saved && <Keep saved={own.saved} making={own.making} phone={phone} quiet={own.at === "pick" ? "quiet" : ""} />}
           {own.photo && own.at !== "pick" && own.at !== "saving" && (!over || more) && <button className="quiet" onClick={own.pick}>Another photo</button>}
           {(own.at === "yours" || own.at === "saved") && <button className="quiet" onClick={wrap}>Finish</button>}
+          {own.at === "yours" && snag && unsure && !hint && <button className="quiet" onClick={unstick}>I’m stuck</button>}
         </> : <>
           {mode === "film" && <><button onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
             {!last && <button className="quiet" onClick={skip}>Skip to my turn</button>}</>}
           {inside && !sea && (step === "undo" || step === "old") && <button className="hold" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(true); }} onLostPointerCapture={() => hold(false)} onContextMenu={(e) => e.preventDefault()} // a slipping thumb keeps its hold, and a long press opens no menu
             onKeyDown={(e) => { if (e.code === "Space" && !e.repeat) hold(true); }} onKeyUp={(e) => { if (e.code === "Space") hold(false); }}>Hold to undo everything</button>}
           {mode === "recording" && ready && <button onClick={begin}>Your computer is ready. Use it</button>}
-          {helper && <button className="quiet helper" onClick={help}>{helper}</button>}
+          {snag && unsure && !hint && <button className="quiet" onClick={unstick}>I’m stuck</button>}
+          {helper && <button className={`quiet${hint ? "" : " helper"}`} onClick={help}>{helper}</button>}
           {inside && step === "end" && !sea && <button onClick={own.pick}>Do this to your own photo</button>}
           {over && own.saved && <Keep saved={own.saved} making={own.making} phone={phone} />}
           {over && more && <button className={own.saved ? "quiet" : ""} onClick={waits ? own.next : own.pick}>{waits ? "Go on with your photo" : own.saved ? "Another photo" : "Bring back your own photo"}</button>}

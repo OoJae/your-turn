@@ -20,8 +20,17 @@
     <p>After the lesson you can bring back an old photo of yours. Your browser makes a small copy, without the place and the time that cameras write into their files, and sends it straight to your computer at Daytona. The copy is wiped with that computer. We never get it. We only note that a photo was brought back, and when.</p>
     <p>GIMP saves the small copy in its new colours. If your photo is larger, your browser then makes the same change to your own file, and that one never leaves your device. A phone can give back 16 million dots, a computer 64 million. The page tells you when that is less than your file had.</p>
 
-    <h2>In your own GIMP</h2>
-    <p>Open the photo. In the Colors menu, choose Levels and press “linear”. Drag the white triangle left until the photo is bright. In the Levels tool’s options, switch off “Sample merged”. Then take the grey dropper, the middle one of the three, and click something that should be white or grey.</p>
+    <h2 id="own">In your own GIMP</h2>
+    <ol>
+      <li data-line="hair">Open the photo. For a hair or a scratch, press H for the Heal tool, hold Ctrl and click a clean spot beside it. Then paint over it.</li>
+      <li data-line="straighten">If the horizon tilts, press Shift+M, draw a line along it and press Straighten.</li>
+      <li data-line="crop">Press Shift+C and draw a box around what shall stay. Press Enter.</li>
+      <li data-line="levels">In the Colors menu, choose Levels and press “linear”.</li>
+      <li data-line="brighter">Drag the white triangle left until the photo is bright.</li>
+      <li data-line="grey">In the Levels tool’s options, switch off “Sample merged”. Take the grey dropper, the middle one of the three, and click something that should be white or grey. Then press OK.</li>
+      <li data-line="undo">Not what you wanted? Ctrl+Z takes back one step at a time.</li>
+    </ol>
+    <p id="manual" hidden>The lines in quotation marks are from <a href="https://docs.gimp.org/3.2/en/">GIMP’s own manual</a> by The GIMP Documentation Team, under the <a href="https://docs.gimp.org/3.2/en/legal.html">GNU Free Documentation License</a>. Firecrawl looks them up once a week.</p>
 
     <h2>The photo in the lesson</h2>
     <p>Mike Lien took it in June 1973, in the early hours of the Annapolis-Newport race on Chesapeake Bay. The pink is what time did to the slide, and the colours here are as we found them. It is free to use: <a href="https://catalog.archives.gov/id/549400">US National Archives, 412-DA-6915</a>.</p>
@@ -35,8 +44,11 @@
     <p>Your browser keeps a random name, so that your turns can be counted, and the day on which you used them up. We save that name with the times of your visits, how far you got, where you clicked, and whether you came through the link we gave the contest. After 30 days we delete all of that. What stays is the newest 200 clicks, shown to everyone without a name, and how many there were. Nobody asks who you are.</p>
     <p>Of your internet address, only a rough number is saved that thousands of networks share. It keeps one network from taking every computer, and it goes after 30 days as well. Convex, Cloudflare and Daytona run this page, and they see your internet address when you use it. There are no ads and no trackers.</p>
 
+    <h2>When you are stuck</h2>
+    <p>If you press “I’m stuck”, or if this page breaks or a computer doesn’t come, a short note goes to Sentry, a service that gathers such notes for us. It says which step it was, whether you are on a phone, and what broke. It has no name, no internet address and nothing of your photo in it. We also count how many people were stuck at each step.</p>
+
     <h2>Made with</h2>
-    <p>Convex hands out the computers, keeps the line and watches the budget. Daytona starts the computers. noVNC brings their screens to you. Here are the <a href="/licenses.txt">licences of the software in this page</a>.</p>
+    <p>Convex hands out the computers, keeps the line and watches the budget. Daytona starts the computers. noVNC brings their screens to you. Firecrawl reads GIMP’s manual for us, and Sentry gathers what goes wrong. Here are the <a href="/licenses.txt">licences of the software in this page</a>.</p>
 
     <p><a class="button" href="/">To the lesson</a></p>
   </main>

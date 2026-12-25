@@ -1,0 +1,45 @@
+// GIMP's official manual has a line about each step of the lesson. Firecrawl looks it up once a week, and the page shows it, with a link, to whoever pauses the film or is stuck.
+// No visitor waits for Firecrawl, and it hears of none. One reading costs 35 of the 1,000 free credits a month.
+import { v } from "convex/values";
+import { MANUAL } from "../lessons/old-photo";
+import { api, internal } from "./_generated/api";
+import { env, internalAction, internalMutation, query } from "./_generated/server";
+
+const FRESH = 3 * 86_400_000; // ms. A younger reading isn't repeated.
+
+/** Text as a reader sees it, without Markdown's signs. */
+const plain = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`\\]+|^#+ |\b_|_\b/gm, "").replace(/[^\S\n]+/g, " ");
+const flat = (text: string) => plain(text).replace(/\s+/g, " ");
+/** The first whole sentence of what was picked that is short enough to show, and really stands on the page. An AI picks, so nobody takes its word for it. */
+export function sentence(picked: string, page: string) {
+  const all = flat(page), some = plain(picked).split(/\n\s*\n|(?<=[.!?])\s+(?=[A-Z“"])/).map((s) => s.replace(/\s+/g, " ").trim());
+  return some.find((s) => s.length >= 30 && s.length <= 150 && /^[A-Z“"].*[.!?]$/.test(s) && all.includes(s));
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function scrape(url: string, query: string): Promise<{ markdown?: string; highlights?: string | null }> {
+  const body = JSON.stringify({ url, formats: ["markdown", { type: "highlights", query, maxCharacters: 600 }], timeout: 45_000 });
+  for (let tries = 1; ; tries++) {
+    const res = await fetch("https://api.firecrawl.dev/v2/scrape", { method: "POST", headers: { Authorization: `Bearer ${env.FIRECRAWL_API_KEY}`, "Content-Type": "application/json" }, body });
+    if (res.ok) return (await res.json()).data ?? {};
+    if (tries > 2 || ![408, 429, 500, 502, 503, 504].includes(res.status)) throw new Error(`Firecrawl said ${res.status}`);
+    await wait(1000 * (Number(res.headers.get("Retry-After")) || 5 * tries));
+  }
+}
+export const read = internalAction({ args: {}, handler: async (ctx): Promise<null> => {
+  const old = await ctx.runQuery(api.firecrawl.manual, {});
+  if (!env.FIRECRAWL_API_KEY || (old && Date.now() - old.readAt < FRESH)) return null;
+  const lines: { step: string; says: string; url: string }[] = [];
+  for (const [step, { url, find }] of Object.entries(MANUAL)) try {
+    const { markdown, highlights } = await scrape(url, find), says = sentence(highlights ?? "", markdown ?? "");
+    if (says) lines.push({ step, says, url }); else console.warn(`no line of the manual for "${step}"`);
+  } catch (e) { console.warn(`${step}: ${(e as Error).message}`); }
+  if (lines.length) await ctx.runMutation(internal.firecrawl.keep, { lines });
+  return null;
+} });
+/** A step for which nothing was found this time keeps its line from before. */
+export const keep = internalMutation({ args: { lines: v.array(v.object({ step: v.string(), says: v.string(), url: v.string() })) }, handler: async (ctx, { lines }) => {
+  const old = await ctx.db.query("manual").first(), kept = (old?.lines ?? []).filter((l) => l.step in MANUAL && !lines.some((n) => n.step === l.step)), now = { lines: [...lines, ...kept], readAt: Date.now() };
+  if (old) await ctx.db.replace("manual", old._id, now); else await ctx.db.insert("manual", now);
+} });
+export const manual = query({ args: {}, handler: async (ctx) => { const m = await ctx.db.query("manual").first(); return m && { lines: m.lines, readAt: m.readAt }; } });

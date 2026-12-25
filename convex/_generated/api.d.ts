@@ -14,11 +14,13 @@ import type * as budget from "../budget.js";
 import type * as claim from "../claim.js";
 import type * as crons from "../crons.js";
 import type * as daytona from "../daytona.js";
+import type * as firecrawl from "../firecrawl.js";
 import type * as forget from "../forget.js";
 import type * as http from "../http.js";
 import type * as inside from "../inside.js";
 import type * as lessons from "../lessons.js";
 import type * as limits from "../limits.js";
+import type * as sentry from "../sentry.js";
 
 import type {
   ApiFromModules,
@@ -33,11 +35,13 @@ declare const fullApi: ApiFromModules<{
   claim: typeof claim;
   crons: typeof crons;
   daytona: typeof daytona;
+  firecrawl: typeof firecrawl;
   forget: typeof forget;
   http: typeof http;
   inside: typeof inside;
   lessons: typeof lessons;
   limits: typeof limits;
+  sentry: typeof sentry;
 }>;
 
 /**

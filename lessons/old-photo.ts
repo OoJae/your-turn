@@ -84,6 +84,21 @@ export const LOOK: Record<string, number> = { "open": 85, "hair": 170, "brighter
 /** What each Undo takes away, newest first, while the visitor holds the button. */
 export const UNDONE = ["Your click, and my brightness.", "The black edges are back.", "The sea tilts again.", "And the hair. That’s how it looked. Let go to bring it all back."];
 
+/** GIMP's official manual about each step: where it stands, and what Firecrawl looks for there (convex/firecrawl.ts). */
+const PAGE = "https://docs.gimp.org/3.2/en/", LEVELS_PAGE = `${PAGE}gimp-tool-levels.html`;
+export const MANUAL: Record<string, { url: string; find: string }> = {
+  hair: { url: `${PAGE}gimp-tool-heal.html`, find: "What is the Heal tool good for?" },
+  straighten: { url: `${PAGE}gimp-tool-measure.html`, find: "Which button straightens the horizon after measuring the angle?" },
+  crop: { url: `${PAGE}gimp-tool-crop.html`, find: "What is the Crop tool often used to remove?" },
+  levels: { url: LEVELS_PAGE, find: "What does the Levels tool do to an image?" },
+  brighter: { url: LEVELS_PAGE, find: "What are Input Levels used for?" },
+  grey: { url: LEVELS_PAGE, find: "What does the clicked pixel determine when clicking the image with one of the three eye-droppers?" },
+  undo: { url: `${PAGE}gimp-concepts-undo.html`, find: "What can be undone in GIMP, and how?" },
+};
+
+/** Which of these lines goes with a stage of the film, or with a step at which the visitor is stuck. */
+export const LINE: Record<string, string> = { "hair": "hair", "straighten": "straighten", "crop": "crop", "open Levels": "levels", "linear": "levels", "brighter": "brighter", "your turn": "grey", "click": "grey", "own": "grey", "undo": "undo" };
+
 export type Colour = "pink" | "white" | "green" | "other";
 /** What the sail looks like now. Judged from the picture itself, never guessed from where somebody clicked. "Other" is too warm. */
 export function sailColour([r, g, b]: number[]): Colour | undefined {

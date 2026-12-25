@@ -6,7 +6,7 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { ownSay, SAY, SKIPPED, UNDONE, type Colour, type Place } from "../lessons/old-photo";
 import { about, OWN } from "../src/own/words";
-import { coach, MISSED, onItsWay, opening, reply, type Seen, type Step } from "../src/player/coach";
+import { coach, MISSED, onItsWay, opening, reply, type Seen, type Snag, type Step, tip } from "../src/player/coach";
 import { HOLD, RETURNING, YOURS } from "../src/player/rewind";
 import type { Teacher } from "../src/voice/voice";
 
@@ -21,7 +21,7 @@ export function lines() {
   const all = new Set<string>(), add = (...some: (string | undefined)[]) => { for (const s of some) if (s) all.add(s); };
   add(...Object.values(SAY));
   for (const phone of [false, true]) {
-    add(SKIPPED(phone), opening(phone), onItsWay(phone));
+    add(SKIPPED(phone), opening(phone), onItsWay(phone), ...(["click", "drag", "ok", "undo", "own"] satisfies Snag[]).map((at) => tip(at, phone)));
     for (const step of STEPS) for (const colour of [undefined, ...COLOURS]) for (const place of PLACES) for (let n = 0; n < 1 << FLAGS.length; n++)
       add(coach(step, { colour, place, ...Object.fromEntries(FLAGS.map((f, i) => [f, !!(n & (1 << i))])) } as Seen, phone)?.say);
     for (const words of Object.values(OWN)) if (typeof words === "string") add(words); else if (words !== OWN.anew) add((words as (phone: boolean) => string)(phone));

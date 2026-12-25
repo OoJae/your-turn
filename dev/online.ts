@@ -2,12 +2,12 @@
 // The first time, your browser opens so that you can sign in to Cloudflare, and it asks which account gets the page. Nothing it uses can cost money.
 //   bun dev/online.ts try   shows the finished page only on this Mac, the way Cloudflare will, with the test copy of our Convex
 //   bun dev/online.ts off   takes the page offline again
-// The Daytona key goes straight from .env.local to the live copy of our Convex. It is never shown.
+// The keys for Daytona, Firecrawl and Sentry go straight from .env.local to the live copy of our Convex. They are never shown.
 import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
 const NAME = "its-your-turn", ROOT = `${import.meta.dir}/..`, what = process.argv[2] ?? "";
-const key = process.env.DAYTONA_API_KEY, test = process.env.VITE_CONVEX_URL; // from .env.local
+const KEYS = ["DAYTONA_API_KEY", "FIRECRAWL_API_KEY", "SENTRY_DSN"], keys = KEYS.map((name) => process.env[name]), test = process.env.VITE_CONVEX_URL; // from .env.local
 const say = (words: string) => console.log(`\n${words}`), stop = (words: string): never => { console.error(`\nStopped: ${words}`); process.exit(1); };
 
 /** Runs a program. With `read` it hands back what the program prints, without showing it. */
@@ -58,7 +58,7 @@ async function look(folder: string, page: string) {
   const scripts = (await readdir(`${folder}/assets`)).filter((f) => f.endsWith(".js")), code = (await Promise.all(scripts.map((f) => Bun.file(`${folder}/assets/${f}`).text()))).join("\n");
   const [at, ...others] = [...new Set(code.match(/https:\/\/[a-z0-9-]+\.convex\.cloud/g))], html = await Bun.file(`${folder}/index.html`).text();
   if (!at || others.length) stop("the page doesn't know which Convex to ask.");
-  if (key && (code + html).includes(key)) stop("the Daytona key is in the page.");
+  for (const [i, key] of keys.entries()) if (key && (code + html).includes(key)) stop(`${KEYS[i]} is in the page.`);
   if (code.includes("isConfigSupported")) stop("noVNC's video test is back in the page (see vite.config.ts).");
   if (!html.includes(`${page}/card.jpg`)) stop("the page doesn't know its own address.");
   return at;
@@ -75,16 +75,17 @@ if (what === "off") {
   const headers = `${folder}/_headers`; await Bun.write(headers, (await Bun.file(headers).text()).replace(" wss:;", " wss: ws://127.0.0.1:*;")); // where pretend computers live
   await cloudflare(["pages", "dev", folder, "--port", "5183", "--ip", "localhost", "--compatibility-date", "2026-12-17", "--show-interactive-dev-session=false"]);
 } else {
-  if (!key || !test) stop("there is no Daytona key in .env.local, or no test copy of our Convex. Run this from the project's folder.");
+  const missing = KEYS.filter((_, i) => !keys[i]); if (missing.length || !test) stop(`.env.local has no ${missing.join(" and no ") || "test copy of our Convex"}. Run this from the project's folder, and see .env.local.example.`);
   const { slug = "old-photo", snapshot, snapshotId, image } = await Bun.file(`${ROOT}/spike/results/turn-us.json`).json(), { lesson = "old-photo" } = await Bun.file(`${ROOT}/public/film/old-photo.json`).json();
   if (slug !== lesson) stop("the film and the saved computer don't belong together. Film the lesson again: bun dev/film.ts us");
   const teacher = Bun.file(`${ROOT}/src/voice/teacher.json`); if ((await teacher.exists()) && (await teacher.json()).by !== "AssemblyAI") stop("the teacher speaks with this Mac's own voice, and that one may not be published. Record the real one: bun dev/voice.ts");
 
-  say("1 of 5: the live copy of our Convex gets the Daytona key.");
+  say("1 of 5: the live copy of our Convex gets its keys.");
   const set = await run(["bunx", "convex", "env", "list", "--names-only", "--prod"], { read: true });
   if (!set.ok) stop(`Convex didn't answer.\n${set.trouble.trim().slice(-600)}`);
   if (set.out.includes("PRETEND_SCREEN")) stop("the live copy would hand out pretend computers. Remove PRETEND_SCREEN from it first.");
-  if (!(await run(["bunx", "convex", "env", "set", "DAYTONA_API_KEY", "--prod"], { input: key })).ok) stop("Convex didn't take the key."); // every time, because you may have made a new one
+  const take = (name: string) => run(["bunx", "convex", "env", "set", name, "--prod"], { input: process.env[name] }).then(({ ok }) => { if (!ok) stop(`Convex didn't take ${name}.`); }); // every time, because you may have made a new one
+  await take(KEYS[0]); // the other two are new, and the code that is live now may not know them yet
 
   say("2 of 5: Cloudflare. If your browser opens, sign in to your own account there and press Allow.");
   let me = await who();
@@ -111,6 +112,8 @@ if (what === "off") {
   if (were.at(-1)?.slug !== slug) await note(live);
   if (!(await convex("run", "--prod", "lessons:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot }))).ok) stop("Convex didn't take the lesson.");
   if (!(await convex("run", "--prod", "daytona:sweep", "{}")).ok) stop("Daytona doesn't accept the key.");
+  for (const name of KEYS.slice(1)) await take(name);
+  if (!(await convex("run", "--prod", "firecrawl:read", "{}")).ok) console.warn("Firecrawl didn't read GIMP's manual. The page goes on without its lines, and tries again on Monday."); // does nothing if it was read in the last three days
 
   say("5 of 5: send the page to Cloudflare.");
   if (!(await cloudflare(["pages", "deploy", `${ROOT}/dist`, "--project-name", NAME, "--branch", "main", "--commit-dirty=true", ...mine])).ok) stop("the page didn't arrive.");

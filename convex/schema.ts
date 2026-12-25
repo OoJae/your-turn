@@ -3,6 +3,8 @@ import { v } from "convex/values";
 
 /** What a click did to the lesson's photo. "photo": somebody brought back a photo of their own. We only count it, and never see it. */
 export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"));
+/** What a page says about its own turn. It stands here, because the files that need it import each other, and this one imports none of them. */
+export const whose = { turn: v.id("turns"), browser: v.string() };
 export const potName = v.union(v.literal("everyone"), v.literal("contest"));
 
 export default defineSchema({
@@ -28,6 +30,7 @@ export default defineSchema({
     address: v.optional(v.string()),
     number: v.optional(v.number()),
     why: v.optional(v.string()),
+    stuck: v.optional(v.array(v.string())), // the steps at which they asked for help
   }).index("by_state", ["state", "contest"]).index("by_browser", ["browser"]),
 
   // The places that are taken. A list of its own, because a turn changes several times while its computer starts,
@@ -46,6 +49,10 @@ export default defineSchema({
 
   // Where people clicked and what the photo turned into. Nothing else about them.
   answers: defineTable({ turn: v.id("turns"), x: v.number(), y: v.number(), colour, at: v.commitTs() }).index("by_at", ["at"]),
+
+  // How many visitors were stuck at each step, and what GIMP's own manual says about the teacher's steps (firecrawl.ts).
+  stuck: defineTable({ step: v.string(), people: v.number() }).index("by_step", ["step"]),
+  manual: defineTable({ lines: v.array(v.object({ step: v.string(), says: v.string(), url: v.string() })), readAt: v.number() }),
 
   // How full the house is: one tiny document that every open page watches, renewed at most every ten seconds.
   house: defineTable({

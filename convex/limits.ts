@@ -11,6 +11,8 @@ const limits = new RateLimiter(components.rateLimiter, {
   dailyContest: { kind: "fixed window", rate: PER_DAY.dailyContest, period: DAY, start: 0 },
   // A school class behind one address gets in, all at once. They are counted a moment later, so that they don't wait for each other. A network that took too much waits longer.
   network: { kind: "token bucket", rate: 60, period: HOUR, applyUpdates: "asynchronously" },
+  // Reports of each kind. Sentry's free plan takes 5,000 a month, and this is 1,860 at most.
+  reports: { kind: "fixed window", rate: 20, period: DAY },
 });
 type Visitor = { browser: string; contest: boolean };
 
@@ -25,6 +27,7 @@ export async function refusal(ctx: MutationCtx, { browser, contest }: Visitor) {
 }
 /** One of today's turns is used, once the visitor is in their computer. Whoever never gets that far loses nothing. */
 export const count = (ctx: MutationCtx, { browser, contest }: Visitor) => limits.limit(ctx, contest ? "dailyContest" : "daily", { key: browser });
+export const mayReport = async (ctx: MutationCtx, kind: string) => (await limits.limit(ctx, "reports", { key: kind })).ok;
 
 /** A rough number for the visitor's network. Thousands of networks share each number, so it can't be turned back into an address. */
 export function rough(ip: string) {

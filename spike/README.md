@@ -192,6 +192,15 @@ Another surprise was the check's own fault. It clicked on a piece of sea that li
 
 In the last full run on 25 December, 62 of the 65 passed at once. My own line needed up to ten seconds for a request that day, and the other three met a computer that came too late or a break at the wrong moment. On a better line they passed twice.
 
+### What "I'm stuck" taught
+Built on 25 December 2026, with Firecrawl for the manual's lines and Sentry for the steps where people are stuck.
+
+- **Server files that import each other in a circle can leave a validator empty.** `sentry.ts` took the visitor's two numbers from `inside.ts`, which led back to `sentry.ts` by way of `claim.ts`. On the real Convex every press on "I'm stuck" was then refused, while all tests with `convex-test` passed. What is shared now lives in `schema.ts`, which imports none of them.
+- **The page swallowed that refusal**, so it looked as if all was well. Now the page only says "Noted" once Convex has said so, and the hidden visitors insist on seeing it.
+- **An AI that picks a sentence needs a plain-code check.** Firecrawl's pick is kept only if it is a whole sentence that stands on the page word for word. The first version refused good lines too, because the manual sets some words in italics and the page arrives with `_signs_` around them.
+- **Ask what the page answers, not what the lesson does.** "What happens when the white triangle under the input levels is moved?" brought a weak line for the brightening step. "What are Input Levels used for?" brought the right one. Four of the seven questions had to change. All seven lines fit now, read by eye.
+- **Sentry groups by what you tell it.** The film's number changes with every new recording and would have split each step into many issues, so it stays out of the note. I looked at one note as Sentry keeps it: no name, no internet address. It does show a country, but that is where Convex's server stands.
+
 ### Would asking for two computers be quicker?
 Now and then a computer starts late, and the page then bridges the wait with the recording. A second request after 5 seconds could have been the cure, so I measured it on 25 December: one start every 50 seconds for an hour, from the film's own saved computer.
 
