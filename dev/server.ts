@@ -19,7 +19,7 @@ Bun.serve({
     if (fake && (pathname === "/screen" || pathname === "/photo")) {
       const kind = searchParams.get("kind") ?? "", me = searchParams.get("me") ?? "";
       if (kind.startsWith("far")) await Bun.sleep(3 * late(kind)); // reaching the computer, agreeing on a cipher, and asking for the screen
-      return server.upgrade(request, { data: pathname === "/photo" ? newRoom(me, kind) : newScreen(kind, me) } as any) ? undefined : new Response("no", { status: 400 });
+      return server.upgrade(request, { data: pathname === "/photo" ? newRoom(me, kind) : newScreen(kind, me, searchParams.has("watch")) } as any) ? undefined : new Response("no", { status: 400 });
     }
     if (request.method !== "POST") return new Response("not found", { status: 404 });
     if (pathname === "/api/turns") {

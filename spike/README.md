@@ -201,6 +201,16 @@ Built on 25 December 2026, with Firecrawl for the manual's lines and Sentry for 
 - **Ask what the page answers, not what the lesson does.** "What happens when the white triangle under the input levels is moved?" brought a weak line for the brightening step. "What are Input Levels used for?" brought the right one. Four of the seven questions had to change. All seven lines fit now, read by eye.
 - **Sentry groups by what you tell it.** The film's number changes with every new recording and would have split each step into many issues, so it stays out of the note. I looked at one note as Sentry keeps it: no name, no internet address. It does show a country, but that is where Convex's server stands.
 
+### What a second person taught
+Built on 26 December 2026: a friend opens a link and helps on the visitor's computer.
+
+- **One screen server serves two people.** TigerVNC was already started with `-AlwaysShared`, so the friend's page watches the same screen, and no second computer is needed. The server even draws the visitor's mouse into the friend's picture.
+- **The friend's page never touches the computer.** The address would allow it, so the page must not. A friend's click goes through Convex to the visitor's page, which decides. The pretend computer reports an error if a friend's page sends it a click.
+- **Whoever takes the mouse back also has to let go of its button.** If the friend was holding it at that moment, the "let go" never came through, and GIMP went on dragging. I found this by reading, not by testing. Now a hidden visitor does it on purpose.
+- **A moving hand is the most talkative thing here.** One message for every move would eat Convex's free month. The hand's path travels in small batches, and the visitor's page plays each one back as it was made. A short visit of a friend costs about 45 calls, and a hand that never rests is slowed down.
+- **"You said" slipped below the edge of a small phone.** The friend's last words now stand in the empty field where the next ones go.
+- **One more button was one too many.** On a phone held sideways, "Ask a friend" pushed "Finish" off the page while somebody was stuck. An older check found it, not a new one. My first repair passed every check and still looked wrong: the main button read "Hold to undo everyth…". I only saw that in the picture. The checks now also fail when a button's words are cut off, and a friend has the longest name the page allows.
+
 ### Would asking for two computers be quicker?
 Now and then a computer starts late, and the page then bridges the wait with the recording. A second request after 5 seconds could have been the cure, so I measured it on 25 December: one start every 50 seconds for an hour, from the film's own saved computer.
 

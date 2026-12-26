@@ -6,7 +6,7 @@ import { internalMutation, mutation, query, type QueryCtx } from "./_generated/s
 import { refresh } from "./answers";
 import { EXTRA, hold, LONGEST, MARGIN, RATE } from "./budget";
 import { close } from "./claim";
-import { count } from "./limits";
+import { count } from "./visits";
 import { colour, whose } from "./schema";
 
 const MARKS = 40; // clicks one turn may add to everyone's sea

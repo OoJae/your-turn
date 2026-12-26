@@ -110,7 +110,7 @@ if (what === "off") {
   const notes = `${ROOT}/spike/results/live-us.json`, live = { slug, snapshot, snapshotId, image }, were = ((await Bun.file(notes).json().catch(() => [])) as (typeof live & { since?: string })[]).filter((l) => l.slug !== slug || l.since);
   const note = (...now: object[]) => Bun.write(notes, JSON.stringify([...were, ...now], null, 2)); // clean.ts leaves alone what is written here, so it is written before anything can go wrong
   if (were.at(-1)?.slug !== slug) await note(live);
-  if (!(await convex("run", "--prod", "lessons:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot }))).ok) stop("Convex didn't take the lesson.");
+  if (!(await convex("run", "--prod", "visits:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot }))).ok) stop("Convex didn't take the lesson.");
   if (!(await convex("run", "--prod", "daytona:sweep", "{}")).ok) stop("Daytona doesn't accept the key.");
   for (const name of KEYS.slice(1)) await take(name);
   if (!(await convex("run", "--prod", "firecrawl:read", "{}")).ok) console.warn("Firecrawl didn't read GIMP's manual. The page goes on without its lines, and tries again on Monday."); // does nothing if it was read in the last three days
@@ -118,7 +118,7 @@ if (what === "off") {
   say("5 of 5: send the page to Cloudflare.");
   if (!(await cloudflare(["pages", "deploy", `${ROOT}/dist`, "--project-name", NAME, "--branch", "main", "--commit-dirty=true", ...mine])).ok) stop("the page didn't arrive.");
   say("It has arrived. This waits until the address shows it. That can take a few minutes the first time.");
-  const script = (await Bun.file(`${ROOT}/dist/index.html`).text()).match(/\/assets\/index-[\w-]+\.js/)![0];
+  const script = (await Bun.file(`${ROOT}/dist/index.html`).text()).match(/\/assets\/(index|main)-[\w-]+\.js/)![0];
   for (let i = 0; ; i++, await Bun.sleep(3000)) {
     const seen = await fetch(page, { headers: { "User-Agent": "Mozilla/5.0" } }).then(async (r) => r.ok && r.headers.has("content-security-policy") && (await r.text()).includes(script), () => false);
     if (seen) break;

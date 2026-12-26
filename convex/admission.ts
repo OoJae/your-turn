@@ -7,7 +7,7 @@ import { internalMutation, internalQuery, mutation, type MutationCtx, type Query
 import { refresh } from "./answers";
 import { giveBack, given, hold, MOST, type PotName, read, today } from "./budget";
 import { close } from "./claim";
-import { refusal } from "./limits";
+import { refusal } from "./visits";
 import { potName } from "./schema";
 
 export const AT_ONCE = 40, KEPT = 5; // computers at once, and how many of those only the contest's visitors may use

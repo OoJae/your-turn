@@ -60,12 +60,14 @@ export class Live {
     });
   }
 
-  /** After a dropped connection: back to the same computer, with everything the visitor did still on it. */
-  async rejoin(address: string, limitMs = 10_000) {
+  /** To a computer that somebody uses already, only to watch. */
+  async watch(address: string, limitMs = 10_000) {
     for (const until = performance.now() + limitMs; performance.now() < until && !this.closed; await wait(500))
-      if (await this.connect(address)) for (let i = 0; i < 40 && this.rfb; i++) { if (drawn(this.pixels())) return this.handOver(), true; await wait(100); }
+      if (await this.connect(address)) for (let i = 0; i < 40 && this.rfb; i++) { if (drawn(this.pixels())) return true; await wait(100); }
     return false;
   }
+  /** After a dropped connection: back to the same computer, with everything the visitor did still on it. */
+  async rejoin(address: string) { const there = await this.watch(address); if (there) this.handOver(); return there; }
 
   /** From here on the visitor's mouse goes to the real program, and so do the keys once they clicked it. Not before: it takes every key, Tab too, so nobody could reach the page's buttons. */
   handOver() { if (this.rfb) this.rfb.viewOnly = false; }
@@ -103,7 +105,9 @@ export class Live {
   /** Ends a dead line, and `onend` finds the way back. */
   hangUp() { this.asked = []; this.rfb?.disconnect(); }
   /** A click by the page itself, for visitors who can't use a mouse. */
-  click([x, y]: readonly [number, number]) { for (const down of [0, 1, 0]) this.line?.send(new Uint8Array([5, down, x >> 8, x & 255, y >> 8, y & 255])); }
+  click(spot: readonly [number, number]) { for (const down of [false, true, false]) this.mouse(spot, down); }
+  /** The mouse of somebody else: the page itself, or a friend who may click. */
+  mouse([x, y]: readonly [number, number], down: boolean) { if (this.line?.readyState === 1) this.line.send(new Uint8Array([5, Number(down), x >> 8, x & 255, y >> 8, y & 255])); }
   control(letter: "z" | "y") {
     if (!this.rfb) return;
     this.knock();

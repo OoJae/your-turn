@@ -15,6 +15,12 @@
 5. Press OK, then hold one button and watch everything go backwards: your click, and then the teacher's own work, step by step.
 6. Now your own photo. The teacher does the same steps on it in the same GIMP, you make the click, and you take it home in its full size.
 
+Stuck, or just want company? Press "Ask a friend" and send the link. Your friend sees your screen live, points with a hand of their own, and clicks for you if you let them. To try it alone, scan the code with your own phone.
+
+![A friend's hand with a blue cuff points at the big sail on the visitor's screen. Above it stands what the friend wrote: This big one here. Below it is a button: Let Ade click.](docs/friend.jpg)
+
+This is a real computer. Ade is one of the hidden visitors that test the page.
+
 ## Why not just a video?
 
 You watch a how-to video, go to the program, and it looks different: other files, other settings, and you've forgotten which button it was. Here there is no going to the program. You're in it, with everything set up to the second where it gets interesting, and the teacher sees what you did.
@@ -47,8 +53,10 @@ The nearest things I know:
 | Knows whose computer is whose, notices who left without a word, and wipes | [convex/claim.ts](convex/claim.ts) |
 | Keeps the ledger. The most that a computer could cost is set aside before it starts, and the rest comes back | [convex/budget.ts](convex/budget.ts) |
 | Starts and wipes the computers, called by the page, so that a crowd's calls run side by side | [convex/daytona.ts](convex/daytona.ts) |
+| Lets a friend in by link, one at a time, and notices when they leave (the `presence` component) | [convex/friends.ts](convex/friends.ts) |
+| Carries the friend's hand. The path travels in small batches and is played back as it was made, so the hand glides instead of jumping (the `batched-replay` component) | [convex/hand.ts](convex/hand.ts) |
 | Shows everyone's clicks live, in one small document that is renewed every ten seconds at most, however many people click | [convex/answers.ts](convex/answers.ts) |
-| Counts turns per browser and per network, without keeping anybody's address (the `rate-limiter` component) | [convex/limits.ts](convex/limits.ts) |
+| Counts turns per browser and per network, without keeping anybody's address (the `rate-limiter` component) | [convex/visits.ts](convex/visits.ts) |
 
 ## What Daytona does
 
@@ -75,8 +83,8 @@ If you don't click for six seconds, a button appears: "I'm stuck". The teacher t
 | 40 at once, on real computers, without Convex | 40 of 40 | `LESSON=1 bun spike/us.ts us 40 19,19,19,19,19,40` |
 | Live screen against the film | 350 of 350 checks matched | `bun spike/7-replay.ts us` |
 | Two visitors vanished without a word | Noticed after 50 s, computers wiped | `bun run real-crowd 19 2` |
-| 73 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on, stuck at every step | 73 of 73, on pretend computers | `bun run browser` |
-| The same on real computers, for 13 of them | 13 of 13, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
+| 78 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on, stuck at every step, with a friend | 78 of 78, on pretend computers | `bun run browser` |
+| The same on real computers, for 15 of them | 15 of 15, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
 | One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
 
 Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).
@@ -86,6 +94,7 @@ Speeds were measured by a helper computer in the US, beside the machines. Add yo
 - **There is one lesson.** Everything is built for more: a lesson is one script ([lessons/old-photo.ts](lessons/old-photo.ts)), one saved computer and one film.
 - **It runs on free credit.** There are about 200 turns a day, two for each browser. After that you get the film and the recording. The page always says which of the two you're in.
 - **All computers are in the US.** From Lagos, where I built it, one message and its answer take 0.2 s on a good line and 3 s on a bad one, so far away a click feels slower.
+- **One friend at a time.** A second one with the same link is told to wait. There is no chat either, only a few words beside the hand.
 - **Firefox and real phones are checked less.** The tests use Chrome and Safari's engine with a phone's screen and touch.
 
 ## Run it yourself
@@ -103,13 +112,13 @@ For real computers you need a free Convex account and a Daytona key. [.env.local
 ```
 bun run test        # the rules: line, ledger, limits, teacher, colours
 bun run check       # types
-bun run browser     # 73 visitors in hidden browsers
+bun run browser     # 78 visitors in hidden browsers
 ```
 
 | Folder | What is in it |
 |---|---|
-| `convex/` | who gets in, whose computer it is, the ledger, everyone's clicks |
-| `src/` | the page: film, teacher, live screen, your own photo, credits |
+| `convex/` | who gets in, whose computer it is, the ledger, everyone's clicks, friends |
+| `src/` | the page: film, teacher, live screen, your own photo, a friend's page, credits |
 | `lessons/` | the lesson as a script: the teacher's steps and words |
 | `machine/` | what runs inside the cloud computer |
 | `dev/` | filming, going online, the pretend computer, the hidden visitors |

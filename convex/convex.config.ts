@@ -1,4 +1,6 @@
 import batchWorker from "@convex-dev/batch-worker/convex.config.js";
+import batchedReplay from "@convex-dev/batched-replay/convex.config.js";
+import presence from "@convex-dev/presence/convex.config.js";
 import rateLimiter from "@convex-dev/rate-limiter/convex.config.js";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
@@ -14,4 +16,6 @@ const app = defineApp({
 });
 app.use(rateLimiter);
 app.use(batchWorker);
+app.use(presence);
+app.use(batchedReplay);
 export default app;

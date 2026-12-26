@@ -7,17 +7,17 @@
 - **Repo:** https://github.com/OoJae/your-turn
 - **Frontend:** Other (Cloudflare Pages)
 - **Convex deployment:** https://proper-dragon-966.convex.cloud
-- **Components:** @convex-dev/rate-limiter, @convex-dev/batch-worker
+- **Components:** @convex-dev/rate-limiter, @convex-dev/batch-worker, @convex-dev/presence, @convex-dev/batched-replay
 - **Partner stack:** convex, daytona, assemblyai, firecrawl, sentry
 - **Convex features:** schema, indexes, commit timestamps, queries, mutations, actions, HTTP actions, crons, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** assemblyai-tts-1-1 (the teacher's voice, recorded once)
 - **Started:** 2026-12-23T09:36:26Z
-- **Last updated:** 2026-12-25T21:15:00Z
+- **Last updated:** 2026-12-26T18:30:00Z
 
 ## Partner evidence
 
-- **Convex:** lets visitors in, keeps the line, knows whose computer is whose, holds the ledger, shows everyone's clicks live (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/answers.ts`, `convex/schema.ts`)
+- **Convex:** lets visitors in, keeps the line, knows whose computer is whose, holds the ledger, shows everyone's clicks live, and lets a friend into the same computer with a hand of their own (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/answers.ts`, `convex/friends.ts`, `convex/hand.ts`, `convex/schema.ts`)
 - **Daytona:** every visitor's computer, a desktop that was saved while GIMP was running and comes back with it still open (`convex/daytona.ts`, `spike/1-freeze.ts`)
 - **AssemblyAI:** the teacher's voice. All 133 sentences were recorded once with the time of every word, so the page shows each word as it is spoken, and the film waits for the end of a sentence (`dev/voice.ts`, `src/voice/voice.ts`, `src/voice/teacher.json`)
 - **Firecrawl:** reads five pages of GIMP's official manual once a week and picks the line about each step of the lesson. Visitors see it with its link when they pause the film or are stuck. A line is only kept if it stands on the page word for word (`convex/firecrawl.ts`, `src/player/Player.tsx`, `src/words.ts`)
@@ -33,12 +33,13 @@ On real computers, by a helper in the US beside the machines. How to repeat each
 - The live screen against the film: 350 of 350 checks matched.
 - One turn costs about 1 cent of free credit, and 3 at most if somebody stays busy for ten minutes.
 - One visit costs about 70 KB of database traffic and 39 function calls, and one with a photo of your own 96 KB and 48 calls.
-- 73 visitors in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own, sound on, stuck at every step): 73 of 73, on pretend computers. Thirteen of them again on real computers: 13 of 13, after I fixed seven faults that only real computers showed.
+- 78 visitors in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own, sound on, stuck at every step, with a friend): 78 of 78, on pretend computers. Fifteen of them again on real computers: 15 of 15, after I fixed seven faults that only real computers showed.
 
 ## What it can't do yet
 
 - There is one lesson.
 - It runs on free credit, so there are about 200 turns a day. After that visitors get the film and a recording, and the page says so.
+- One friend at a time can help, and there is no chat, only a few words beside the hand.
 - All computers are in the US, so a click feels slower from far away.
 - Firefox and real phones are checked less than Chrome and Safari's engine.
 - Copying a visitor's running computer took 13 to 16 s, so an idea that needed it was dropped: labels that show what each button would do to your own picture.
@@ -54,7 +55,7 @@ Measured crowds and clicks on real computers, after two false stops that came fr
 Moved everything that hands out computers to Convex: the line, one doorkeeper, the ledger, signs of life, limits, everyone's clicks. The first try took 10 s to let 40 people in, because every visitor wrote to one shared counter. Now a crowd only joins the line, and it takes about 2 s. Convex features: schema, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, two components (`convex/admission.ts`, `convex/claim.ts`, `convex/budget.ts`, `convex/daytona.ts`).
 
 ### 2026-12-25
-Made it ready for strangers: a long line no longer uses up the free plan, a network can't take every place, and a silent line is left after 6 s (`convex/limits.ts`, `convex/answers.ts`, `src/live/line.ts`). Went online on Cloudflare Pages, with a daily stop on the live Convex copy.
+Made it ready for strangers: a long line no longer uses up the free plan, a network can't take every place, and a silent line is left after 6 s (`convex/visits.ts`, `convex/answers.ts`, `src/live/line.ts`). Went online on Cloudflare Pages, with a daily stop on the live Convex copy.
 
 Added the visitor's own photo. It goes straight to their computer, the teacher repeats the steps on it, they make the click, and GIMP saves it. The browser repeats the change of colours on the original in its full size. End credits name everything that really ran, with its times (`machine/darkroom.py`, `machine/door.py`, `src/own/`, `src/credits/Credits.tsx`).
 
@@ -65,3 +66,12 @@ Sent ten of the visitors to real computers again and again, and fixed what only 
 Gave the teacher a voice with AssemblyAI. It is silent until somebody asks for it. The first version cut sentences short whenever the teacher's hand was quicker than the voice; now the hand waits, and so does the undo button, which only a real computer showed (`dev/voice.ts`, `src/voice/voice.ts`, `src/own/useOwn.ts`, `src/player/rewind.ts`). The voice is online.
 
 Built "I'm stuck". Whoever doesn't click for six seconds can ask: the teacher says it another way, a ring shows the place, GIMP's own manual has its say, and the visitor learns how many were stuck there before (`src/player/coach.ts`, `src/player/Player.tsx`). Firecrawl finds the manual's lines and Sentry gathers the steps where people are stuck (`convex/firecrawl.ts`, `convex/sentry.ts`, `lessons/old-photo.ts`). At first every press was refused, and the page kept quiet about it: three server files imported each other in a circle, which only the real Convex showed, not the test tool. Convex features: a weekly cron that calls an outside service, deployment metadata. Both are online: a hidden visitor was stuck at every step of the live page, on a real computer, and all four notes arrived.
+
+### 2026-12-26
+Let people help each other. "Ask a friend" makes a link, as a code to scan or through the phone's share menu. Whoever opens it sees the visitor's live computer, points with a hand of their own, writes a few words, and clicks only after the visitor has said yes. A friend needs no sign-in, no turn and no computer of their own, so helping costs nothing (`convex/friends.ts`, `convex/hand.ts`, `src/friend/`, `friend.html`).
+
+The friend's clicks don't go to the computer directly. They go to the visitor's page, which passes them on, so taking the mouse back works at once. Reading my own code again showed one gap: if the visitor took the mouse back while the friend was holding a button, the button stayed down. It is let go now, and one of the five new hidden visitors checks that (`src/player/Player.tsx`, `dev/browser.ts`). Convex features: two more components, presence for who is there and batched-replay for the hand.
+
+The full round then found one real fault. On a phone held sideways, the new button pushed "Finish" out of sight while somebody was stuck. Buttons share a row there now, and the checks also notice words that are cut off (`src/style.css`, `dev/browser.ts`).
+
+This is online. A hidden visitor and a friend went through the whole lesson on the live page, on a real computer.

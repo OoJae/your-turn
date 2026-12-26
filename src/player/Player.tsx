@@ -3,6 +3,10 @@ import { CANVAS, dim, dropper, FILMED, GREY, HAIR_LINE, LEVELS, likeness, LINE, 
 import { Credits, type Visit } from "../credits/Credits";
 import { colourAt, difference, type Pixels } from "../live/compare";
 import { type Clicks, desk, type House, type Manual, type Mark, type Noted, type Turn, usedUp } from "../live/desk";
+import { Here, Invite, Mate } from "../friend/Cards";
+import type { Hand as FriendsHand } from "../friend/together";
+import { useFriend } from "../friend/useFriend";
+import { NOBODY } from "../friend/words";
 import { Live } from "../live/live";
 import { Compare, Keep, Pick, Sending, size } from "../own/Cards";
 import { useOwn } from "../own/useOwn";
@@ -78,7 +82,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
   const [house, setHouse] = useState<House | null>(null), [clicks, setClicks] = useState<Clicks | null>(), [mine, setMine] = useState<Mark[]>([]), [sea, setSea] = useState(false);
   const time = useRef(0), live = useRef<Live>(undefined), current = useRef<Turn>(undefined), stepNow = useRef<Step>("click"), modeNow = useRef<Mode>("film");
   const unsent = useRef<Mark[]>([]), touched = useRef(0), waiting = useRef(0), born = useRef(0), closed = useRef<number>(undefined);
-  const visit = useRef<Omit<Visit, "news" | "photo" | "spoken" | "manual"> & { from?: number }>({ seconds: 0, bytes: 0 }); // for the end credits
+  const visit = useRef<Omit<Visit, "news" | "photo" | "spoken" | "manual" | "friend"> & { from?: number }>({ seconds: 0, bytes: 0 }); // for the end credits
   const press = useRef<Press>(undefined); // the click or drag the teacher is about to answer. It outlives a dropped connection, like the ones below.
   const moved = useRef(false), helped = useRef(false), praised = useRef(0), boxAt = useRef<Spot>([0, 0]), [aside, setAside] = useState(0), rewind = useRef<Rewind>(undefined), [back, setBack] = useState(""), [keys, setKeys] = useState(""), [ringed, setRinged] = useState(false), [slow, setSlow] = useState(false), [answered, setAnswered] = useState(false);
   const [dry, setDry] = useState(false); // the last time we asked, today's free computers were used up
@@ -149,15 +153,20 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
     voice: () => speaking.current,
   });
   const { now: ownNow, send, save, watch, reopen, over: ownOver, leave: ownLeave } = own;
+  // A friend who came through a link. If they may click, their hand goes the way of the visitor's own mouse, and the teacher answers it.
+  const theirHand = useRef<(h: FriendsHand) => void>(() => {});
+  const mate = useFriend({ turn: turn?.id, on: mode === "live" || mode === "dropped", phone, did: (h) => theirHand.current(h), points: ({ x }) => { touched.current = performance.now(); look(x); } });
+  const mateNow = useRef(mate); mateNow.current = mate;
 
   /** Tells Convex the visitor is still here, and what they clicked. */
   const beat = useCallback(() => {
     const t = current.current, { at } = ownNow.current, inside = modeNow.current === "live";
     if (!t || t.state === "over" || (modeNow.current === "film" && (paused.current || document.hidden))) return; // nobody is watching, so the computer may go to somebody else
     const busy = at === "sending" || at === "teaching" || at === "saving", since = performance.now() - touched.current;
-    desk.still(!inside ? modeNow.current : at ? `own ${at}` : stepNow.current, inside && (busy || since < (at === "pick" ? 90_000 : 30_000)), unsent.current.splice(0));
+    desk.still(!inside ? modeNow.current : at ? `own ${at}` : stepNow.current, inside && (busy || mateNow.current.waits() || since < (at === "pick" ? 90_000 : 30_000)), unsent.current.splice(0));
   }, [ownNow]);
   useEffect(() => { if (mode === "live") beat(); }, [mode, beat]); // Convex counts the turn from here on
+  const together = !!mate.friend; useEffect(() => { if (together) beat(); }, [together, step, mode, own.at, beat]); // the friend's page says what the visitor has to do
   const starting = turn?.state === "asked" || turn?.state === "starting";
   useEffect(() => { const id = setInterval(beat, (starting ? SOON : BEAT) * 1000); return () => clearInterval(id); }, [beat, starting]);
   // A page asks only for the news that it shows, and for none in the background: Convex's free plan counts every update.
@@ -259,14 +268,24 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
   useEffect(() => {
     if (mode !== "live") return;
     const view = screen.current!, frozen = film.canvas.getContext("2d")!, theirs = () => !ownNow.current.at || ownNow.current.at === "yours";
-    let from: Spot | undefined, shape: Pixels | undefined, drag: number | undefined; // `drag`: when they last moved the box
-    const down = (e: PointerEvent) => { if (!theirs()) return; from = [e.clientX, e.clientY]; shape = live.current?.pixels(); };
-    const up = (e: PointerEvent) => {
-      if (!from) return;
-      const dragged = Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 30, before = press.current, mixed = !!before && !before.told, spot = spotIn(view, e), began = spotIn(view, { clientX: from[0], clientY: from[1] });
-      from = undefined; touched.current = performance.now();
-      press.current = { at: touched.current, dragged, spot, by: [spot[0] - began[0], spot[1] - began[1]], shape, was: mixed ? before.was : shape && colourAt(shape, SAIL), mixed, slow: mixed && before.slow && (live.current?.late ?? 0) > 1500 };
+    let from: Spot | undefined, began: Spot | undefined, shape: Pixels | undefined, drag: number | undefined, held: Spot | undefined; // `drag`: when they last moved the box. `held`: where a friend holds the mouse button down
+    const starts = (spot: Spot) => { began = spot; shape = live.current?.pixels(); };
+    const ends = (spot: Spot, dragged: boolean) => {
+      if (!began) return;
+      const before = press.current, mixed = !!before && !before.told, by: Spot = [spot[0] - began[0], spot[1] - began[1]];
+      began = undefined; touched.current = performance.now();
+      press.current = { at: touched.current, dragged, spot, by, shape, was: mixed ? before.was : shape && colourAt(shape, SAIL), mixed, slow: mixed && before.slow && (live.current?.late ?? 0) > 1500 };
       live.current?.knock();
+    };
+    const down = (e: PointerEvent) => { if (!theirs()) return; from = [e.clientX, e.clientY]; starts(spotIn(view, e)); };
+    const up = (e: PointerEvent) => { if (from) ends(spotIn(view, e), Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 30); from = undefined; };
+    theirHand.current = ({ x, y, k }) => {
+      const near = !held && k === 1 && !ownNow.current.at && stepNow.current === "ok" && !moved.current && within([x, y], NEAR_OK), spot: Spot = near ? [OK[0], OK[1]] : [x, y]; // a friend's thumb is no smaller
+      if (k === 1) { if (!theirs()) return; starts(held = spot); }
+      const start = held, by = start ? Math.hypot(x - start[0], y - start[1]) : 0, last: Spot = start && by < 30 ? start : spot; // a hand that shakes a little still clicks
+      if (k === 2) { if (!start) return; held = undefined; }
+      if (theirs() || start) live.current?.mouse(last, !!held);
+      if (k === 2) ends(last, by > 40);
     };
     // OK is only 26 dots high, and on a phone that is far less than a thumb. What lands just beside it counts as OK. noVNC reports a tap with an event of its own.
     const tap = (e: Event) => {
@@ -277,6 +296,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
     view.addEventListener("pointerdown", down, true); addEventListener("pointerup", up, true); view.addEventListener("gesturestart", tap, true);
     const id = setInterval(() => {
       const l = live.current, now = l?.pixels(), theirPhoto = ownNow.current;
+      if (held && !mateNow.current.friend?.lent) { l?.mouse(held, false); held = began = undefined; } // the friend went, or lost the mouse, while they held its button down
       if (!l || !now) return;
       if (l.dead) return l.hangUp();
       frozen.putImageData(new ImageData(new Uint8ClampedArray(now.data), now.width, now.height), 0, 0); // if the connection drops, this stays, greyed out
@@ -321,7 +341,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
         press.current = closed.current = drag = undefined; moved.current = false; boxAt.current = [0, 0]; setAside(0); setStep("click"); setSay(opening(phone));
       });
     }, 200);
-    return () => { clearInterval(id); view.removeEventListener("pointerdown", down, true); removeEventListener("pointerup", up, true); view.removeEventListener("gesturestart", tap, true); };
+    return () => { clearInterval(id); if (held) live.current?.mouse(held, false); theirHand.current = () => {}; view.removeEventListener("pointerdown", down, true); removeEventListener("pointerup", up, true); view.removeEventListener("gesturestart", tap, true); };
   }, [mode, signs, film, finish, beat, watch, save, reopen, ownNow]);
 
   useEffect(() => {
@@ -337,7 +357,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
     return () => removeEventListener("keydown", key);
   }, [mode]);
 
-  const go = (to: number) => { giveBack(); ownLeave(); film.rewind(); time.current = to; visit.current = { seconds: 0, bytes: 0 }; setSea(false); setMine([]); setStep("click"); setSkipped(false); setPlaying(true); setScene(beats.find((b) => to < b.from + b.seconds)!); setLast(false); setMode("film"); };
+  const go = (to: number) => { giveBack(); ownLeave(); mate.forget(); film.rewind(); time.current = to; visit.current = { seconds: 0, bytes: 0 }; setSea(false); setMine([]); setStep("click"); setSkipped(false); setPlaying(true); setScene(beats.find((b) => to < b.from + b.seconds)!); setLast(false); setMode("film"); };
   /** On to the last seconds of the film. A computer that is on its way already stays on its way. */
   const skip = () => { time.current = Math.max(time.current, length - SKIP); setSkipped(true); setLast(true); setPlaying(true); };
   /** In the recording a click shows what the real program did when we clicked a dot like that one. */
@@ -387,6 +407,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
   const note = line ?? (hint ? undefined : mode === "film" && !slow ? NOTES[scene.name] : mode === "live" && !own.at && age !== undefined && !turn?.pretend ? `Started ${age} seconds ago by Daytona. Handed to you by Convex.` : undefined);
   const count = scene.name === "leader" ? Math.min(LEADER, Math.max(1, LEADER - Math.floor(time.current - scene.from))) : 0, seaShown = sea && mode !== "film" && !own.at;
   const helper = mode === "recording" || (mode === "live" && !own.at && step === "click") ? `${phone ? "Tap" : "Click"} the sail for me` : mode === "live" && !own.at && step === "ok" && !moved.current ? "Press OK for me" : "";
+  const invites = inside && mate.can && !mate.friend && !own.at && !sea && !back && (unsure || !!hint || step === "end"), lends = inside && !!mate.friend && !sea && (!own.at || own.at === "yours"), callIt = mate.name === NOBODY ? "your friend" : mate.name;
   const wrap = () => { ownLeave(); finish(over ? ending : `That’s a wrap.${inside || mode === "dropped" ? " Your computer has been wiped." : ""}`, true); };
   return (
     <main className={`player ${mode}${own.at === "teaching" ? " teaching" : ""}${recorded ? " voiced" : ""}`}>
@@ -404,19 +425,22 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
           {mode === "film" && ringed && <svg className="ring" viewBox="0 0 1280 720" aria-hidden="true"><path pathLength="1" d={ring(RING)} /><path className="trace" pathLength="1" d={trace} /></svg>}
           {hint?.ring && <svg className="ring" viewBox="0 0 1280 720" aria-hidden="true"><path pathLength="1" d={ring(hint.ring)} /></svg>}
           <div className="hand" ref={hand} aria-hidden="true"><Hand /></div>
+          {mate.friend && <>{mate.spot && <Here key={mate.spot.n} spot={mate.spot} />}<Mate hand={mate.hand} name={mate.name} /></>}
         </div>
         {scene.name === "photo" && mode === "film" && <img className="card photo" src="/film/photo.jpg" alt="A sailing boat in 1973. The whole photo has faded to pink." />}
         {scene.name === "leader" && mode === "film" && <div className="card leader" aria-hidden="true"><img src="/film/photo.jpg" alt="" hidden /><i /><b key={count}>{count}</b></div>}
         {mode === "film" && keys && <div className="keys" aria-hidden="true">{keys.split("+").map((k) => <kbd key={k}>{CAPS[k] ?? k.toUpperCase()}</kbd>)}</div>}
         {note && <p className="aside">{note}</p>}
+        {(inside || mode === "dropped") && mate.link && <p className={`with${mate.friend ? "" : " waits"}`} aria-live="polite">{!mate.friend ? "Waiting for your friend" : mate.says ? `${mate.name}: “${mate.says}”` : mate.friend.lent ? `${mate.name} has the mouse` : `${mate.name} is here`}</p>}
+        {inside && mate.card && mate.link && <Invite link={mate.link} phone={phone} copied={mate.copied} />}
         {seaShown && <Sea clicks={clicks} mine={mine} />}
-        {over && !sea && !own.at && <Credits visit={{ ...visit.current, news: desk.news, photo: !!own.saved, spoken: voice.spoken(), manual: manual?.readAt }} clicks={clicks ? clicks.totals.pink + clicks.totals.white + clicks.totals.green + clicks.totals.other : 0} />}
+        {over && !sea && !own.at && <Credits visit={{ ...visit.current, news: desk.news, photo: !!own.saved, spoken: voice.spoken(), manual: manual?.readAt, friend: mate.met() }} clicks={clicks ? clicks.totals.pink + clicks.totals.white + clicks.totals.green + clicks.totals.other : 0} />}
         {own.at === "pick" && <Pick take={own.take} open={() => { touched.current = performance.now(); }} count={clicks?.totals.photo ?? 0} />}
         {own.at === "sending" && <Sending photo={own.reading ? undefined : own.photo} />}
         {own.at === "saved" && own.saved && <Compare saved={own.saved} />}
       </div></div>
       <div className="say" aria-live="polite"><p key={words}>{voice.at === undefined ? words : words.split(" ").map((w, i) => <span key={i} className={i > voice.at! ? "later" : undefined}>{w} </span>)}{own.at === "saved" && own.saved && !own.making && <small>{size(own.saved)}</small>}</p>{line}</div>
-      <nav>{hint?.before !== undefined && <p className="noted">{hint.before ? `Noted. ${hint.before} other${hint.before === 1 ? " was" : "s were"} stuck here too.` : "Noted, so that we can make it clearer."}</p>}{own.at && own.at !== "saved" && !over && !inside ? <button className="quiet" onClick={wrap}>Never mind</button>
+      <nav>{inside && mate.card ? <><button onClick={mate.copy}>Copy the link</button><button className="quiet" onClick={mate.close}>Back to my computer</button></> : <>{hint?.before !== undefined && !(phone && lends) && <p className="noted">{hint.before ? `Noted. ${hint.before} other${hint.before === 1 ? " was" : "s were"} stuck here too.` : "Noted, so that we can make it clearer."}</p>}{own.at && own.at !== "saved" && !over && !inside ? <button className="quiet" onClick={wrap}>Never mind</button>
         : own.at ? <>
           {own.at === "pick" && <button className="quiet" onClick={own.back}>Back</button>}
           {own.at === "yours" && own.tried && <button className={own.changed ? "" : "quiet"} onClick={() => own.save()}>Save my photo</button>}
@@ -433,6 +457,8 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
           {mode === "recording" && ready && <button onClick={begin}>Your computer is ready. Use it</button>}
           {snag && unsure && !hint && <button className="quiet" onClick={unstick}>I’m stuck</button>}
           {helper && <button className={`quiet${hint ? "" : " helper"}`} onClick={help}>{helper}</button>}
+          {invites && <button className="quiet" onClick={mate.ask}>{mate.link ? (phone ? "Ask again" : "Show the link again") : step === "end" ? "Invite a friend" : "Ask a friend"}</button>}
+          {inside && mate.shut && <p className="noted">{mate.shut}</p>}
           {inside && step === "end" && !sea && <button onClick={own.pick}>Do this to your own photo</button>}
           {over && own.saved && <Keep saved={own.saved} making={own.making} phone={phone} />}
           {over && more && <button className={own.saved ? "quiet" : ""} onClick={waits ? own.next : own.pick}>{waits ? "Go on with your photo" : own.saved ? "Another photo" : "Bring back your own photo"}</button>}
@@ -440,6 +466,7 @@ function Lesson({ film, signs }: { film: Film; signs: Signs }) {
           {((inside && AFTER.has(step)) || (mode === "recording" && answered)) && <button className="quiet" onClick={wrap}>Finish</button>}
           {again && <button className={step === "lost" && inside ? "" : "quiet"} onClick={() => go(length - SKIP)}>{over ? "Go again" : "Start again"}{price(dry ? 0 : turns, inside)}</button>}
         </>}
+        {lends && <button className={mate.friend!.lent ? "" : "quiet"} onClick={() => { touched.current = performance.now(); mate.lend(!mate.friend!.lent); }}>{mate.friend!.lent ? "Take the mouse back" : `Let ${callIt} click`}</button>}</>}
       </nav>
       {(mode === "film" || over) && <p className="tally"><span>{news && `${news.people} ${turns === 0 ? "" : news.left}`}</span> <a href="/about.html" target="_blank">About this page</a></p>}
       <div className="reel" aria-hidden="true"><div ref={bar} style={{ transform: "scaleX(0)" } as CSSProperties} /></div>

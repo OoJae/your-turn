@@ -37,7 +37,15 @@ h1 { white-space: nowrap; font: 400 1.75rem/1 Caprasimo, serif; color: var(--ora
 .hand svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 2px #0007); }
 .hand path { fill: #fff6df; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .hand .cuff { fill: var(--orange); }
-.live:not(.teaching) .hand, .recording .hand { opacity: 0 !important; translate: 0 60%; transition: opacity .5s, translate .5s; }
+.live:not(.teaching) .hand:not(.mate), .recording .hand { opacity: 0 !important; translate: 0 60%; transition: opacity .5s, translate .5s; }
+/* A friend's hand has a blue cuff and a name. */
+.mate { z-index: 1; transition: scale .1s, opacity .3s; } .mate .cuff { fill: #3f6f8c; } .mate b { position: absolute; left: 58%; top: 78%; padding: 1px 9px 2px; border-radius: 10px; background: #3f6f8c; color: #fff; font-size: .875rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.here { position: absolute; width: 7%; aspect-ratio: 1; translate: -50% -50%; border: 5px solid #7fb4d3; border-radius: 50%; pointer-events: none; filter: drop-shadow(0 2px 2px #0008); animation: here .5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes here { from { scale: 2.4; opacity: 0; } }
+.with { position: absolute; top: 0; left: 50%; translate: -50% 0; max-width: 92%; padding: 1px 14px 3px; border-radius: 0 0 12px 12px; background: #3f6f8c; color: #fff; font-size: clamp(.8125rem, calc(var(--wide) * .015), 1.0625rem); font-weight: 600; line-height: 1.35; text-align: center; pointer-events: none; animation: say .3s ease-out; } .with.waits { background: var(--ink); }
+.friend.live .screen { cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.friend form { display: flex; gap: 10px; width: min(30em, 100%); }
+input:not([type]) { min-height: 48px; min-width: 0; padding: 0 16px; border: 2px solid var(--ink); border-radius: 24px; background: #fffaf0; color: var(--ink); font: inherit; } .friend form input { flex: 1; } .friend form button { flex: none; } .friend nav { width: min(var(--wide), 100%); }
 .ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ring path { fill: none; stroke: var(--amber); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: drawn .55s ease-in-out both; filter: drop-shadow(0 2px 2px #0008); }
 @keyframes drawn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -108,6 +116,9 @@ nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24p
 .slide.yours { width: min(calc(var(--tall) * .82), 100%); } .slide.yours > div { aspect-ratio: 3 / 2; display: grid; place-content: center; justify-items: center; gap: 6px; border: 2px dashed #2e1a1059; border-radius: 4px; background: #f6ecd2; transition: background .15s; }
 .slide.yours.over > div { background: var(--amber); } .slide p { padding: 8px 0 10px; font-size: .9375rem; }
 .slides { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; } .slides p { width: 100%; } .slides .slide { min-height: 0; padding: 8px 8px 18px; } .slides img { display: block; width: calc(var(--tall) * .2); aspect-ratio: 3 / 2; object-fit: cover; }
+.invite { grid-template-columns: auto minmax(0, 23em); align-content: safe center; align-items: center; justify-content: center; gap: 20px 32px; text-align: left; } .invite > div:last-child { display: grid; gap: 14px; } .invite p { text-wrap: pretty; }
+.invite .slide { padding: 10px 10px 0; text-align: center; } .invite .slide svg { display: block; width: calc(var(--tall) * .5); } .invite path { fill: var(--ink); } .invite input { width: 100%; font-size: .9375rem; }
+.invite > div:only-child { grid-column: 1 / -1; }
 .sending { display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #8c1d0d, #240603 78%); }
 .sending img { max-width: 84%; max-height: 84%; box-shadow: 0 0 0 8px #d98c7c22; filter: grayscale(1) sepia(.7) hue-rotate(-32deg) saturate(3.4) brightness(.82); animation: develop 7s ease-out both; }
 @keyframes develop { from { opacity: 0; } 25% { opacity: .1; } to { opacity: .92; } }
@@ -143,7 +154,7 @@ a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--rust);
   .keys { font-size: 1rem; left: 12px; bottom: 10px; } .noted { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); font-size: .9375rem; }
   .sea figcaption { padding: 12px 20px; text-align: left; font-size: 1.1875rem; } .sea figcaption b { display: block; margin-bottom: 8px; font-size: 1.75rem; }
 }
-@media (max-width: 640px) and (min-height: 481px) and (max-height: 700px), (max-width: 640px) and (max-height: 480px) and (orientation: portrait) { .player { row-gap: 8px; --tall: min(calc(var(--wide) * 1.16), calc(100dvh - 252px)); } .say { margin-top: 8px; } /* room for two rows of buttons */
+@media (max-width: 640px) and (min-height: 481px) and (max-height: 700px), (max-width: 640px) and (max-height: 480px) and (orientation: portrait) { .player { row-gap: 8px; --tall: min(calc(var(--wide) * 1.16), calc(100dvh - 252px)); } .say { margin-top: 8px; } .sound { min-height: 28px; margin: -8px 0 0; } /* room for two rows of buttons, and none is cut by the picture's frame */
   .pick { gap: 10px; padding: 10px; } .slide.yours { width: calc(var(--tall) * .7); } .sea figcaption { padding: 8px 14px; font-size: 1rem; line-height: 1.25; } .sea figcaption b { display: inline; margin: 0 8px 0 0; font-size: 1.25rem; } }
 @media (max-width: 640px) and (min-height: 701px) { .say .manual { display: block; } }
 @media (max-width: 380px) { h1 { font-size: 1.15rem; } header { gap: 8px; } }
@@ -153,9 +164,10 @@ a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--rust);
   .stand { grid-area: 1 / 1 / 5 / 2; align-self: center; margin: 0; background: none; } .gate { box-shadow: 0 0 0 6px var(--ink); border-radius: 12px; } .live .gate { box-shadow: 0 0 0 6px var(--orange); }
   header, .say { width: auto; } header { grid-area: 1 / 2; } .say { grid-area: 2 / 2; } nav { grid-area: 3 / 2; } .tally { grid-area: 4 / 2; justify-self: stretch; } .tally span { display: inline; }
   .lesson, .reel, .live .sound .long, .dropped .sound .long, .recording .sound .long { display: none; } .line { flex: 1; text-align: center; } header { gap: 8px; }
-  .say { margin: 0; font-size: clamp(1rem, 5.4vh, 1.5rem); } nav { gap: 6px; } button { min-height: 44px; padding: 0 10px; white-space: nowrap; } .tally { font-size: .8125rem; line-height: 1.25; }
+  .say { margin: 0; font-size: clamp(1rem, 5.4vh, 1.5rem); } nav { gap: 6px; } button { min-height: 44px; padding: 0 10px; white-space: nowrap; } nav button { flex: none; max-width: calc(var(--side) + 24px); white-space: normal; line-height: 1.15; } .tally { font-size: .8125rem; line-height: 1.25; }
 }
 @media (orientation: landscape) and (max-height: 640px) and (max-width: 960px) { h1, .line .long, .aside { display: none; } }
+@media (orientation: landscape) and (max-width: 700px) { nav button { padding: 0 8px; font-size: .9375rem; } } /* so that two short ones fit side by side */
 @media (orientation: landscape) and (max-height: 640px) and (min-width: 961px) { header { flex-wrap: wrap; justify-content: center; } h1 { width: 100%; text-align: center; } .say { font-size: clamp(1.25rem, 4.6vh, 1.75rem); } nav { gap: 10px; align-content: start; } button { padding: 0 20px; } .tally { font-size: .9375rem; } }
 @media (pointer: coarse) { .slide.yours small { display: none; } } /* nobody drags a file with a finger */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -13,6 +13,6 @@ const { slug = "old-photo", snapshot } = await Bun.file(`${import.meta.dir}/../s
 await convex("1 of 4: sign in. Your browser opens; check the code there and confirm.", ["login", "--device-name", "my-mac"]);
 await convex("2 of 4: make the project and send the code. If it asks for a region, choose US East.", process.env.CONVEX_DEPLOYMENT ? ["dev", "--once"] : ["dev", "--once", "--configure", "new", "--project", "your-turn", "--dev-deployment", "cloud"]);
 await convex("3 of 4: hand Convex the Daytona key.", ["env", "set", "DAYTONA_API_KEY"], key);
-await convex("4 of 4: tell Convex which saved computer visitors get.", ["run", "lessons:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot })]);
+await convex("4 of 4: tell Convex which saved computer visitors get.", ["run", "visits:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot })]);
 console.log("\nConnected. Tell Claude it's done.");
 export {};

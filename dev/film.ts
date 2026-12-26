@@ -100,7 +100,7 @@ sure([...places, "drag"].every((n) => boxOpen(seen[n], signs)) && [...undos, "re
 sure(undos.every((n, i) => undoneSteps(seen[n], signs) === i + 1) && [...places, "ok", "redo"].every((n) => !undoneSteps(seen[n], signs)), "it can't tell the undone steps apart");
 sure(alike(seen.redo, part(seen.ok, CANVAS), CANVAS), "doing it all again doesn't end where it began");
 if (process.env.CONVEX_DEPLOYMENT) { // the test copy. `bun run online` tells the live one.
-  const p = Bun.spawn(["bunx", "convex", "run", "lessons:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot })], { stdout: "inherit", stderr: "inherit" });
+  const p = Bun.spawn(["bunx", "convex", "run", "visits:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot })], { stdout: "inherit", stderr: "inherit" });
   if (await p.exited) throw new Error("Convex was not told about the new computer, so the old film stays. If you changed the lesson, film it again before `bun run online`");
 }
 // Everything that belongs to this film changes together, or not at all.

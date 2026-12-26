@@ -2,8 +2,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const n = (x: number) => x.toLocaleString("en"), time = (x: number) => { const s = Math.round(x); return s < 60 ? `${s} second${s === 1 ? "" : "s"}` : `${Math.floor(s / 60)} min ${s % 60} s`; };
-/** `number`: the visitor's computer, if one came. `took`: ms until it was up. `seconds`: how long it was theirs. `news`: updates from Convex. `bytes`: of its screen. `photo`: they brought back one of their own. `spoken`: how many sentences they heard. `manual`: when GIMP's manual was read. `noted`: they said that they were stuck, and Sentry heard of it. */
-export type Visit = { number?: number; took?: number; seconds: number; pretend?: boolean; news: number; bytes: number; photo: boolean; spoken: number; manual?: number; noted?: boolean };
+/** `number`: the visitor's computer, if one came. `took`: ms until it was up. `seconds`: how long it was theirs. `news`: updates from Convex. `bytes`: of its screen. `photo`: they brought back one of their own. `spoken`: how many sentences they heard. `manual`: when GIMP's manual was read. `noted`: they said that they were stuck, and Sentry heard of it. `friend`: who came to help. */
+export type Visit = { number?: number; took?: number; seconds: number; pretend?: boolean; news: number; bytes: number; photo: boolean; spoken: number; manual?: number; noted?: boolean; friend?: string };
 
 const SPEED = 62; // dots a second
 /** Rolls up to the end, and stops there. Whoever touches it can scroll by hand from then on. */
@@ -19,7 +19,7 @@ function useRoll() {
   return card;
 }
 
-export function Credits({ visit: { number, took, seconds, pretend, news, bytes, photo, spoken, manual, noted }, clicks }: { visit: Visit; clicks: number }) {
+export function Credits({ visit: { number, took, seconds, pretend, news, bytes, photo, spoken, manual, noted, friend }, clicks }: { visit: Visit; clicks: number }) {
   const card = useRoll();
   const rows: [job: string, name: ReactNode, more: string][] = [
     ["Photograph", "Mike Lien", "June 1973. US National Archives"],
@@ -29,6 +29,7 @@ export function Credits({ visit: { number, took, seconds, pretend, news, bytes, 
   rows.push([number ? "Handed out and timed by" : "Line and numbers", "Convex", `${n(news)} live update${news === 1 ? "" : "s"} on this visit`]);
   if (number) rows.push(["Live picture", "noVNC, TigerVNC", `${(bytes / 1e6).toFixed(1)} MB came down your line`]);
   if (spoken) rows.push(["The teacher’s voice", "AssemblyAI", `an AI voice, ${n(spoken)} sentence${spoken === 1 ? "" : "s"}`]);
+  if (friend) rows.push(["The helping hand", friend, "on the same computer as you, through Convex"]);
   if (noted) rows.push(["Where you were stuck", "Sentry", "noted without your name, so that we can make it clearer"]);
   if (manual) rows.push(["To do this at home", <a href="/about#own" target="_blank">The steps, one by one</a>, `with GIMP’s own manual, as Firecrawl read it on ${new Date(manual).toLocaleDateString("en", { day: "numeric", month: "long" })}`]);
   if (photo) rows.push(["The other photograph", "Yours", "wiped here, yours to keep"]);

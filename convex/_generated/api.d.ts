@@ -15,12 +15,12 @@ import type * as claim from "../claim.js";
 import type * as crons from "../crons.js";
 import type * as daytona from "../daytona.js";
 import type * as firecrawl from "../firecrawl.js";
-import type * as forget from "../forget.js";
+import type * as friends from "../friends.js";
+import type * as hand from "../hand.js";
 import type * as http from "../http.js";
 import type * as inside from "../inside.js";
-import type * as lessons from "../lessons.js";
-import type * as limits from "../limits.js";
 import type * as sentry from "../sentry.js";
+import type * as visits from "../visits.js";
 
 import type {
   ApiFromModules,
@@ -36,12 +36,12 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   daytona: typeof daytona;
   firecrawl: typeof firecrawl;
-  forget: typeof forget;
+  friends: typeof friends;
+  hand: typeof hand;
   http: typeof http;
   inside: typeof inside;
-  lessons: typeof lessons;
-  limits: typeof limits;
   sentry: typeof sentry;
+  visits: typeof visits;
 }>;
 
 /**
@@ -73,4 +73,6 @@ export declare const internal: FilterApi<
 export declare const components: {
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
   batchWorker: import("@convex-dev/batch-worker/_generated/component.js").ComponentApi<"batchWorker">;
+  presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
+  batchedReplay: import("@convex-dev/batched-replay/_generated/component.js").ComponentApi<"batchedReplay">;
 };

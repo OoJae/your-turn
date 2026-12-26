@@ -17,10 +17,12 @@ const CANCEL = 1137, RESET = 1046; // the buttons left of OK
 
 /** `photo` is the screen with the Levels box where the teacher left it, `box` how far the visitor dragged it, and `back` how many steps are undone, once it is closed. `lost`: it was closed without OK. `own`: a photo of the visitor's own took the lesson's place. */
 type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own };
-type Data = State & { me: string; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean };
+type Data = State & { me: string; watch?: boolean; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean };
 /** What a computer looked like when its line broke, by the kind of the line: "drop" breaks by itself after the first change, "keep" whenever a check closes it. */
 const dropped = new Map<string, State>(), screens = new Map<string, Bun.ServerWebSocket<Data>>(); // by the name of the visitor who looks at it
-export function newScreen(kind: string, me = ""): Data {
+const friends = new Map<string, Set<Bun.ServerWebSocket<Data>>>(); // who else looks at that visitor's computer. They only watch
+export function newScreen(kind: string, me = "", watch = false): Data {
+  const theirs = watch && screens.get(me)?.data; if (theirs) return { ...newScreen(""), me, watch, screen: theirs.screen, goal: theirs.screen };
   const state = dropped.get(kind) ?? { photo: kind === "wrong" ? clicked.sail : start, box: [0, 0] };
   const screen = paint(state);
   return { ...state, me, kind, stage: 0, buffer: Buffer.alloc(0), goal: screen, screen, wanted: false, flows: false, part: [0, 0, W, H], asked: [], free: 0, small: false, ctrl: false };
@@ -48,6 +50,7 @@ function draw(ws: Bun.ServerWebSocket<Data>, next: Buffer, late = 0) {
     if (d.goal !== next) return; // something newer is being drawn
     const from = Math.floor((H * i) / PIECES.length) * W * 4, to = Math.floor((H * (i + 1)) / PIECES.length) * W * 4, out = Buffer.from(d.screen);
     next.copy(out, from, from, to); d.screen = i === PIECES.length - 1 ? next : out; send(ws);
+    for (const w of friends.get(d.me) ?? []) { w.data.screen = d.screen; send(w); }
   }, 60 + ms + late));
 }
 
@@ -102,11 +105,11 @@ const inRoom = (ws: Bun.ServerWebSocket<Data | Room>): ws is Bun.ServerWebSocket
 export const visits: Bun.WebSocketHandler<Data | Room> = {
   open(ws) { if (!inRoom(ws)) void pretend.open!(ws as Bun.ServerWebSocket<Data>); },
   message(ws, message) { if (inRoom(ws)) room.message(ws, message); else void pretend.message!(ws as Bun.ServerWebSocket<Data>, message); },
-  close(ws) { if (!inRoom(ws) && ws.data.kind.startsWith("keep")) { const { photo, box, back, lost, own } = ws.data as Data; dropped.set(ws.data.kind, { photo, box, back, lost, own }); } },
+  close(ws) { if (!inRoom(ws)) friends.get((ws.data as Data).me)?.delete(ws as Bun.ServerWebSocket<Data>); if (!inRoom(ws) && ws.data.kind.startsWith("keep")) { const { photo, box, back, lost, own } = ws.data as Data; dropped.set(ws.data.kind, { photo, box, back, lost, own }); } },
 };
 
 export const pretend: Bun.WebSocketHandler<Data> = {
-  open(ws) { if (ws.data.me) screens.set(ws.data.me, ws); greet(ws, Buffer.from("RFB 003.008\n")); },
+  open(ws) { const { me, watch } = ws.data; if (watch) friends.set(me, (friends.get(me) ?? new Set()).add(ws)); else if (me) screens.set(me, ws); greet(ws, Buffer.from("RFB 003.008\n")); },
   message(ws, message) {
     const d = ws.data; d.buffer = Buffer.concat([d.buffer, Buffer.from(message as Buffer)]);
     const take = (n: number) => { if (d.buffer.length < n) return; const b = d.buffer.subarray(0, n); d.buffer = d.buffer.subarray(n); return b; };
@@ -121,6 +124,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
         const kind = d.buffer[0], long = kind === 0 ? 20 : kind === 2 ? (d.buffer.length < 4 ? 4 : 4 + 4 * d.buffer.readUInt16BE(2)) : kind === 3 ? 10 : kind === 4 ? 8 : kind === 5 ? 6 : kind === 6 ? (d.buffer.length < 8 ? 8 : 8 + d.buffer.readUInt32BE(4)) : kind === 150 ? 10 : 1;
         if (kind === undefined || d.buffer.length < long) return;
         const m = take(long)!;
+        if (d.watch && (kind === 4 || kind === 5)) { console.error("a friend's page touched the computer by itself"); return ws.close(); } // whatever a friend does goes through the visitor's page
         if (kind === 0) d.small = m[4] === 8;
         if (kind === 2 && Array.from({ length: m.readUInt16BE(2) }, (_, i) => m.readInt32BE(4 + 4 * i)).includes(-313)) ws.send(new Uint8Array([150])); // this viewer can take news without asking for it each time, as the real one sends it
         if (kind === 150) d.flows = d.wanted = m[1] === 1;

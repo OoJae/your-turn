@@ -17,6 +17,8 @@ export type Noted = { before: number; noted: boolean }; // `before`: how many ot
 export interface Desk {
   /** How many updates it has brought so far. */
   news: number;
+  /** What this page says about its own turn, if it has one. */
+  readonly me?: { turn: Id<"turns">; browser: string };
   /** Asks for the computer that belongs to this film. From then on `changed` is told everything that happens to the turn. */
   ask(film: string, changed: (t: Turn) => void): void;
   /** This computer's screen doesn't match the film. Wipe it and try another. */
@@ -48,8 +50,9 @@ export function usedUp(is?: boolean) {
 }
 
 class ConvexDesk implements Desk {
-  news = 0; private client: ConvexClient; private browser = browserName(); private turn?: Id<"turns">; private stop = () => {}; private asked = 0;
-  constructor(private url: string) { this.client = new ConvexClient(url, { unsavedChangesWarning: false, webSocketConstructor: Line as unknown as typeof WebSocket }); }
+  news = 0; private browser = browserName(); private turn?: Id<"turns">; private stop = () => {}; private asked = 0;
+  constructor(private client: ConvexClient) {}
+  get me() { return this.turn && { turn: this.turn, browser: this.browser }; }
   ask(film: string, changed: (t: Turn) => void) {
     this.leave();
     const mine = this.asked;
@@ -73,7 +76,7 @@ class ConvexDesk implements Desk {
   still(step: string, active: boolean, marks: Mark[]) { if (this.turn) void this.client.mutation(api.inside.still, { turn: this.turn, browser: this.browser, step, active, marks }).catch(() => {}); }
   leave() {
     this.asked++; this.stop(); this.stop = () => {};
-    if (this.turn) navigator.sendBeacon(`${this.url.replace(/\.cloud$/, ".site")}/leave`, JSON.stringify({ turn: this.turn, browser: this.browser }));
+    if (this.turn) wave({ turn: this.turn, browser: this.browser });
     this.turn = undefined;
   }
   house(changed: (h: House | null) => void) { return this.client.onUpdate(api.answers.house, {}, (h) => { this.news++; changed(h); }); }
@@ -112,4 +115,7 @@ class StandIn implements Desk {
   sea(changed: (c: Clicks | null) => void) { this.seen = changed; this.still("", false, []); return () => { this.seen = () => {}; }; }
 }
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
-export const desk: Desk = url ? new ConvexDesk(url) : new StandIn();
+export const convex = url ? new ConvexClient(url, { unsavedChangesWarning: false, webSocketConstructor: Line as unknown as typeof WebSocket }) : undefined;
+/** The last word of a page that may be closing (convex/http.ts). */
+export const wave = (bye: { turn: string; browser: string } | { bye: string }) => void navigator.sendBeacon(`${url!.replace(/\.cloud$/, ".site")}/leave`, JSON.stringify(bye));
+export const desk: Desk = convex ? new ConvexDesk(convex) : new StandIn();

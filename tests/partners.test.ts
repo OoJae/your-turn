@@ -30,7 +30,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 
 async function open() {
   const t = convexTest(schema, modules); rateLimiter.register(t); batchWorker.register(t);
-  await t.mutation(internal.lessons.publish, { slug: "old-photo-1798177267508", title: "Bring back an old photo", snapshot: "saved-1" });
+  await t.mutation(internal.visits.publish, { slug: "old-photo-1798177267508", title: "Bring back an old photo", snapshot: "saved-1" });
   const pass = async (seconds: number) => { for (let ms = 0; ms < seconds * 1000; ms += 500) { vi.advanceTimersByTime(500); await t.finishInProgressScheduledFunctions(); } };
   const come = async (browser = BROWSER) => {
     const { turn } = await t.withRequestMetadata({ ip: "203.0.113.7" }).mutation(api.admission.ask, { browser, lesson: "old-photo-1798177267508", contest: false }) as { turn: Id<"turns"> }, me = { turn, browser };

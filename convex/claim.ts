@@ -6,13 +6,14 @@ import { internalMutation, mutation, type MutationCtx } from "./_generated/serve
 import { knock } from "./admission";
 import { refresh } from "./answers";
 import { MARGIN, RATE, TURN } from "./budget";
+import { part } from "./friends";
 import { own } from "./inside";
 import { whose } from "./schema";
 import { report } from "./sentry";
 
 const TRIES = 3, SILENT = 45_000, STUCK = 60_000;
 
-/** Hands the job of starting a computer to one caller, however often the page asks. */
+/** Gives the job of starting a computer to one caller, however often the page asks. */
 export const start = internalMutation({
   args: whose,
   handler: async (ctx, args) => {
@@ -23,7 +24,7 @@ export const start = internalMutation({
   },
 });
 
-/** The computer is up. False means nobody wants it any more, so whoever started it must wipe it. */
+/** The computer is up. False: nobody wants it any more, so whoever started it wipes it. */
 export const arrived = internalMutation({
   args: { turn: v.id("turns"), daytona: v.string(), address: v.string() },
   handler: async (ctx, { turn, daytona, address }) => {
@@ -34,7 +35,7 @@ export const arrived = internalMutation({
   },
 });
 
-/** Daytona gave no computer. If one might be running all the same (not sure), its money stays spent. */
+/** Daytona gave no computer. If one might be running anyway (not sure), its money stays spent. */
 export const refused = internalMutation({
   args: { turn: v.id("turns"), sure: v.boolean() },
   handler: async (ctx, { turn, sure }) => {
@@ -67,11 +68,12 @@ export async function close(ctx: MutationCtx, turn: Id<"turns">, why: string) {
   if (t.state === "over") return;
   if (t.state !== "starting") await settle(ctx, t); // while it is starting, whoever starts it settles
   await ctx.db.patch("turns", turn, { state: "over", why, changedAt: Date.now() });
+  await part(ctx, t);
   await stand(ctx, turn);
   await knock(ctx);
   await refresh(ctx);
 }
-/** Wipes this computer. The visitor goes back to the front of the line for another, three times at most. */
+/** Wipes this computer. The visitor is first in line for another, three times at most. */
 async function again(ctx: MutationCtx, t: Doc<"turns">) {
   await settle(ctx, t);
   await ctx.db.patch("turns", t._id, { state: "line", changedAt: Date.now() });
@@ -83,7 +85,7 @@ async function stand(ctx: MutationCtx, turn: Id<"turns">) {
   const seat = await ctx.db.query("seats").withIndex("by_turn", (q) => q.eq("turn", turn)).unique();
   if (seat) await ctx.db.delete("seats", seat._id);
 }
-/** Wipes the computer and gives back the money for the time it didn't run. */
+/** Wipes the computer and gives back the money it didn't use. */
 async function settle(ctx: MutationCtx, t: Doc<"turns">) {
   const now = Date.now(), used = t.startedAt ? (Math.ceil((now - t.startedAt) / 1000) + 5) * RATE : 0;
   if (t.daytona) await ctx.scheduler.runAfter(0, internal.daytona.wipe, { id: t.daytona, tries: 0 });

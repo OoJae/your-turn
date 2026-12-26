@@ -10,6 +10,7 @@ import { JACKET, LEVELS, OK, ownSay, SAIL, SAY, SKIPPED, UNDONE, type Spot } fro
 import { DONE, HIDDEN, onItsWay, opening, reply, type Snag, tip } from "../src/player/coach";
 import { RETURNING } from "../src/player/rewind";
 import { OWN } from "../src/own/words";
+import { LENT, OVER, TAKEN, task } from "../src/friend/words";
 import "./pretending";
 
 const PAGE = process.env.PAGE ?? "http://localhost:5183/", AT_ONCE = 4, SEA: Spot = [90, 560], phone = { width: 390, height: 844 }, laptop = { width: 1280, height: 860 }; // SEA: blue all around, so the photo clearly comes out too warm
@@ -36,7 +37,7 @@ function prepare({ lines, rooms, convex, film, odd, queue, spent, silent }: { li
       const { value } = await reader.read(); n += value!.length; to.enqueue(value);
     } }));
   };
-  const Real = WebSocket, nobody = "ws://127.0.0.1:5999/", me = crypto.randomUUID();
+  const Real = WebSocket, nobody = "ws://127.0.0.1:5999/", me = page.me = crypto.randomUUID();
   let n = 0, visits = 0;
   const now = Date.now; page.later = 0; Date.now = () => now() + page.later; // so that a check can let time run out
   // Until `page.line` the page is told that its turn still waits in line (or, if `spent`, that the day's money is gone), and until `page.mute` none of its signs of life arrive. `page.asks` counts how often it asked for a computer.
@@ -173,20 +174,58 @@ class Visitor {
   }
   /** Waits until the button for help comes, presses it, and hears the step once more in other words. The ring is there, and everything still fits. */
   async stuck(at: Snag, others = "") {
-    await this.lacks("I’m stuck"); await this.press("I’m stuck"); await this.hears(tip(at, this.finger)); await this.lacks("I’m stuck"); await this.page.locator(".noted").waitFor({ timeout: 8000 }).catch(() => { throw new Error(`nobody noted "${at}"`); }); await this.page.waitForTimeout(700);
+    await this.lacks("I’m stuck"); await this.press("I’m stuck"); await this.hears(tip(at, this.finger)); await this.lacks("I’m stuck"); if (!this.finger || !(await this.page.locator(".mate").count())) await this.page.locator(".noted").waitFor({ timeout: 8000 }).catch(() => { throw new Error(`nobody noted "${at}"`); }); await this.page.waitForTimeout(700);
     if ((await this.page.locator(".ring").count()) !== (at === "undo" || at === "own" ? 0 : 1)) throw new Error(`the ring for "${at}" is wrong`);
     const { width, height } = this.page.viewportSize()!, room = width > 960 || (width <= 640 && height > 700), manual = await this.page.locator(".manual a:visible").count(); if (manual !== (room && (at === "click" || at === "undo" || at === "own") ? 1 : 0)) throw new Error(`the manual's line for "${at}" is ${manual ? "there" : "missing"}`);
     if (process.env.SHOTS) await this.page.screenshot({ path: `${process.env.SHOTS}/${this.finger ? "phone" : "mouse"}-${this.page.viewportSize()!.width}-${at}${others}.png` });
     const sizes = this.sizes; this.sizes = true; await this.fits(`stuck at ${at}`); this.sizes = sizes;
+  }
+  /** Asks a friend in, and takes the link: from the card, or from what the phone would send. */
+  async asks() {
+    if (this.finger) await this.page.evaluate(() => { Object.defineProperty(navigator, "share", { configurable: true, value: async (d: ShareData) => { (window as any).shared = d.url; } }); });
+    await this.press("Ask a friend"); await this.fits("a link for a friend"); await this.with("Waiting for your friend");
+    return this.finger ? this.page.evaluate(() => (window as any).shared as string) : this.page.locator(".invite input").inputValue();
+  }
+  /** Waits until this stands above the picture. */
+  async with(words: string, ms = 15_000) { await this.page.locator(".with", { hasText: words }).waitFor({ timeout: ms }).catch(async () => { throw new Error(`"${words}" never stood above the picture, but "${await this.page.locator(".with").allInnerTexts()}"`); }); }
+  /** Waits until their friend's hand has come to this place. */
+  async meets([x, y]: Spot) {
+    for (const end = Date.now() + 8000; ; await this.page.waitForTimeout(50)) {
+      const at = await this.page.locator(".mate").evaluate((e: HTMLElement) => [parseFloat(e.style.left) * 12.8, parseFloat(e.style.top) * 7.2]).catch(() => [NaN, NaN]);
+      if (Math.hypot(at[0] - x, at[1] - y) < 6) return;
+      if (Date.now() > end) throw new Error(`the friend's hand never came to ${[x, y]}, but to ${at.map(Math.round)}`);
+    }
   }
   sizes?: true;
   /** In the checks of small windows: the words and every button are in sight. */
   async fits(where: string) {
     if (!this.sizes) return;
     await this.page.waitForTimeout(400);
-    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, .manual, .noted, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
+    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, .manual, .noted, .with, .invite p, .invite input, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); if (e.matches("button") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) return `${e.textContent}: cut off`; return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
     if (out.length) throw new Error(`out of sight at "${where}": ${out.join(", ")}`);
   }
+}
+/** Somebody who opened a link, in a browser of their own. */
+class Mate {
+  private constructor(readonly page: Page, private finger: boolean) {}
+  static async come(v: Visitor, link: string, finger = false, size = finger ? phone : laptop) {
+    const context = await v.page.context().browser()!.newContext({ viewport: size, ...(finger ? { hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : {}) });
+    await context.addInitScript((me) => { const Real = WebSocket; (window as any).WebSocket = Object.assign(function (url: string, protocols?: string[]) { return new Real(String(url).includes("/screen?kind=") ? `${url}&me=${me}&watch=1` : url, protocols); }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3, prototype: Real.prototype }); }, await v.page.evaluate(() => (window as any).me as string));
+    const page = await context.newPage(); page.setDefaultTimeout(20_000); page.on("pageerror", (e) => { process.exitCode = 1; console.log(`FAIL  on a friend's page: ${e.message}`); }); if (process.env.LOG) page.on("console", (m) => console.log(`      friend: ${m.text().slice(0, 200)}`));
+    v.page.once("close", () => void context.close()); await page.goto(link); return new Mate(page, finger);
+  }
+  async hears(words: string, ms = 20_000) { await this.page.locator(".say p", { hasText: words }).waitFor({ timeout: ms }).catch(async () => { throw new Error(`the friend never read "${words}", but "${await this.page.locator(".say p").innerText()}"`); }); await this.fits(words); }
+  place(spot: Spot) { return new Visitor(this.page, this.finger, true).place(spot); }
+  async moves(to: Spot) { await this.page.mouse.move(...(await this.place(to)), { steps: 12 }); }
+  async click(spot: Spot) { const at = await this.place(spot); if (this.finger) await this.page.touchscreen.tap(...at); else { await this.page.mouse.move(...at, { steps: 5 }); await this.page.mouse.down(); await this.page.waitForTimeout(60); await this.page.mouse.up(); } }
+  async drag(from: Spot, to: Spot) { const m = this.page.mouse; await m.move(...(await this.place(from))); await m.down(); for (let i = 1; i <= 10; i++) { await m.move(...(await this.place([from[0] + ((to[0] - from[0]) * i) / 10, from[1] + ((to[1] - from[1]) * i) / 10]))); await this.page.waitForTimeout(50); } await m.up(); }
+  async says(words: string) { await this.page.locator("form input").fill(words); await this.page.locator("form input").press("Enter"); }
+  async leaves() { await this.page.goto("about:blank"); }
+  async fits(where: string) {
+    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, nav form, nav a, .noted")].flatMap((e) => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
+    if (out.length) throw new Error(`on the friend's page, out of sight at "${where}": ${out.join(", ")}`);
+  }
+  shot(name: string) { return process.env.SHOTS ? this.page.screenshot({ path: `${process.env.SHOTS}/friend-${name}.png` }) : undefined; }
 }
 const TURN = "Your turn.", DRAG = "Now drag the box", TAP = "Now tap OK", PRESS = "Now press OK", NONE = "No computer would start this time."; // the teacher goes on 3 s after the good click, if the visitor hasn't done so by then
 const CLUE = reply("white", "sail"), GREEN = reply("green", "boat"), KEPT = "Kept.", END = "One click, and all that pink", LATE = "Your computer is taking too long.", LOST = "The connection dropped.", BAR: Spot = [LEVELS.x + 260, LEVELS.y + 13];
@@ -247,6 +286,35 @@ const checks: Check[] = [
     name: `stuck on a phone, ${size.join(" x ")}`, size, phone: true, says: [opening(true), tip("click", true), DONE, TAP, tip("ok", true), KEPT, tip("undo", true), ...LESSON.slice(2), OWN.pick, OWN.sending, ...SETS, OWN.yours(true), tip("own", true), GONE],
     play: async (v) => { await v.stuck("click"); await v.press("Tap the sail for me"); await v.hears(TAP); await v.stuck("ok"); await v.press("Press OK for me"); await v.hears(KEPT); await v.stuck("undo"); await v.hold(); await v.press("Do this to your own photo"); await v.hears(OWN.pick); await v.take(); await v.hears(OWN.yours(true)); await v.stuck("own"); await v.click(SAIL); await v.hears(GONE); },
   })),
+  {
+    name: "a friend shows the way, with a mouse", says: [opening(false), DONE, DRAG, "It’s a real window", KEPT, ...LESSON.slice(2), WRAP], dots: 1,
+    play: async (v) => {
+      const shot = (n: string) => (process.env.SHOTS ? v.page.screenshot({ path: `${process.env.SHOTS}/with-friend-${n}.png` }) : undefined);
+      const link = await v.asks(); await v.page.waitForTimeout(500); await shot("card"); const f = await Mate.come(v, link); await f.hears(task("click", false)); await v.with("Your friend is here"); if (await v.page.locator(".invite").count()) throw new Error("the card is still there");
+      await f.says("Ade"); await v.with("Ade is here"); await f.moves(SAIL); await v.meets(SAIL); await f.says("This big one here"); await v.with("Ade: “This big one here”");
+      await f.click(SAIL); await v.page.locator(".here").waitFor(); await shot("here"); await f.shot("here"); await v.page.waitForTimeout(1500); if ((await v.said()).some((w) => w.startsWith(DONE))) throw new Error("the friend clicked without being allowed to");
+      await v.click(SAIL); await v.hears(DRAG); await f.hears(task("drag", false)); await v.press("Let Ade click"); await f.hears(LENT); await v.with("has the mouse");
+      await f.drag(BAR, [BAR[0] - 40, BAR[1] + 40]); await v.hears("It’s a real window"); await v.page.waitForTimeout(600); await f.click([OK[0] - 40, OK[1] + 40]); await v.hears(KEPT); await v.press("Take the mouse back"); await f.hears(task("undo", false)); await v.hold(); await f.hears(task("end", false)); await shot("end");
+      await v.press("Finish"); await v.hears(WRAP); const roll = await v.page.locator(".credits").innerText(); if (!roll.includes("The helping hand") || !roll.includes("Ade")) throw new Error(`the credits forget the friend: ${roll}`); await f.hears(OVER);
+    },
+  },
+  ...([[390, 844], [375, 553], [667, 331]] as [number, number][]).map((size): Check => ({
+    name: `a friend clicks for a phone, ${size.join(" x ")}`, size, phone: true, says: [opening(true), DONE, TAP, KEPT, tip("undo", true), ...LESSON.slice(2)], dots: 1,
+    play: async (v) => {
+      const f = await Mate.come(v, await v.asks(), true, { width: size[0], height: size[1] }); await f.hears(task("click", true)); await v.with("Your friend is here"); await v.press("Let your friend click"); await f.hears(LENT); await v.fits("a friend is in"); await f.shot(`phone-${size[0]}`); if (process.env.SHOTS) await v.page.screenshot({ path: `${process.env.SHOTS}/with-friend-phone-${size[0]}.png` });
+      await f.click(SAIL); await v.hears(TAP); await f.page.waitForTimeout(1200); await v.fits("a friend has clicked"); await f.click([OK[0] - 30, OK[1] + 12]); await v.hears(KEPT); await v.fits("kept, with a friend");
+      await f.says("Maximiliana-Jane"); await v.with("Maximiliana-Jane has the mouse"); await v.press("Take the mouse back"); await v.with("Maximiliana-Jane is here"); await v.stuck("undo", "-friend"); await v.hold(); await v.fits("end, with a friend"); await f.leaves(); await v.with("Waiting for your friend"); await v.fits("end, and the friend has gone"); // the longest name there can be
+    },
+  })),
+  {
+    name: "a friend: one goes, one waits, and a link that is too old", says: [opening(false), DONE, DRAG, "Time’s up."],
+    play: async (v) => {
+      const link = await v.asks(), one = await Mate.come(v, link); await one.hears(task("click", false)); await v.with("Your friend is here"); const two = await Mate.come(v, link); await two.hears(TAKEN);
+      await one.page.reload(); await one.hears(task("click", false)); await one.leaves(); await v.with("Waiting for your friend"); await two.hears(task("click", false)); await v.with("Your friend is here"); await two.moves(JACKET); await v.meets(JACKET);
+      await v.press("Let your friend click"); await two.hears(LENT); await two.moves(BAR); await two.page.mouse.down(); await two.moves([BAR[0] - 60, BAR[1] + 60]); await v.meets([BAR[0] - 60, BAR[1] + 60]); await v.press("Take the mouse back"); await v.page.waitForTimeout(600); // in the middle of a drag. The button must not stay down
+      await v.click(SAIL); await v.hears(DRAG); await two.page.close(); await v.with("Waiting for your friend", 40_000); await v.hurry(1); await v.hears("Time’s up."); const late = await Mate.come(v, link); await late.hears(OVER);
+    },
+  },
   { name: "stuck without any computer", lines: ["never"], says: [LATE, tip("click", false), CLUE], play: async (v) => { await v.hears(LATE); await v.stuck("click", "-recording"); await v.press("Click the sail for me"); await v.hears(CLUE); await v.lacks("I’m stuck"); } },
   { name: "own photo: with a finger", phone: true, says: WHOLE(true), play: whole(PHOTO, SMALL, 960) },
   { name: "own photo: with a finger, in Safari's engine", safari: true, phone: true, says: WHOLE(true), play: whole(LARGE, FULL, 2000) },

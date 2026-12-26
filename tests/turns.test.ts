@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { MOST, RATE, room } from "../convex/budget";
-import { network, rough } from "../convex/limits";
+import { network, rough } from "../convex/visits";
 import schema from "../convex/schema";
 
 const modules = import.meta.glob("../convex/**/*.*s"), DAY = 86_400_000;
@@ -34,7 +34,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 async function open() {
   const t = convexTest(schema, modules);
   rateLimiter.register(t); batchWorker.register(t);
-  await t.mutation(internal.lessons.publish, { slug: "old-photo", title: "Bring back an old photo", snapshot: "saved-1" });
+  await t.mutation(internal.visits.publish, { slug: "old-photo", title: "Bring back an old photo", snapshot: "saved-1" });
   /** Lets time pass in small steps, so everything that was planned happens in order. */
   const pass = async (seconds: number) => { for (let ms = 0; ms < seconds * 1000; ms += 500) { vi.advanceTimersByTime(500); await t.finishInProgressScheduledFunctions(); } };
   const ask = async (n: number, contest = false, ip?: string) => {
@@ -389,10 +389,10 @@ test("what we noted about a visit is gone after 30 days, however much it is. The
   await t.run(async (ctx) => { for (let i = 0; i < 450; i++) await ctx.db.insert("answers", { turn: v.me.turn, x: i, y: 1, colour: "white", at: ctx.db.vars.commitTs }); });
   await t.mutation(api.inside.leave, v.me); await pass(25);
   const sea = await t.query(api.answers.sea, {}), rows = () => t.run(async (ctx) => [(await ctx.db.query("turns").collect()).length, (await ctx.db.query("pulses").collect()).length, (await ctx.db.query("answers").collect()).length]);
-  vi.setSystemTime(Date.now() + 29 * DAY); await t.mutation(internal.forget.old, {}); await pass(5);
+  vi.setSystemTime(Date.now() + 29 * DAY); await t.mutation(internal.visits.forget, {}); await pass(5);
   expect(await rows()).toEqual([1, 1, 451]);
   const young = await ask(2); await pass(1); await young.bring();
-  vi.setSystemTime(Date.now() + 1.1 * DAY); await t.mutation(internal.forget.old, {}); await pass(5);
+  vi.setSystemTime(Date.now() + 1.1 * DAY); await t.mutation(internal.visits.forget, {}); await pass(5);
   expect(await rows()).toEqual([1, 1, 0]); // only the second visitor's
   expect(await t.query(api.answers.sea, {})).toEqual(sea); expect((await pot("everyone"))!.computers).toBe(2);
 });

@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { env, internalAction, mutation, type MutationCtx } from "./_generated/server";
 import { own } from "./inside";
-import { mayReport } from "./limits";
+import { mayReport } from "./visits";
 import { whose } from "./schema";
 
 type Kind = "stuck" | "computer" | "page";

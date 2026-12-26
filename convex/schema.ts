@@ -31,7 +31,11 @@ export default defineSchema({
     number: v.optional(v.number()),
     why: v.optional(v.string()),
     stuck: v.optional(v.array(v.string())), // the steps at which they asked for help
-  }).index("by_state", ["state", "contest"]).index("by_browser", ["browser"]),
+    // A friend who helps (friends.ts): the secret in their link, who came, and whether they may click. All of it goes when the computer does.
+    code: v.optional(v.string()),
+    friend: v.optional(v.object({ me: v.string(), room: v.string() })),
+    lent: v.optional(v.boolean()),
+  }).index("by_state", ["state", "contest"]).index("by_browser", ["browser"]).index("by_code", ["code"]),
 
   // The places that are taken. A list of its own, because a turn changes several times while its computer starts,
   // and the doorkeeper must not have to start over each time.
