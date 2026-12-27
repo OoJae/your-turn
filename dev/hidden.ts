@@ -1,7 +1,7 @@
 // Hidden browsers with pretend visitors in them, for the checks of every lesson (dev/browser.ts, dev/browser-list.ts, dev/browser-poster.ts).
 // LOG=1 also prints what the page logs. SHOTS=<folder> keeps a picture of every place where a visitor is stuck.
 // They need the page (`bun run dev`, or the finished one: `bun dev/online.ts try`), the pretend computer (`bun run pretend`) and PRETEND_SCREEN set on Convex.
-// ALONE=1: the page was built without Convex (VITE_CONVEX_URL= bunx vite build), and dev/server.ts stands in for it. That costs nothing and needs no line, but whoever needs Convex itself stays at home.
+// ALONE=1: the page was built without Convex (VITE_CONVEX_URL= bunx vite build), and dev/server.ts stands in for it. It needs no line, but whoever needs Convex itself stays at home. With REAL=1 the computers are real there too.
 // PAGE and DESK=<port of a second pretend computer>, so that two runs don't get into each other's way.
 // SAFARI=<path to a WebKit> also tries Safari's engine. Never test in a window you can see: one move of your own mouse over it ends the hold.
 import { chromium, webkit, type Browser, type Page } from "playwright-core";

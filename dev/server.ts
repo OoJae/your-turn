@@ -3,10 +3,12 @@
 //        PRETEND=1 bun dev/server.ts us     the pretend one. The page's address may ask for trouble: ?pretend=late, never, wrong or drop
 import { late, newRoom } from "./darkroom";
 import { newScreen, visits } from "./pretend";
+import { SHELF } from "../lessons/shelf";
 
 const PORT = Number(process.env.PORT ?? 5184), PAGES = (process.env.PAGE ?? "http://localhost:5183").split(","), fake = process.env.PRETEND === "1", SECONDS = 180;
 const real = fake ? undefined : { ...(await import("../spike/daytona")), ...(await import("../spike/view")) };
-const { snapshot } = fake ? { snapshot: "" } : await Bun.file(`${import.meta.dir}/../spike/results/turn-us.json`).json();
+/** The saved computer of the lesson that the page asking for one shows. */
+const saved = async (page: string): Promise<string> => { const path = new URL(page).pathname.replace(/^\/|(\.html)?\/?$/g, ""), { kind } = SHELF.find((l) => l.page === path)!; return (await Bun.file(`${import.meta.dir}/../spike/results/turn${kind}-us.json`).json()).snapshot; };
 const given = new Map<string, { end: () => void }>();
 let count = 0;
 
@@ -14,6 +16,7 @@ Bun.serve({
   port: PORT, hostname: "127.0.0.1", idleTimeout: 60, websocket: { ...visits, maxPayloadLength: 1 << 24 } as any,
   async fetch(request, server) {
     const { pathname, searchParams } = new URL(request.url);
+    if (pathname === "/api/kind") return new Response(fake ? "pretend" : "real"); // for dev/pretending.ts
     // Only our own page may ask. Any other site open in this browser could otherwise start computers here.
     if (!PAGES.includes(request.headers.get("origin") ?? "")) return new Response("not our page", { status: 403 });
     if (fake && (pathname === "/screen" || pathname === "/photo")) {
@@ -30,7 +33,7 @@ Bun.serve({
           await Bun.sleep(kind === "late" ? 14_000 : kind === "never" ? 60_000 : 2500);
           return Response.json({ id: `pretend-${number}`, number, address: `ws://127.0.0.1:${PORT}/screen?me=${number}&kind=${kind === "drop" ? `drop${number}` : kind}`, startedAt: Date.now(), endsAt: Date.now() + SECONDS * 1000 });
         }
-        const m = await real.restore(snapshot, SECONDS + 30), end = () => { clearTimeout(timer); given.delete(m.id); void real.remove(m); };
+        const m = await real.restore(await saved(request.headers.get("referer") ?? ""), SECONDS + 30), end = () => { clearTimeout(timer); given.delete(m.id); void real.remove(m); };
         const timer = setTimeout(end, SECONDS * 1000 + 5000);
         given.set(m.id, { end });
         const address = await real.viewAddress(m).catch((e) => { end(); throw e; });

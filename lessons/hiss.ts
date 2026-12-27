@@ -78,7 +78,7 @@ export const HISS: Kit = {
   },
   instead: "Drag across the quiet piece at the left, in this recording", missed: "The recording only knows the quiet piece at the left, her voice, and then OK.",
   own: {
-    kind: "voice", button: "Clean my own voice", more: "Another recording", ask: "Eight seconds of you. Say nothing for the first two: they are for the hiss of your room.", title: "My recording", example: "What’s the secret in your cake?", put: "Take the hiss out", longest: 30,
+    kind: "voice", button: "Clean my own voice", more: "Another recording", ask: "Eight seconds of you. Say nothing for the first two: they are for the hiss of your room.", title: "My recording", example: "What’s the secret in your cake?", put: "Take the hiss out", longest: 20,
     writing: "I look for the quietest second in it. That’s your hiss. Then the same as before.", done: "Your own hills, without the band. Press Play, and listen.",
   },
   keep: { button: "Keep the recording", get: "Download the recording", file: "my-recording.mp3", type: "audio/mpeg", saving: "Audacity turns it into an MP3.", saved: "An MP3. Every phone and every computer can play it." },

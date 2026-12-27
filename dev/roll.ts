@@ -55,8 +55,10 @@ export async function roll(kind: string, name: string, stages: Record<string, St
   } finally { await remove(m); }
 
   // No visitor gets this computer before three copies of it were watched for 40 seconds without a break.
-  const steady = await Promise.all([1, 2, 3].map(async () => { const v = await restore(snapshot, 200); try { await desktopReady(v); return await watch(v, 40); } finally { await remove(v); } }));
+  // And each must still look like the film then. A program may repaint its buttons a moment after it was compared, and the page would turn away every such computer.
+  const copies = await Promise.all([1, 2, 3].map(async () => { const v = await restore(snapshot, 200); try { await desktopReady(v); return { held: await watch(v, 40), far: difference(last, pixels(await screenshot(v))) }; } finally { await remove(v); } })), steady = copies.map((c) => c.held), far = Math.max(...copies.map((c) => c.far));
   console.log("watched for 40 s:", steady.map((s) => (s ? "steady" : "CUT OFF")).join(", "));
+  console.log(`the saved computers differ from the film in ${(far * 100).toFixed(3)}% of the dots`); if (far > SAME) throw new Error("the saved computers don't look like the film");
   if (steady.includes(false)) throw new Error("the live screen isn't steady, so visitors keep the old computer");
   await Promise.all([Bun.write(`${kept}.json`, JSON.stringify({ name, slug, snapshot, snapshotId, image })), Bun.write(`${kept}-plan.json`, plan), Bun.write(`${kept}.bin`, data)]);
   return { name, slug, snapshot, snapshotId, image, plan, data, last };

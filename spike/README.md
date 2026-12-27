@@ -247,6 +247,30 @@ Now and then a computer starts late, and the page then bridges the wait with the
 
 In both slow cases the second request came no sooner than the first. So there is no second request: it would cost credit and help nobody.
 
+## Nine lessons out of one list
+
+On 27 December 2026 the shelf grew from three lessons to twelve. The first three were programs of their own, and each took a day. So the other nine are lists of screens (`lessons/kit.ts`): what the teacher says there, where each click leads, what a friend is told. `dev/film-kit.ts` then sends visitors down every way on the list, on real computers. That makes the pictures by which the page knows where somebody is, and shows at once whether it reads each of them right.
+
+**To make one more:** write the document (`machine/<name>/lesson.py`), the list (`lessons/<name>.ts`) and the title card (`src/kit/<name>.tsx`). Then:
+
+```
+bun dev/kit-computer.ts us <name>    # opens the document and saves the computer, about a cent
+bun dev/film-kit.ts us <name>        # films it and goes every way, about three cents
+bun dev/voice.ts && bun dev/card.ts  # new sentences, and the picture for chats
+bun dev/browser-kit.ts <name>        # hidden visitors, free
+```
+
+What real programs did that nobody would guess:
+- **Calc repaints its buttons a moment after a file was saved.** The film ended with grey buttons and the saved computer had coloured ones, 0.7% of the screen. The page did its duty and turned every one of those computers away. Until then the film was compared with the computer *before* it was saved. Now three saved copies are compared as well.
+- **A box in LibreOffice blocks whoever asks for it by script** until somebody closes it. So the helper opens boxes with the mouse, like a person.
+- **Impress keeps no undo step for a colour from its sidebar**, and in the Slide Sorter the sidebar's colours do nothing at all. That lesson loads its slides anew each time instead of undoing.
+- **A slide with a colour of its own no longer follows the master.** The teacher says so, because it is the first thing that goes wrong at home.
+- **Audacity's door for scripts is dead on its very first start**, because it only takes note of its modules then. The computer is saved after the second one.
+- **A menu inside a menu closes if the mouse takes the short way**, diagonally. It has to go straight across first.
+- **A cloud computer has no loudspeaker.** The page watches Audacity's playhead on the screen and plays the same second of the same sound. The sound comes from the visitor's own computer, so what they hear is what they did.
+- **A recording takes long to travel.** Eight uncompressed seconds were 700 KB. On my line in Lagos that took longer than the 12 seconds of silence after which the page gives up. Now it is half as large, and the computer says that something is arriving. At first I blamed a lost click, and built a cure for that. Three fresh computers side by side showed that no click was ever lost, so the cure is gone again.
+- **A lesson's name was a style's name too.** "slides" was already taken on this page, by three sample photos, and on a phone held sideways the words slid under the picture.
+
 ## Traps in the cloud computer
 - **Don't use Daytona's own screen server (x11vnc).** About 9 seconds after a visitor connects it can crash (signal 11). On some saved computers it did so every time, on others never. The speed tests missed it because they left too soon. We run TigerVNC (`X0tigervnc` and `websockify`) and open only its port to the visitor. It has not crashed, and it is faster: a single visitor sees the screen in 1.0 s instead of 2.1 s.
 - **Watch a saved computer for 40 seconds before visitors get it.** `dev/film.ts` does this on three copies and refuses to switch if one is cut off.

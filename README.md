@@ -21,21 +21,32 @@ Stuck, or just want company? Press "Ask a friend" and send the link. Your friend
 
 This is a real computer. Ade is one of the hidden visitors that test the page.
 
-## The second lesson
+## Twelve lessons
 
-**[Sort a list without wrecking it](https://its-your-turn.pages.dev/list).** Twelve people are coming on Saturday, and Zoe can't eat nuts. The teacher picks the column with the names in [LibreOffice Calc](https://www.libreoffice.org), presses Sort, and the program asks a question. Both buttons sound right. One of them moves only the names: now Hana has the allergy, and Zoe gets the walnut cake.
+Each one is a problem that people really have, in a free program. In each, the film stops at the click that solves it, and wrong clicks get an answer too.
 
-Press either one, on a real spreadsheet. Then undo it, write your own name on the list, and sort it alone. Excel asks the same question in other words, and the lesson tells you which.
+| Lesson | Program | What you do | What you take home |
+|---|---|---|---|
+| [Bring back an old photo](https://its-your-turn.pages.dev) | GIMP | One click on a sail brings a pink photo's colours back | Your own old photo |
+| [Sort a list without wrecking it](https://its-your-turn.pages.dev/list) | LibreOffice Calc | Two buttons sound right, and one gives Zoe's nut allergy to Hana | |
+| [Put a word behind a sail](https://its-your-turn.pages.dev/poster) | GIMP | One arrow puts a word behind the boat, as on a magazine cover | A poster |
+| [Move a picture without wrecking the page](https://its-your-turn.pages.dev/picture) | LibreOffice Writer | Six small buttons decide how words flow around a tortoise | A flyer |
+| [Find who shares your birthday](https://its-your-turn.pages.dev/birthday) | LibreOffice Calc | A rule colours the twins in a list of 23 people | The list, with your birthday in it |
+| [Hide a secret so it stays hidden](https://its-your-turn.pages.dev/secret) | LibreOffice Draw | Pull the black bar aside, and see that the word was never gone | A page without the secret |
+| [Sign a form without printing it](https://its-your-turn.pages.dev/sign) | GIMP | One click takes the paper away from a signature | A form with your own signature |
+| [Let the contents page write itself](https://its-your-turn.pages.dev/contents) | LibreOffice Writer | Tell the program which line is a chapter | The manual for a goldfish |
+| [Make name cards from a list](https://its-your-turn.pages.dev/cards) | LibreOffice Writer | One button fills in every card | Cards with a name of yours |
+| [See where the money went](https://its-your-turn.pages.dev/money) | LibreOffice Calc | Pull one word into a box, and sixty payments add themselves up | The spreadsheet, with something you bought |
+| [Change every slide at once](https://its-your-turn.pages.dev/slides) | LibreOffice Impress | Colour the one slide that nobody sees, and twelve follow | The slides, with a reason of your own |
+| [Take the hiss out of a recording](https://its-your-turn.pages.dev/hiss) | Audacity | Show the program what noise is, press OK, and hear the difference | Your own voice without the hiss |
+
+In the last one you hear what the real program plays. A cloud computer has no loudspeaker, so the page watches Audacity's playhead and plays the same second of the same sound ([src/kit/hear.tsx](src/kit/hear.tsx)).
 
 ![Only the names moved. NUTS! now stands beside Hana, with a ring around it, and the teacher says so.](docs/guest-list.jpg)
 
-## The third lesson
-
-**[Put a word behind a sail](https://its-your-turn.pages.dev/poster).** You know this from magazine covers: the title stands behind somebody's head. The teacher cuts out a sail with four clicks and writes 1973 across it. Then it's your turn, and one click puts the year behind the sail. Pull it to where everyone can read it, write a word of your own, and take the poster home.
-
 ![A poster of two sailing boats. YOUR TURN stands behind the big sail in large orange letters, and the sail hides half of the Y.](docs/poster.jpg)
 
-GIMP made this one on a cloud computer, while I filmed the demo video.
+GIMP made this poster on a cloud computer, while I filmed the demo video.
 
 ## Why not just a video?
 
@@ -57,7 +68,9 @@ The nearest things I know:
 
 **The page checks before it promises.** It compares the live screen with the last picture of the film. Only if they match does it hand you the mouse. If your computer is late, you click inside a recording, and the page says so. It never shows a recording as live.
 
-**The teacher looks at the picture, not at a script.** With the photo, the page measures what your click did to the colours, and the answer follows from that. That works on your own photo too, which nobody has seen before. With the list, it reads who stands in which row, so it can say who has the allergy now ([src/list/read.ts](src/list/read.ts)). With the sail, it reads what lies on top of what, and how much of the word you can see ([src/poster/read.ts](src/poster/read.ts)).
+**The teacher looks at the picture, not at a script.** With the photo, the page measures what your click did to the colours, and the answer follows from that. That works on your own photo too, which nobody has seen before. With the list, it reads who stands in which row, so it can say who has the allergy now ([src/list/read.ts](src/list/read.ts)). With the sail, it reads what lies on top of what, and how much of the word you can see ([src/poster/read.ts](src/poster/read.ts)). With the twelve slides, any colour will do, so it asks whether white letters can still be read on yours ([src/kit/slides.tsx](src/kit/slides.tsx)).
+
+**A lesson is a list.** The first three lessons are programs of their own. The other nine are lists of screens: what the teacher says there, where a click leads, what a friend is told ([lessons/slides.ts](lessons/slides.ts)). The page, the filming, the pretend computer and the hidden visitors all read the same list ([lessons/kit.ts](lessons/kit.ts)).
 
 **The teacher has a hand of its own.** You undid too much, or typed over a guest? Then the teacher takes your computer's mouse and keyboard for a moment, puts the list back in order, checks it, and hands it back ([src/list/hand.ts](src/list/hand.ts)).
 
@@ -78,15 +91,15 @@ The nearest things I know:
 
 ## What Daytona does
 
-It runs every visitor's computer. A desktop is saved while it runs, and comes back with GIMP or LibreOffice still open, two to three seconds after a visitor asks ([spike/1-freeze.ts](spike/1-freeze.ts), [convex/daytona.ts](convex/daytona.ts)). The visitor's address opens one port, and the computer can't reach the internet.
+It runs every visitor's computer. A desktop is saved while it runs, and comes back with GIMP, LibreOffice or Audacity still open, two to three seconds after a visitor asks ([spike/1-freeze.ts](spike/1-freeze.ts), [convex/daytona.ts](convex/daytona.ts)). The visitor's address opens one port, and the computer can't reach the internet.
 
 ## What AssemblyAI does
 
-It is the teacher's voice, an AI voice, and the page says so. All 247 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
+It is the teacher's voice, an AI voice, and the page says so. All 545 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)). Grandma Rose, whose tape hisses in the last lesson, is an AI voice too.
 
 ## What Firecrawl does
 
-GIMP and LibreOffice have good manuals that nobody opens in the middle of a video. Once a week Firecrawl reads the eleven pages that belong to the lessons, and picks the sentence about each step. You see that line, with its link, when you pause the film or press "I'm stuck". An AI does the picking, so a line is only kept if it stands on the page word for word ([convex/firecrawl.ts](convex/firecrawl.ts), [the about page](https://its-your-turn.pages.dev/about)). One reading costs 75 of the 1,000 free credits a month, however many people visit.
+GIMP, LibreOffice and Audacity have good manuals that nobody opens in the middle of a video. Every two weeks Firecrawl reads the 24 pages that belong to the lessons, and picks the sentence about each step. You see that line, with its link, when you pause the film or press "I'm stuck". An AI does the picking, so a line is only kept if it stands on the page word for word ([convex/firecrawl.ts](convex/firecrawl.ts), [the about page](https://its-your-turn.pages.dev/about)). One reading costs 170 of the 1,000 free credits a month, however many people visit.
 
 ## What Sentry does
 
@@ -113,7 +126,7 @@ Speeds were measured by a helper computer in the US, beside the machines. Add yo
 
 ## What it can't do yet
 
-- **There are three lessons.** Film, line, friend, voice and credits are shared ([src/player/](src/player/)). A new lesson needs a script ([lessons/guest-list.ts](lessons/guest-list.ts)), a saved computer, a film, and a teacher who can read what is on the screen. That last part is the work.
+- **There are twelve lessons, and I made each of them by hand.** A new one needs a list of screens, a document, a saved computer, a film, and a way to read what is on the screen. You can't ask for a lesson yet.
 - **It runs on free credit.** There are about 200 turns a day, two for each browser. After that you get the film and the recording. The page always says which of the two you're in.
 - **All computers are in the US.** From Lagos, where I built it, one message and its answer take 0.2 s on a good line and 3 s on a bad one, so far away a click feels slower.
 - **One friend at a time.** A second one with the same link is told to wait. There is no chat either, only a few words beside the hand.
@@ -121,12 +134,12 @@ Speeds were measured by a helper computer in the US, beside the machines. Add yo
 
 ## Run it yourself
 
-All three lessons, with no account and nothing to pay. A pretend computer draws saved pictures instead of the real programs:
+All twelve lessons, with no account and nothing to pay. A pretend computer draws saved pictures instead of the real programs:
 
 ```
 bun install
 bun run pretend     # in one terminal
-bun run dev         # in another, then open http://localhost:5183, or /list, or /poster
+bun run dev         # in another, then open http://localhost:5183, or /lessons
 ```
 
 For real computers you need a free Convex account and a Daytona key. [.env.local.example](.env.local.example) says where the key goes, and [spike/README.md](spike/README.md) how the computer is built, saved and filmed. `bun run connect` then hands both to your own Convex.
@@ -137,12 +150,13 @@ bun run check       # types
 bun run browser     # 78 visitors in hidden browsers, with the photo
 bun run browser-list   # 60 more, with the list
 bun run browser-poster # 50 more, with the sail
+bun dev/browser-kit.ts slides   # a dozen for each of the other lessons, by its name. TROUBLE=1 adds bad lines
 ```
 
 | Folder | What is in it |
 |---|---|
 | `convex/` | who gets in, whose computer it is, the ledger, everyone's clicks, friends |
-| `src/` | the pages: `player/` is shared, `photo/`, `list/` and `poster/` are the three lessons, `friend/` is a friend's page |
+| `src/` | the pages: `player/` is shared, `photo/`, `list/` and `poster/` are the first three lessons, `kit/` is the other nine, `friend/` is a friend's page |
 | `lessons/` | each lesson as a script: the teacher's steps and words |
 | `machine/` | what runs inside the cloud computer |
 | `dev/` | filming, going online, the pretend computer, the hidden visitors |
@@ -151,6 +165,6 @@ bun run browser-poster # 50 more, with the sail
 
 ## Thanks
 
-The photo is by Mike Lien, from June 1973: [US National Archives, 412-DA-6915](https://catalog.archives.gov/id/549400), free to use. The guests are made up. GIMP and LibreOffice do the real work. [TigerVNC](https://tigervnc.org) and [noVNC](https://novnc.com) carry its screen to you. The letters are [Caprasimo](https://fontsource.org/fonts/caprasimo) and [Jost](https://fontsource.org/fonts/jost).
+The photo is by Mike Lien, from June 1973: [US National Archives, 412-DA-6915](https://catalog.archives.gov/id/549400), free to use. The guests are made up, and so are Zoe's dog, the goldfish and Grandma Rose. GIMP, LibreOffice and Audacity do the real work. [TigerVNC](https://tigervnc.org) and [noVNC](https://novnc.com) carry its screen to you. The letters are [Caprasimo](https://fontsource.org/fonts/caprasimo) and [Jost](https://fontsource.org/fonts/jost).
 
 The code here is under the [MIT licence](LICENSE). What it uses comes with licences of its own.

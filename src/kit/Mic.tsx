@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Kit } from "../../lessons/kit";
 
-const RATE = 44_100, LONG = 8, QUIET = 2, LEAST = 1.8; // samples a second, how long we record, how long of it nobody speaks, and how short a recording may be. In seconds
+const RATE = 22_050, LONG = 8, QUIET = 2, LEAST = 1.8; // samples a second, plenty for a voice and half as long on the way, how long we record, how long of it nobody speaks, and how short a recording may be. In seconds
 type State = "idle" | "asks" | "quiet" | "speak" | "reads" | "ready";
 const NO = { mic: "This page can’t use a microphone here. A recording that you have works, too.", file: "This isn’t a recording that your browser can read. Try an MP3, or an M4A.", short: "That was too short. It takes about two seconds at least." };
 

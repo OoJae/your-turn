@@ -77,11 +77,16 @@ class Visitor(socketserver.StreamRequestHandler):
         for line in iter(self.rfile.readline, b""):
             job, began, file = json.loads(line), time.monotonic(), b""; size = job.get("size", 0)
             if size > MOST: return
-            body = self.rfile.read(size)
-            if len(body) < size: return
             def note(stage): self.wfile.write(json.dumps({"stage": stage}).encode() + b"\n")  # the page gives up on a helper that says nothing for long
+            body, told = b"", began
+            while len(body) < size:  # on a thin line a recording is on its way for longer than that
+                piece = self.rfile.read1(min(1 << 16, size - len(body)))
+                if not piece: return
+                body += piece
+                if time.monotonic() - told > 1: note("coming"); told = time.monotonic()
+            arrived = time.monotonic()
             with busy:
-                try: file = answer(job, body, note); said = {"took": round(time.monotonic() - began, 2), **({"size": len(file)} if file else {"ok": job.get("do")})}
+                try: file = answer(job, body, note); said = {"took": round(time.monotonic() - arrived, 2), **({"came": round(arrived - began, 2)} if size else {}), **({"size": len(file)} if file else {"ok": job.get("do")})}
                 except Exception as e: print(job.get("do"), repr(e), flush=True); hand.let_go(); said = {"no": str(e)[:200] or type(e).__name__}
             try: self.wfile.write(json.dumps(said, separators=(",", ":")).encode() + b"\n" + file)
             except OSError: return  # the line broke. What was begun is finished all the same

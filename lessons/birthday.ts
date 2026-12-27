@@ -30,6 +30,7 @@ export const BIRTHDAY: Kit = {
   skipped: "A list of birthdays, and the question who gets a colour.",
   notes: { "open": "With 23 people in a room, the chance that two share a birthday is one in two.", "menu": "In Excel this is called Conditional Formatting too." },
   looks: { "menu": 170, "aside": 660, "your turn": 660 },
+  untouched: true,
   scenes: {
     start: {
       say: ["Your turn. {Click} “is duplicate”, the line in the ring."], again: "The same question again. This time, {click} “is duplicate”.", look: 660,

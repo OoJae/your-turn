@@ -51,7 +51,7 @@ export const MONEY: Kit = {
   instead: "Drag “What for” into Row Fields, in this recording", missed: "The recording only knows “What for” and “Where”, in the list on the right, and then OK.",
   own: { button: "Add something I bought", more: "Something else", ask: "What did you buy, and what did it cost?", title: "My payment", example: "Cinema 12.50", put: "Add it", longest: 24, writing: "It goes on the list. Then I tell the table to look again, because it never does that by itself.", done: "There it is, with a line of its own. The table knows as soon as you choose Refresh." },
   keep: { button: "Keep the sheet", get: "Download the sheet", file: "december.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", saving: "Calc saves it for Excel, table and all.", saved: "Put your own December in, and the table does the rest." },
-  manual: { what: { url: `${GUIDE}datapilot.html`, find: "What does a pivot table let you do?" }, drag: { url: `${GUIDE}datapilot_createtable.html`, find: "How do you add a field to the Row Fields area of a pivot table?" }, refresh: { url: `${GUIDE}datapilot_updatetable.html`, find: "How do you update a pivot table after the source data has changed?" } },
+  manual: { what: { url: `${GUIDE}datapilot.html`, find: "What does a pivot table let you do?" }, drag: { url: `${GUIDE}datapilot_createtable.html`, find: "Where do you drag the fields of a pivot table to?" }, refresh: { url: `${GUIDE}datapilot_updatetable.html`, find: "How do you update a pivot table after the source data has changed?" } },
   line: { "sum": "what", "menu": "what", "box": "what", "rows": "drag", "your turn": "drag", "start": "drag", "summed": "refresh" },
   home: {
     intro: "In LibreOffice Calc:", steps: [

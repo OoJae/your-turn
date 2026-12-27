@@ -51,26 +51,27 @@ test("a sentence counts only if it is whole, short, and really stands on the pag
   expect(sentence("The Levels tool can make an image lighter or darker, and change its contrast.", page)).toBe("The Levels tool can make an image lighter or darker, and change its contrast.");
   expect(sentence("8.10. Levels\n\nThe Levels tool can make an image **lighter** or darker, and [change its contrast](x.html).", page)).toBe("The Levels tool can make an image lighter or darker, and change its contrast.");
   expect(sentence("The Levels tool brings back any photo by magic. Another line that stands here as well.", page)).toBe("Another line that stands here as well."); // the first one was made up
+  expect(sentence("Drop them into the layout areas &quot;Filters&quot; and &quot;Row Fields&quot;.", "Drop them into the layout areas &quot;Filters&quot; and &quot;Row Fields&quot;.")).toBe('Drop them into the layout areas "Filters" and "Row Fields".');
   expect(sentence("To rotate, click the Straighten button after measuring the angle.", "To rotate, click\nthe\n_Straighten_ button after measuring the angle, or not. To rotate, click\nthe\n_Straighten_ button after measuring the angle.")).toBe("To rotate, click the Straighten button after measuring the angle."); // as Firecrawl really sends them
   expect(sentence("| Condition | Description |\n| --- | --- |\n| is duplicate | The cell and at least one other cell in the range have equal contents. |", "| is error | The cell shows an error. |\n| is duplicate | The cell and at least one other cell in the range have equal contents. |")).toBe("The cell and at least one other cell in the range have equal contents."); // out of a table
   expect(sentence("and change its contrast.", page)).toBeUndefined();
   expect(sentence("", page)).toBeUndefined();
   expect(sentence(`${"Long ".repeat(50)}sentence.`, `${"Long ".repeat(50)}sentence.`)).toBeUndefined();
 });
-test("reads the manual's page for every step, and not again before three days are over", async () => {
+test("reads the manual's page for every step, and not again before two weeks are over", async () => {
   const { t, read } = await open();
   expect(await t.query(api.firecrawl.manual, {})).toBeNull();
   await read();
   expect(crawled.map((c) => c.url)).toEqual(Object.values(MANUAL).map((m) => m.url)); expect(crawled[0].formats).toEqual(["markdown", { type: "highlights", query: MANUAL.hair.find, maxCharacters: 600 }]);
   const manual = (await t.query(api.firecrawl.manual, {}))!; expect(manual.lines.map((l) => l.step).sort()).toEqual(Object.keys(MANUAL).sort()); expect(manual.lines[0]).toEqual({ step: "hair", says: "Another line that stands here as well.", url: MANUAL.hair.url });
   await read(); expect(crawled.length).toBe(ALL);
-  vi.setSystemTime(NOON + 4 * DAY); answer = (n) => (n === ALL + 1 ? found("The Levels tool can make an image lighter or darker, and change its contrast.") : found("Nothing of this is on the page at all.")); await read();
+  vi.setSystemTime(NOON + 14 * DAY); answer = (n) => (n === ALL + 1 ? found("The Levels tool can make an image lighter or darker, and change its contrast.") : found("Nothing of this is on the page at all.")); await read();
   const next = (await t.query(api.firecrawl.manual, {}))!; expect(next.lines.length).toBe(ALL); expect(next.lines.find((l) => l.step === "hair")!.says).toMatch(/^The Levels/); expect(next.lines.find((l) => l.step === "undo")!.says).toMatch(/^Another/); // what wasn't found again stays
 });
 test("asks Firecrawl again when it is busy, not when it refuses, and nothing that is there gets lost", async () => {
   const { t, read } = await open(); vi.spyOn(console, "warn").mockImplementation(() => {});
   answer = (n) => (n === 1 ? new Response("{}", { status: 429, headers: { "Retry-After": "2" } }) : found("Another line that stands here as well.")); await read(); expect(crawled.length).toBe(ALL + 1);
-  vi.setSystemTime(NOON + 4 * DAY); crawled = []; answer = () => new Response("{}", { status: 402 }); await read(); expect(crawled.length).toBe(ALL);
+  vi.setSystemTime(NOON + 14 * DAY); crawled = []; answer = () => new Response("{}", { status: 402 }); await read(); expect(crawled.length).toBe(ALL);
   expect((await t.query(api.firecrawl.manual, {}))!.lines.length).toBe(ALL);
   vi.stubEnv("FIRECRAWL_API_KEY", ""); crawled = []; await read(); expect(crawled.length).toBe(0);
 });

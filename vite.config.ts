@@ -30,7 +30,7 @@ const safe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
 /** The lessons that are lists of screens share one page, lesson.html. Each gets a copy with its own name and its own picture for chats, because those are read without running anything. */
 const pageOf = (html: string, id: string) => { const k = KITS.find((k) => k.id === id)!; return Object.entries({ ID: id, TITLE: k.card.title, TEXT: k.card.text, ALT: k.card.alt }).reduce((h, [n, w]) => h.replaceAll(`%LESSON_${n}%`, safe(w)), html); };
 /** And about.html says how to do each of them at home. */
-const atHome = () => KITS.map((k) => `<h2 id="${k.id}">${safe(k.title)}</h2>\n    <p>${safe(k.home.intro)}</p>\n    <ol>${k.home.steps.map((s) => (typeof s === "string" ? `<li>${safe(words(s, false))}</li>` : `<li data-line="${k.id}:${s[1]}">${safe(words(s[0], false))}</li>`)).join("")}</ol>\n    <p>${k.home.others.map(([program, how]) => `<b>In ${safe(program)}:</b> ${safe(how)}`).join(" ")}</p>`).join("\n\n    ");
+const atHome = () => KITS.map((k) => `<h2 id="${k.id}">${safe(k.title)}</h2>\n    <p>${safe(k.home.intro)}</p>\n    <ol>${k.home.steps.map((s) => (typeof s === "string" ? `<li>${safe(words(s, false))}</li>` : `<li data-line="${k.id}:${s[1]}">${safe(words(s[0], false))}</li>`)).join("")}</ol>${k.home.others.length ? `\n    <p>${k.home.others.map(([program, how]) => `<b>In ${safe(program)}:</b> ${safe(how)}`).join(" ")}</p>` : ""}`).join("\n\n    ");
 const shelf: Plugin = {
   name: "shelf",
   transformIndexHtml(html, { filename }) { return filename.endsWith("about.html") ? html.replace("<!-- the other lessons -->", atHome()) : html; },
