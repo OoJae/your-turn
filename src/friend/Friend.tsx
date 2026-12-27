@@ -1,6 +1,7 @@
 // The page of somebody who came through a link: a friend's computer, live, and a hand to point with.
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
-import { LOOK } from "../../lessons/old-photo";
+import { LOOK as LIST } from "../../lessons/guest-list";
+import { LOOK as PHOTO } from "../../lessons/old-photo";
 import { Live } from "../live/live";
 import { wave } from "../live/desk";
 import { phone } from "../player/excuses";
@@ -10,6 +11,7 @@ import { LENT, LOOKING, OVER, TAKEN, task } from "./words";
 
 const BEAT = 10_000, KNOCK = 6000, NEAR = 90; // ms between two signs of life, and between two questions whether the line still lives. How near the edge a place must be before a phone moves there, in dots
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+const LOOK: Record<string, number> = { ...LIST, ...PHOTO }; // both lessons have steps of their own
 /** The same name for this tab after a reload, so that nobody finds their own place taken. */
 const ME = (() => { try { return (sessionStorage.friend ??= crypto.randomUUID()) as string; } catch { return crypto.randomUUID(); } })();
 

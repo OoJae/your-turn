@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { assembly, lines, trimmed } from "../dev/voice";
 import { SAY, UNDONE } from "../lessons/old-photo";
-import { DONE, opening } from "../src/player/coach";
+import { DONE, opening } from "../src/photo/coach";
 import type { Teacher } from "../src/voice/voice";
 
 const path = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url)), book = path("src/voice/teacher.json");
@@ -12,6 +12,7 @@ describe("the teacher's voice", () => {
   const all = lines();
   test("knows what the teacher may say, on a computer and on a phone", () => {
     for (const s of [...Object.values(SAY), ...UNDONE, opening(false), opening(true), DONE, "You picked something red, so the photo went green. Try the big sail.", "The yellow is gone. Save it, or try another spot.", "Kept. Now save your photo."]) expect(all).toContain(s);
+    for (const s of ["And now “Sort”. But look, it’s asking me something.", "Only the names moved. Now the nut allergy is yours, and Zoe gets the walnut cake.", "There you are, right at the top, before Ada.", "Quick, undo it. Tap the curved arrow in the ring.", "Everything is back, and the names are still blue. So tap Sort again."]) expect(all).toContain(s);
     for (const s of all) expect(s).toMatch(/^[A-Z“][^{}<>]*[.?…”]$/);
     expect(all.filter((s) => /undefined|NaN|  /.test(s))).toEqual([]);
   });

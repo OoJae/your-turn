@@ -1,4 +1,4 @@
-// Puts the lesson online, and later brings it up to date: bun run online
+// Puts the lessons online, and later brings it up to date: bun run online
 // The first time, your browser opens so that you can sign in to Cloudflare, and it asks which account gets the page. Nothing it uses can cost money.
 //   bun dev/online.ts try   shows the finished page only on this Mac, the way Cloudflare will, with the test copy of our Convex
 //   bun dev/online.ts off   takes the page offline again
@@ -8,6 +8,8 @@ import { tmpdir } from "node:os";
 
 const NAME = "its-your-turn", ROOT = `${import.meta.dir}/..`, what = process.argv[2] ?? "";
 const KEYS = ["DAYTONA_API_KEY", "FIRECRAWL_API_KEY", "SENTRY_DSN"], keys = KEYS.map((name) => process.env[name]), test = process.env.VITE_CONVEX_URL; // from .env.local
+/** Each lesson: what its notes in spike/results are called, its film, its page, and its title. */
+const LESSONS = [{ kind: "", film: "old-photo", html: "index", title: "Bring back an old photo" }, { kind: "-list", film: "guest-list", html: "list", title: "Sort a list without wrecking it" }];
 const say = (words: string) => console.log(`\n${words}`), stop = (words: string): never => { console.error(`\nStopped: ${words}`); process.exit(1); };
 
 /** Runs a program. With `read` it hands back what the program prints, without showing it. */
@@ -56,11 +58,11 @@ async function choose({ email, accounts }: { email?: string; accounts: { id: str
 /** Makes sure that the finished page talks to the right copy of our Convex, and to no other. Says its address. */
 async function look(folder: string, page: string) {
   const scripts = (await readdir(`${folder}/assets`)).filter((f) => f.endsWith(".js")), code = (await Promise.all(scripts.map((f) => Bun.file(`${folder}/assets/${f}`).text()))).join("\n");
-  const [at, ...others] = [...new Set(code.match(/https:\/\/[a-z0-9-]+\.convex\.cloud/g))], html = await Bun.file(`${folder}/index.html`).text();
+  const [at, ...others] = [...new Set(code.match(/https:\/\/[a-z0-9-]+\.convex\.cloud/g))], [html, list] = await Promise.all(LESSONS.map((l) => Bun.file(`${folder}/${l.html}.html`).text()));
   if (!at || others.length) stop("the page doesn't know which Convex to ask.");
-  for (const [i, key] of keys.entries()) if (key && (code + html).includes(key)) stop(`${KEYS[i]} is in the page.`);
+  for (const [i, key] of keys.entries()) if (key && (code + html + list).includes(key)) stop(`${KEYS[i]} is in the page.`);
   if (code.includes("isConfigSupported")) stop("noVNC's video test is back in the page (see vite.config.ts).");
-  if (!html.includes(`${page}/card.jpg`)) stop("the page doesn't know its own address.");
+  if (!html.includes(`${page}/card.jpg`) || !list.includes(`${page}/card-list.jpg`)) stop("the page doesn't know its own address.");
   return at;
 }
 
@@ -76,8 +78,13 @@ if (what === "off") {
   await cloudflare(["pages", "dev", folder, "--port", "5183", "--ip", "localhost", "--compatibility-date", "2026-12-17", "--show-interactive-dev-session=false"]);
 } else {
   const missing = KEYS.filter((_, i) => !keys[i]); if (missing.length || !test) stop(`.env.local has no ${missing.join(" and no ") || "test copy of our Convex"}. Run this from the project's folder, and see .env.local.example.`);
-  const { slug = "old-photo", snapshot, snapshotId, image } = await Bun.file(`${ROOT}/spike/results/turn-us.json`).json(), { lesson = "old-photo" } = await Bun.file(`${ROOT}/public/film/old-photo.json`).json();
-  if (slug !== lesson) stop("the film and the saved computer don't belong together. Film the lesson again: bun dev/film.ts us");
+  type Saved = { slug: string; snapshot: string; snapshotId: string; image: string; since?: string };
+  const lessons = await Promise.all(LESSONS.map(async ({ kind, film, title, html }) => {
+    const { slug, snapshot, snapshotId, image }: Saved = await Bun.file(`${ROOT}/spike/results/turn${kind}-us.json`).json(), notes = `${ROOT}/spike/results/live${kind}-us.json`;
+    if (slug !== (await Bun.file(`${ROOT}/public/film/${film}.json`).json()).lesson) stop(`the film "${film}" and its saved computer don't belong together. Film the lesson again: bun dev/film${kind}.ts us`);
+    const were = ((await Bun.file(notes).json().catch(() => [])) as Saved[]).filter((l) => l.slug !== slug || l.since), live: Saved = { slug, snapshot, snapshotId, image }, known = were.at(-1)?.slug === slug;
+    return { ...live, title, html, note: async (seen = false) => { if (!known) await Bun.write(notes, JSON.stringify([...were, seen ? { ...live, since: new Date().toISOString() } : live], null, 2)); } }; // clean.ts leaves alone what is written here, so it is written before anything can go wrong
+  }));
   const teacher = Bun.file(`${ROOT}/src/voice/teacher.json`); if ((await teacher.exists()) && (await teacher.json()).by !== "AssemblyAI") stop("the teacher speaks with this Mac's own voice, and that one may not be published. Record the real one: bun dev/voice.ts");
 
   say("1 of 5: the live copy of our Convex gets its keys.");
@@ -106,25 +113,25 @@ if (what === "off") {
   if (!(await run(["bunx", "convex", "deploy", "--yes", "--cmd", "bunx vite build", "--cmd-url-env-var-name", "VITE_CONVEX_URL"], { env: { ...process.env, VITE_PAGE: page } })).ok) stop("that didn't work. The page online is as it was.");
   if ((await look(`${ROOT}/dist`, page)) === test) stop("the page would ask the test copy.");
 
-  say("4 of 5: tell the live copy which saved computer belongs to the new film, and check that its key works."); // the page that is online now goes on with its own
-  const notes = `${ROOT}/spike/results/live-us.json`, live = { slug, snapshot, snapshotId, image }, were = ((await Bun.file(notes).json().catch(() => [])) as (typeof live & { since?: string })[]).filter((l) => l.slug !== slug || l.since);
-  const note = (...now: object[]) => Bun.write(notes, JSON.stringify([...were, ...now], null, 2)); // clean.ts leaves alone what is written here, so it is written before anything can go wrong
-  if (were.at(-1)?.slug !== slug) await note(live);
-  if (!(await convex("run", "--prod", "visits:publish", JSON.stringify({ slug, title: "Bring back an old photo", snapshot }))).ok) stop("Convex didn't take the lesson.");
+  say("4 of 5: tell the live copy which saved computer belongs to each film, and check that its key works."); // the page that is online now goes on with its own
+  for (const { slug, title, snapshot, note } of lessons) {
+    await note();
+    if (!(await convex("run", "--prod", "visits:publish", JSON.stringify({ slug, title, snapshot }))).ok) stop(`Convex didn't take the lesson "${title}".`);
+  }
   if (!(await convex("run", "--prod", "daytona:sweep", "{}")).ok) stop("Daytona doesn't accept the key.");
   for (const name of KEYS.slice(1)) await take(name);
-  if (!(await convex("run", "--prod", "firecrawl:read", "{}")).ok) console.warn("Firecrawl didn't read GIMP's manual. The page goes on without its lines, and tries again on Monday."); // does nothing if it was read in the last three days
+  if (!(await convex("run", "--prod", "firecrawl:read", "{}")).ok) console.warn("Firecrawl didn't read the manuals. The page goes on without the new lines, and tries again on Monday."); // only what is missing, if it has read them in the last three days
 
   say("5 of 5: send the page to Cloudflare.");
   if (!(await cloudflare(["pages", "deploy", `${ROOT}/dist`, "--project-name", NAME, "--branch", "main", "--commit-dirty=true", ...mine])).ok) stop("the page didn't arrive.");
   say("It has arrived. This waits until the address shows it. That can take a few minutes the first time.");
-  const script = (await Bun.file(`${ROOT}/dist/index.html`).text()).match(/\/assets\/(index|main)-[\w-]+\.js/)![0];
+  const pages = await Promise.all(LESSONS.map(async ({ html }) => ({ at: html === "index" ? page : `${page}/${html}`, script: (await Bun.file(`${ROOT}/dist/${html}.html`).text()).match(/\/assets\/(index|main|list)-[\w-]+\.js/)![0] })));
   for (let i = 0; ; i++, await Bun.sleep(3000)) {
-    const seen = await fetch(page, { headers: { "User-Agent": "Mozilla/5.0" } }).then(async (r) => r.ok && r.headers.has("content-security-policy") && (await r.text()).includes(script), () => false);
-    if (seen) break;
+    const seen = await Promise.all(pages.map(({ at, script }) => fetch(at, { headers: { "User-Agent": "Mozilla/5.0" } }).then(async (r) => r.ok && r.headers.has("content-security-policy") && (await r.text()).includes(script), () => false)));
+    if (seen.every(Boolean)) break;
     if (i > 80) stop(`everything was sent, but ${page} doesn't show it yet. Try the address again in a few minutes.`);
   }
-  if (were.at(-1)?.slug !== slug) await note({ ...live, since: new Date().toISOString() }); // seen online
+  for (const { note } of lessons) await note(true); // seen online
   say(`Online: ${page}\nTell Claude it's done.`);
 }
 process.exit();

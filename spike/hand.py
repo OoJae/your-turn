@@ -22,6 +22,9 @@ def button(down):
 def click(x, y):
     glide(x, y); time.sleep(0.1); button(True); time.sleep(0.08); button(False)
 
+def double(x, y):
+    click(x, y); time.sleep(0.09); button(True); time.sleep(0.06); button(False)
+
 def follow(points):
     """Along a line with corners, at an even speed."""
     for (x, y), (x2, y2) in zip(points, points[1:]):
@@ -95,6 +98,13 @@ def top(title):
     """Keeps a window above the others. GIMP's main window would cover Levels as soon as somebody clicks the photo."""
     for w in named(title): state(w, True, "ABOVE")
 
+def fill(kind):
+    """Makes this kind of program's window as large as the screen."""
+    for w in list(walk(root)):
+        try:
+            if kind in (w.get_wm_class() or ()): state(w, True, "MAXIMIZED_VERT", "MAXIMIZED_HORZ")
+        except Exception: pass  # it went away while we looked
+
 def put(w, x, y):
     """This window goes here in its usual size, wherever somebody left it and however large they made it."""
     state(w, False, "SHADED"); state(w, False, "MAXIMIZED_VERT", "MAXIMIZED_HORZ"); w.configure(x=int(x), y=int(y)); d.sync()
@@ -102,7 +112,7 @@ def place(title, x, y):
     for w in named(title): put(w, x, y)
 
 # Looked up at the moment of use, because film.py puts its own glide, move and press in place of these.
-DO = {"click": lambda *a: click(*a), "drag": lambda *a: drag(*a), "move": lambda *a: glide(*a), "key": lambda *a: key(*a), "with": lambda *a: holding(*a), "wait": time.sleep, "top": top, "place": place}
+DO = {"click": lambda *a: click(*a), "double": lambda *a: double(*a), "drag": lambda *a: drag(*a), "move": lambda *a: glide(*a), "key": lambda *a: key(*a), "with": lambda *a: holding(*a), "wait": time.sleep, "top": top, "place": place, "fill": fill}
 
 def play(steps):
     for name, *args in steps: DO[name](*args)

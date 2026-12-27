@@ -1,11 +1,13 @@
-// GIMP's official manual has a line about each step of the lesson. Firecrawl looks it up once a week, and the page shows it, with a link, to whoever pauses the film or is stuck.
-// No visitor waits for Firecrawl, and it hears of none. One reading costs 35 of the 1,000 free credits a month.
+// The official manuals of GIMP and LibreOffice have a line about each step of the lessons. Firecrawl looks them up once a week, and the page shows it, with a link, to whoever pauses the film or is stuck.
+// No visitor waits for Firecrawl, and it hears of none. One reading costs 50 of the 1,000 free credits a month.
 import { v } from "convex/values";
-import { MANUAL } from "../lessons/old-photo";
+import { MANUAL as LIST } from "../lessons/guest-list";
+import { MANUAL as PHOTO } from "../lessons/old-photo";
 import { api, internal } from "./_generated/api";
 import { env, internalAction, internalMutation, query } from "./_generated/server";
 
-const FRESH = 3 * 86_400_000; // ms. A younger reading isn't repeated.
+const MANUAL = { ...PHOTO, ...LIST }; // no step has the same name in both
+const FRESH = 3 * 86_400_000; // ms. In a younger reading only what is missing is looked up.
 
 /** Text as a reader sees it, without Markdown's signs. */
 const plain = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`\\]+|^#+ |\b_|_\b/gm, "").replace(/[^\S\n]+/g, " ");
@@ -28,9 +30,9 @@ async function scrape(url: string, query: string): Promise<{ markdown?: string; 
 }
 export const read = internalAction({ args: {}, handler: async (ctx): Promise<null> => {
   const old = await ctx.runQuery(api.firecrawl.manual, {});
-  if (!env.FIRECRAWL_API_KEY || (old && Date.now() - old.readAt < FRESH)) return null;
+  if (!env.FIRECRAWL_API_KEY) return null;
   const lines: { step: string; says: string; url: string }[] = [];
-  for (const [step, { url, find }] of Object.entries(MANUAL)) try {
+  for (const [step, { url, find }] of Object.entries(MANUAL)) if (!old || Date.now() - old.readAt >= FRESH || !old.lines.some((l) => l.step === step)) try {
     const { markdown, highlights } = await scrape(url, find), says = sentence(highlights ?? "", markdown ?? "");
     if (says) lines.push({ step, says, url }); else console.warn(`no line of the manual for "${step}"`);
   } catch (e) { console.warn(`${step}: ${(e as Error).message}`); }

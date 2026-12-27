@@ -8,7 +8,8 @@ import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { sentence } from "../convex/firecrawl";
 import schema from "../convex/schema";
-import { MANUAL } from "../lessons/old-photo";
+import { MANUAL as LIST } from "../lessons/guest-list";
+import { MANUAL as PHOTO } from "../lessons/old-photo";
 
 const modules = import.meta.glob("../convex/**/*.*s"), NOON = Date.UTC(2027, 0, 4, 12), DAY = 86_400_000, BROWSER = "a-browser-that-nobody-may-know";
 let crawled: { url: string; formats: unknown[] }[], sent: { url: string; init: RequestInit }[], answer: (n: number) => Response, sentry: () => Response;
@@ -40,6 +41,7 @@ async function open() {
   const read = async () => { let done = false; const it = t.action(internal.firecrawl.read, {}).finally(() => { done = true; }); while (!done) { await vi.advanceTimersByTimeAsync(500); } return it; };
   return { t, pass, come, read };
 }
+const MANUAL = { ...PHOTO, ...LIST }, ALL = Object.keys(MANUAL).length;
 /** What Sentry was told: the envelope's three lines. */
 const told = (n = 0) => { const [head, item, event] = (sent[n].init.body as string).split("\n"); return { head: JSON.parse(head), item: JSON.parse(item), event: JSON.parse(event), size: new TextEncoder().encode(event).length }; };
 
@@ -58,16 +60,20 @@ test("reads the manual's page for every step, and not again before three days ar
   await read();
   expect(crawled.map((c) => c.url)).toEqual(Object.values(MANUAL).map((m) => m.url)); expect(crawled[0].formats).toEqual(["markdown", { type: "highlights", query: MANUAL.hair.find, maxCharacters: 600 }]);
   const manual = (await t.query(api.firecrawl.manual, {}))!; expect(manual.lines.map((l) => l.step).sort()).toEqual(Object.keys(MANUAL).sort()); expect(manual.lines[0]).toEqual({ step: "hair", says: "Another line that stands here as well.", url: MANUAL.hair.url });
-  await read(); expect(crawled.length).toBe(7);
-  vi.setSystemTime(NOON + 4 * DAY); answer = (n) => (n === 8 ? found("The Levels tool can make an image lighter or darker, and change its contrast.") : found("Nothing of this is on the page at all.")); await read();
-  const next = (await t.query(api.firecrawl.manual, {}))!; expect(next.lines.length).toBe(7); expect(next.lines.find((l) => l.step === "hair")!.says).toMatch(/^The Levels/); expect(next.lines.find((l) => l.step === "undo")!.says).toMatch(/^Another/); // what wasn't found again stays
+  await read(); expect(crawled.length).toBe(ALL);
+  vi.setSystemTime(NOON + 4 * DAY); answer = (n) => (n === ALL + 1 ? found("The Levels tool can make an image lighter or darker, and change its contrast.") : found("Nothing of this is on the page at all.")); await read();
+  const next = (await t.query(api.firecrawl.manual, {}))!; expect(next.lines.length).toBe(ALL); expect(next.lines.find((l) => l.step === "hair")!.says).toMatch(/^The Levels/); expect(next.lines.find((l) => l.step === "undo")!.says).toMatch(/^Another/); // what wasn't found again stays
 });
 test("asks Firecrawl again when it is busy, not when it refuses, and nothing that is there gets lost", async () => {
   const { t, read } = await open(); vi.spyOn(console, "warn").mockImplementation(() => {});
-  answer = (n) => (n === 1 ? new Response("{}", { status: 429, headers: { "Retry-After": "2" } }) : found("Another line that stands here as well.")); await read(); expect(crawled.length).toBe(8);
-  vi.setSystemTime(NOON + 4 * DAY); crawled = []; answer = () => new Response("{}", { status: 402 }); await read(); expect(crawled.length).toBe(7);
-  expect((await t.query(api.firecrawl.manual, {}))!.lines.length).toBe(7);
+  answer = (n) => (n === 1 ? new Response("{}", { status: 429, headers: { "Retry-After": "2" } }) : found("Another line that stands here as well.")); await read(); expect(crawled.length).toBe(ALL + 1);
+  vi.setSystemTime(NOON + 4 * DAY); crawled = []; answer = () => new Response("{}", { status: 402 }); await read(); expect(crawled.length).toBe(ALL);
+  expect((await t.query(api.firecrawl.manual, {}))!.lines.length).toBe(ALL);
   vi.stubEnv("FIRECRAWL_API_KEY", ""); crawled = []; await read(); expect(crawled.length).toBe(0);
+});
+test("a new lesson's steps are looked up at once, and only these", async () => {
+  const { t, read } = await open(); await t.mutation(internal.firecrawl.keep, { lines: Object.entries(PHOTO).map(([step, { url }]) => ({ step, says: "A line from yesterday, before there was a second lesson.", url })) }); await read();
+  expect(crawled.map((c) => c.url)).toEqual(Object.values(LIST).map((m) => m.url)); const { lines } = (await t.query(api.firecrawl.manual, {}))!; expect(lines.length).toBe(ALL); expect(lines.filter((l) => l.says.includes("yesterday")).length).toBe(Object.keys(PHOTO).length);
 });
 test("whoever is stuck is counted once for each step, and Sentry hears where, but not who", async () => {
   const { pass, come } = await open(), one = await come(), two = await come("somebody-else-altogether");

@@ -48,6 +48,6 @@ const licences: Plugin = {
 export default defineConfig({
   plugins: [react(), noVideoTest, voiced, licences],
   optimizeDeps: { exclude: ["@novnc/novnc"] }, // so that `bun run dev` leaves the video test out as well
-  build: { chunkSizeWarningLimit: 700, target: ["chrome108", "firefox112", "safari15.5"], rolldownOptions: { input: ["index.html", "friend.html", "about.html", "404.html"] } },
+  build: { chunkSizeWarningLimit: 700, target: ["chrome108", "firefox112", "safari15.5"], rolldownOptions: { input: ["index.html", "list.html", "friend.html", "about.html", "404.html"] } },
   server: { host: "localhost", port: 5183, strictPort: true, proxy: { "/api": "http://127.0.0.1:5184" } },
 });

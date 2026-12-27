@@ -1,6 +1,6 @@
 // The visitor's own photo, in their browser. A small copy goes to the computer. At the end the browser repeats GIMP's change of colours on the
 // photo in its full size, so nobody gets back less than they gave.
-import type { Pixels } from "../live/compare";
+import type { Pixels } from "../../live/compare";
 
 export const SMALL = 1280; // the longest side of the copy that GIMP gets, in dots
 const LARGEST = { phone: 16_000_000, computer: 64_000_000 }; // dots. Some phones can't hold a larger picture.

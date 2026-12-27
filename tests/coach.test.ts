@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { dropper, FILMED, HAIR, likeness, onPhoto, placeAt, SAIL, sailColour, TOOL, UNDONE, type Place } from "../lessons/old-photo";
 import { alike, difference, part, type Pixels } from "../src/live/compare";
-import { coach, DONE, HIDDEN, reply, type Seen } from "../src/player/coach";
-import { HOLD, RETURNING, Rewind } from "../src/player/rewind";
-import { boxOpen, signsFrom, undoneSteps } from "../src/player/signs";
-import { words } from "../src/wall/Sea";
+import { coach, DONE, HIDDEN, reply, type Seen } from "../src/photo/coach";
+import { HOLD, RETURNING, Rewind } from "../src/photo/rewind";
+import { boxOpen, signsFrom, undoneSteps } from "../src/photo/signs";
+import { words } from "../src/photo/Sea";
 
 const seen = (s: Partial<Seen> = {}): Seen => ({ colour: "pink", boxOpen: true, moved: false, dragged: false, clicked: false, undone: false, ...s });
 

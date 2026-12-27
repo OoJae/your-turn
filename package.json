@@ -8,6 +8,7 @@
     "computers": "bun dev/server.ts us",
     "pretend": "PRETEND=1 bun dev/server.ts us",
     "browser": "bun dev/browser.ts",
+    "browser-list": "bun dev/browser-list.ts",
     "crowd": "bun dev/crowd.ts",
     "real-crowd": "bun dev/real-crowd.ts us",
     "connect": "bun dev/connect.ts",

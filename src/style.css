@@ -69,6 +69,7 @@ kbd { min-width: 2.1em; padding: .12em .6em .22em; border: 2px solid var(--ink);
 
 .say { width: var(--wide); max-width: 46ch; min-height: 2.4em; display: grid; place-items: center; text-align: center; margin-top: 14px; font: 400 clamp(1.35rem, 2.6vw, 2rem)/1.2 Caprasimo, serif; }
 .say p { text-wrap: balance; animation: say .25s ease-out; }
+@media (min-width: 961px) and (min-height: 641px) { .wordy { max-width: 64ch; font-size: clamp(1.25rem, 2.1vw, 1.6875rem); } } /* two lines instead of three, or the buttons slip off a laptop */
 @keyframes say { from { opacity: 0; translate: 0 6px; } }
 .live .say { color: var(--rust); } .say .later { opacity: .62; } /* the words that the voice hasn't reached yet */
 .say .manual { display: none; margin-top: 6px; color: var(--ink); font: 500 .9375rem/1.3 "Jost Variable", Futura, sans-serif; text-wrap: balance; } .aside:has(.manual) { max-width: 95%; bottom: 1.1%; line-height: 1.2; } .aside .manual a { pointer-events: auto; } /* an upright phone has no room for it in the picture, and a low one none at all */
@@ -97,7 +98,7 @@ button:disabled { opacity: .6; cursor: default; }
 .words ol { padding-left: 1.4em; margin-bottom: 12px; } .words li + li { margin-top: 10px; } .words li small { display: block; margin-top: 2px; font-size: .9375rem; opacity: .85; }
 .words h2 { font: 400 1.375rem/1.2 Caprasimo, serif; color: var(--rust); margin: 28px 0 8px; } .words p + p { margin-top: 12px; }
 a.button { display: inline-block; margin-top: 20px; padding: 12px 22px; border-radius: 24px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; } a.button:hover { background: var(--rust); color: var(--paper); }
-nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24px; } nav a.quiet { padding: 10px 22px; border: 2px solid var(--ink); background: transparent; color: var(--ink); } nav a.quiet:hover { background: #2e1a1014; color: var(--ink); }
+nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24px; text-align: center; } nav a.quiet { padding: 10px 22px; border: 2px solid var(--ink); background: transparent; color: var(--ink); } nav a.quiet:hover { background: #2e1a1014; color: var(--ink); }
 
 /* Everyone's sea. A dot has the colour the sea took. The words stand below the photo, so that they hide nobody's dot. */
 .sea { display: flex; flex-direction: column; margin: 0; background: var(--ink); color: var(--paper); animation: say .4s ease-out; }
@@ -130,6 +131,15 @@ nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24p
 .compare b { position: absolute; bottom: 12px; padding: 2px 10px; border-radius: 12px; background: #2e1a10b3; color: var(--paper); font-size: .875rem; pointer-events: none; } .compare b:nth-of-type(1) { left: 12px; } .compare b:nth-of-type(2) { right: 12px; }
 .compare input { position: absolute; opacity: 0; pointer-events: none; } .compare input:focus-visible + i::after { outline: 4px solid var(--orange); }
 
+/* The lesson with the guest list: the party, the visitor's own row, and what everyone pressed first. */
+.list .aside { right: 4%; bottom: 11%; max-width: 65%; text-wrap: wrap; text-align: left; padding: 3px 10px; border-radius: 8px; background: var(--paper); } /* on the empty cells, above the program's own small print */
+.party text { text-anchor: middle; font: 400 29px Caprasimo, serif; fill: var(--ink); } .party .nuts { font-size: 34px; fill: #fff; } .party .zoe > circle:first-child { stroke: #c9211e; stroke-width: 9; }
+.row14 { width: min(calc(var(--tall) * 1.1), 100%); padding: 18px 20px 20px; display: grid; gap: 12px; } .row14 label { display: grid; grid-template-columns: 5.2em 1fr; align-items: center; text-align: left; font-weight: 600; } .row14 input { width: 100%; }
+.poll { margin: 0; display: grid; align-content: center; justify-items: center; gap: clamp(10px, calc(var(--tall) * .045), 30px); padding: 16px 7%; background: var(--ink); color: var(--paper); animation: say .4s ease-out; }
+.poll h2 { font: 400 clamp(1.375rem, calc(var(--tall) * .075), 2.75rem)/1 Caprasimo, serif; color: var(--amber); } .poll dl { width: 100%; display: grid; gap: clamp(10px, calc(var(--tall) * .045), 28px); } .poll dt { font-weight: 700; font-size: 1.1875rem; } .poll dd { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
+.poll i { min-width: 6px; height: clamp(20px, calc(var(--tall) * .075), 46px); border-radius: 6px; background: #5b7d94; animation: grow .9s cubic-bezier(.2, .8, .3, 1) backwards; transform-origin: left; } .poll .apart i { background: var(--orange); } @keyframes grow { from { scale: 0 1; } }
+.poll dd b { font: 400 1.5rem/1 Caprasimo, serif; font-variant-numeric: tabular-nums; } .poll em { margin-left: 10px; padding: 1px 10px 2px; border-radius: 10px; background: var(--amber); color: var(--ink); font-style: normal; font-size: .875rem; } .poll small { font-size: 1rem; opacity: .85; }
+
 /* The end credits. They begin below the picture, and roll up to their end. */
 .credits { background: var(--ink); color: var(--paper); overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; } .credits::-webkit-scrollbar { display: none; }
 .credits > div { margin-top: var(--tall); min-height: var(--tall); display: grid; align-content: center; padding: 20px 24px; }
@@ -138,7 +148,7 @@ nav a.button { margin: 0; min-height: 48px; padding: 12px 24px; line-height: 24p
 .credits h2 { margin-top: calc(var(--tall) * .035); text-align: center; font: 400 clamp(1.75rem, calc(var(--tall) * .1), 3.5rem)/1 Caprasimo, serif; color: var(--orange); }
 .credits:focus-visible { outline-offset: -6px; outline-color: var(--amber); }
 
-.tally { font-variant-numeric: tabular-nums; text-align: center; }
+.tally { font-variant-numeric: tabular-nums; text-align: center; } .tally a { white-space: nowrap; } .tally a + a { margin-left: 14px; }
 @media (min-width: 1200px) { nav, .tally { grid-area: 4 / 1; } .tally { justify-self: end; align-self: center; } } /* the link goes beside the buttons, so that a laptop shows the whole page */
 @media (min-width: 641px) { .tally span { display: none; } } @media (min-width: 641px) and (max-width: 1199px) { .player { --rest: 288px; } }
 a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--rust); }
@@ -171,3 +181,4 @@ a { color: inherit; text-underline-offset: .2em; } a:hover { color: var(--rust);
 @media (orientation: landscape) and (max-height: 640px) and (min-width: 961px) { header { flex-wrap: wrap; justify-content: center; } h1 { width: 100%; text-align: center; } .say { font-size: clamp(1.25rem, 4.6vh, 1.75rem); } nav { gap: 10px; align-content: start; } button { padding: 0 20px; } .tally { font-size: .9375rem; } }
 @media (pointer: coarse) { .slide.yours small { display: none; } } /* nobody drags a file with a finger */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 640px) and (max-height: 600px) { .tally span { display: none; } }

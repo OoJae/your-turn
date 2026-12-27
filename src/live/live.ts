@@ -9,6 +9,7 @@ const FINE = 8, LIGHT = 6, SLOW = 1500; // light for a line that needs longer th
 const THINK = 1500; // ms the real program may take to show its answer to a click or a key
 const EDGE = [719 >> 8, 719 & 255]; // the screen's lowest line
 const SILENCE = 10_000; // ms without a word after we asked for one: the line is dead
+const SHIFT = 0xffe1, CONTROL = 0xffe3, KEYS = { enter: 0xff0d, tab: 0xff09, esc: 0xff1b, home: 0xff50 }; // the names that VNC has for them
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Whether anything has arrived yet. Until then the screen is all black. */
 const drawn = (p?: Pixels) => !!p?.data.some((v, k) => k % 4 !== 3 && v);
@@ -108,10 +109,20 @@ export class Live {
   click(spot: readonly [number, number]) { for (const down of [false, true, false]) this.mouse(spot, down); }
   /** The mouse of somebody else: the page itself, or a friend who may click. */
   mouse([x, y]: readonly [number, number], down: boolean) { if (this.line?.readyState === 1) this.line.send(new Uint8Array([5, Number(down), x >> 8, x & 255, y >> 8, y & 255])); }
-  control(letter: "z" | "y") {
+  control(letter: "z" | "y" | "b") {
     if (!this.rfb) return;
     this.knock();
-    this.rfb.sendKey(0xffe3, "ControlLeft", true); this.rfb.sendKey(letter.charCodeAt(0), letter === "z" ? "KeyZ" : "KeyY"); this.rfb.sendKey(0xffe3, "ControlLeft", false);
+    this.rfb.sendKey(CONTROL, "ControlLeft", true); this.rfb.sendKey(letter.charCodeAt(0), `Key${letter.toUpperCase()}`); this.rfb.sendKey(CONTROL, "ControlLeft", false);
+  }
+  key(name: keyof typeof KEYS, control = false) { for (const down of [true, false]) { if (control) this.rfb?.sendKey(CONTROL, null, down); if (down) this.rfb?.sendKey(KEYS[name], null); } }
+  /** Types a text, as if somebody did it on the computer's own keyboard. That one learns letters like ø only when they are first used, so they have to be used once before. */
+  type(text: string) {
+    for (const c of text.normalize("NFC")) {
+      const n = c.codePointAt(0)!, large = c !== c.toLowerCase();
+      if (large) this.rfb?.sendKey(SHIFT, null, true);
+      this.rfb?.sendKey(n < 256 ? n : 0x1000000 + n, null);
+      if (large) this.rfb?.sendKey(SHIFT, null, false);
+    }
   }
   close() { this.closed = true; this.rfb?.disconnect(); this.rfb = undefined; }
 }

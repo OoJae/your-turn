@@ -1,8 +1,8 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-/** What a click did to the lesson's photo. "photo": somebody brought back a photo of their own. We only count it, and never see it. */
-export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"));
+/** What a click did to the lesson's photo. The last three are only counted: "photo": somebody brought back a photo of their own, which we never see. "together", "apart": the button they pressed first in the lesson with the list. */
+export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"), v.literal("together"), v.literal("apart"));
 /** What a page says about its own turn. It stands here, because the files that need it import each other, and this one imports none of them. */
 export const whose = { turn: v.id("turns"), browser: v.string() };
 export const potName = v.union(v.literal("everyone"), v.literal("contest"));
@@ -54,7 +54,7 @@ export default defineSchema({
   // Where people clicked and what the photo turned into. Nothing else about them.
   answers: defineTable({ turn: v.id("turns"), x: v.number(), y: v.number(), colour, at: v.commitTs() }).index("by_at", ["at"]),
 
-  // How many visitors were stuck at each step, and what GIMP's own manual says about the teacher's steps (firecrawl.ts).
+  // How many visitors were stuck at each step, and what the programs' own manuals say about the teachers' steps (firecrawl.ts).
   stuck: defineTable({ step: v.string(), people: v.number() }).index("by_step", ["step"]),
   manual: defineTable({ lines: v.array(v.object({ step: v.string(), says: v.string(), url: v.string() })), readAt: v.number() }),
 
@@ -67,5 +67,5 @@ export default defineSchema({
   }),
 
   // Everyone's sea: the newest 200 clicks, each packed into one number, and a count of them all. Only pages that show it watch it.
-  sea: defineTable({ dots: v.array(v.number()), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()) }) }),
+  sea: defineTable({ dots: v.array(v.number()), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()), together: v.optional(v.number()), apart: v.optional(v.number()) }) }),
 });

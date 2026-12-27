@@ -4,7 +4,7 @@
 import { late, newRoom } from "./darkroom";
 import { newScreen, visits } from "./pretend";
 
-const PORT = 5184, PAGE = "http://localhost:5183", fake = process.env.PRETEND === "1", SECONDS = 180;
+const PORT = Number(process.env.PORT ?? 5184), PAGE = process.env.PAGE ?? "http://localhost:5183", fake = process.env.PRETEND === "1", SECONDS = 180;
 const real = fake ? undefined : { ...(await import("../spike/daytona")), ...(await import("../spike/view")) };
 const { snapshot } = fake ? { snapshot: "" } : await Bun.file(`${import.meta.dir}/../spike/results/turn-us.json`).json();
 const given = new Map<string, { end: () => void }>();
@@ -19,7 +19,7 @@ Bun.serve({
     if (fake && (pathname === "/screen" || pathname === "/photo")) {
       const kind = searchParams.get("kind") ?? "", me = searchParams.get("me") ?? "";
       if (kind.startsWith("far")) await Bun.sleep(3 * late(kind)); // reaching the computer, agreeing on a cipher, and asking for the screen
-      return server.upgrade(request, { data: pathname === "/photo" ? newRoom(me, kind) : newScreen(kind, me, searchParams.has("watch")) } as any) ? undefined : new Response("no", { status: 400 });
+      return server.upgrade(request, { data: pathname === "/photo" ? newRoom(me, kind) : newScreen(kind, me, searchParams.has("watch"), searchParams.get("lesson") ?? "") } as any) ? undefined : new Response("no", { status: 400 });
     }
     if (request.method !== "POST") return new Response("not found", { status: 404 });
     if (pathname === "/api/turns") {

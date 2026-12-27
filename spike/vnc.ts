@@ -83,7 +83,8 @@ export async function connect(address: string, limitMs = TIMEOUT, origin?: strin
   return {
     width, height, pointer, differs, copy: () => screen.slice(),
     close: () => ws.close(),
-    key(sym: number) { for (const down of [1, 0]) send(4, down, 0, 0, 0, 0, ...two(sym)); },
+    down(sym: number, is: boolean) { send(4, Number(is), 0, 0, ...two(sym >>> 16), ...two(sym & 0xffff)); },
+    key(sym: number) { for (const is of [true, false]) this.down(sym, is); },
     /** The whole screen, once. */
     async picture() { ask(false); while ((await update()) < width * height) { /* may arrive in parts */ } },
     /** The whole screen in full colour, the way the page gets it: red, green, blue and an unused byte. */

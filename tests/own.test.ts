@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { CANVAS, dim, ownStages, SAIL, sailColour, STAGES, WHITE } from "../lessons/old-photo";
 import type { Pixels } from "../src/live/compare";
-import { size } from "../src/own/Cards";
-import { brightest, learn, type Saved } from "../src/own/photo";
-import { about, beside, lean, tone } from "../src/own/words";
+import { size } from "../src/photo/own/Cards";
+import { brightest, learn, type Saved } from "../src/photo/own/photo";
+import { about, beside, lean, tone } from "../src/photo/own/words";
 
 const FADED = [188, 134, 130]; // the lesson's photo before a click, and after each of the six filmed ones, as averages of the real screen
 const CLICKED = { sail: [145, 148, 152], sky: [140, 149, 152], hull: [142, 148, 153], sea: [153, 148, 147], boat: [150, 151, 149], jacket: [132, 170, 159] };

@@ -1,6 +1,6 @@
 // What the teacher says about the visitor's own photo. Nobody told the teacher what is on it, so the words are only about the colours, which the page can measure.
-import { CANVAS, type Spot } from "../../lessons/old-photo";
-import type { Pixels } from "../live/compare";
+import { CANVAS, type Spot } from "../../../lessons/old-photo";
+import type { Pixels } from "../../live/compare";
 
 const click = (phone: boolean) => (phone ? "tap" : "click"), Click = (phone: boolean) => (phone ? "Tap" : "Click");
 export const OWN = {

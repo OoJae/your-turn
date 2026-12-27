@@ -1,5 +1,6 @@
 // What the teacher says next. It looks at the real screen first, so it can't praise something that didn't happen.
 import { UNDONE, type Colour, type Place } from "../../lessons/old-photo";
+import type { Snag } from "../live/desk";
 
 /** see: the photo just turned, and nobody talks over it. */
 export type Step = "click" | "see" | "drag" | "ok" | "undo" | "old" | "end" | "lost";
@@ -12,23 +13,21 @@ export type Seen = {
   undone: boolean; // the photo looks as it did before the teacher touched it
   cancelled?: boolean; // the box closed without OK after all. On a busy computer the photo loses its colours only a while later.
 };
-export const onItsWay = (phone: boolean) => `Your ${phone ? "tap" : "click"} is on its way. The connection is slow.`;
+export const INSTEAD = (phone: boolean) => `${phone ? "Tap" : "Click"} the big sail in this recording`;
 export const opening = (phone: boolean) => `Your turn. ${phone ? "Tap" : "Click"} the big sail. Yes, in the video.`;
 const GONE = "The box closed, and your colours went with it. Start again for a fresh computer.";
 export const MISSED = "Just missed. OK is at the bottom right of the box.", HIDDEN = "OK is out of sight now. Drag the box back until you see it.";
 export const COVERED = "The box is in front of the big sail. Drag it away by its top bar.";
 export const DONE = "You did that. Fifty years of pink, gone.", REST = 3000; // ms that the photo gets, with only these words
 
-/** Where somebody can be stuck. "own": at the click in a photo of their own. */
-export type Snag = "click" | "drag" | "ok" | "undo" | "own";
 /** The same step once more in other words, for whoever is stuck. */
-export const tip = (at: Snag, phone: boolean) => ({
+export const tip = (at: Snag, phone: boolean) => (({
   click: `It’s the tall pale shape on the left. ${phone ? "Tap" : "Click"} inside the ring.`,
   drag: phone ? "Put a finger on the bar in the ring, and pull it aside." : "Hold the mouse button down on the bar in the ring, and move.",
   ok: `OK is the button in the ring. One ${phone ? "tap" : "click"} is enough.`,
   undo: "Press the button below, and don’t let go for a few seconds.",
   own: `Look for a white shirt, a grey wall or a cloud, and ${phone ? "tap" : "click"} on it.`,
-})[at];
+}) as Record<string, string>)[at];
 /** Where somebody is stuck, if there is a tip for it. */
 export const stuckAt = (step: Step): Snag | undefined => (step === "click" || step === "drag" || step === "ok" || step === "undo" ? step : undefined);
 

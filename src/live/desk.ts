@@ -3,15 +3,18 @@ import { ConvexClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { Colour } from "../../lessons/old-photo";
-import type { Snag } from "../player/coach";
 import { Line } from "./line";
 
 export type Why = "left" | "time" | "gone" | "spent" | "hour" | "tries" | "used" | "busy" | "closed" | "again" | "blind"; // "gone": for good. "blind" is the page's own: it can't see pictures in this browser
 /** `took`: ms until the computer was up. `left`: turns that this visitor still has today, after this one. */
 export type Turn = { id?: string; state: "line" | "asked" | "starting" | "ready" | "over"; why?: Why; tries: number; number?: number; address?: string; endsAt?: number; took?: number; left?: number; pretend: boolean };
-export type Mark = { x: number; y: number; colour: Colour | "photo" }; // "photo": the visitor brought back a photo of their own. Convex only counts it.
+export type Mark = { x: number; y: number; colour: Colour | Counted };
+/** What Convex only counts. "photo": the visitor brought back a photo of their own. "together", "apart": the button they pressed first in the lesson with the list. */
+export type Counted = "photo" | "together" | "apart";
+/** Where somebody can be stuck. In the photo lesson, with "own" at the click in a photo of their own, and in the lesson with the list. */
+export type Snag = "click" | "drag" | "ok" | "undo" | "own" | "choose" | "arrow" | "letter" | "sort";
 export type House = { inside: number; computers: number; left: { everyone: number; contest: number }; line: string[] }; // `line`: the turns that wait, in order
-export type Clicks = { dots: number[]; totals: Record<Colour, number> & { photo?: number } }; // each dot packed into one number (see Sea.tsx)
+export type Clicks = { dots: number[]; totals: Record<Colour, number> & Partial<Record<Counted, number>> }; // each dot packed into one number (see Sea.tsx)
 export type Manual = { lines: { step: string; says: string; url: string }[]; readAt: number };
 export type Noted = { before: number; noted: boolean }; // `before`: how many others were stuck there. `noted`: Sentry hears of it
 export interface Desk {
@@ -28,7 +31,7 @@ export interface Desk {
   /** How full it is, and what everyone clicked. Both tell the news until they are stopped. */
   house(changed: (h: House | null) => void): () => void;
   sea(changed: (c: Clicks | null) => void): () => void;
-  /** What GIMP's own manual says about the teacher's steps, if anybody has looked it up. */
+  /** What the programs' own manuals say about the teachers' steps, if anybody has looked it up. */
   manual(): Promise<Manual | null>;
   /** The visitor asks for help. Nothing comes back if they have no turn, or if the line is down. */
   stuck(step: Snag, phone: boolean, recording: boolean): Promise<Noted | null>;
@@ -104,7 +107,7 @@ class StandIn implements Desk {
   bad() { this.end(); void this.bring(); }
   still(_: string, __: boolean, marks: Mark[]) {
     this.marks.push(...marks);
-    const totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0 }; for (const m of this.marks) totals[m.colour]++;
+    const totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0 }; for (const m of this.marks) totals[m.colour]++;
     this.seen({ dots: [], totals });
   }
   leave() { this.asked++; this.end(); }

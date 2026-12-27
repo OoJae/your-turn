@@ -48,9 +48,9 @@ export const hang = internalMutation({
     const old = await ctx.db.query("house").first();
     if (!old) await ctx.db.insert("house", is); else if (!same(old, is)) await ctx.db.replace("house", old._id, is);
     if (fresh.length) {
-      const s = await ctx.db.query("sea").first(), totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, ...s?.totals };
+      const s = await ctx.db.query("sea").first(), totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0, ...s?.totals };
       for (const a of fresh) totals[a.colour]++;
-      const dots = [...(s?.dots ?? []), ...fresh.flatMap((a) => (a.colour === "photo" ? [] : a.x + 1280 * (a.y + 720 * COLOURS.indexOf(a.colour))))].slice(-NEWEST);
+      const dots = [...(s?.dots ?? []), ...fresh.flatMap((a) => { const c = COLOURS.indexOf(a.colour as (typeof COLOURS)[number]); return c < 0 ? [] : a.x + 1280 * (a.y + 720 * c); })].slice(-NEWEST);
       if (s) await ctx.db.replace("sea", s._id, { totals, dots }); else await ctx.db.insert("sea", { totals, dots });
     }
     return { debounceMs: is.line.length ? BUSY : CALM };

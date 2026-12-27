@@ -235,7 +235,7 @@ test("photos that people brought back are counted, and get no dot on the wall", 
   await pass(1); await v.bring();
   await t.mutation(api.inside.still, { ...v.me, step: "saved", active: true, marks: [{ x: 0, y: 0, colour: "photo" }] });
   await pass(25);
-  expect(await t.query(api.answers.sea, {})).toEqual({ dots: [], totals: { pink: 0, white: 0, green: 0, other: 0, photo: 1 } });
+  expect(await t.query(api.answers.sea, {})).toEqual({ dots: [], totals: { pink: 0, white: 0, green: 0, other: 0, photo: 1, together: 0, apart: 0 } });
 });
 test("a second tab gets the computer, but not when no turn is left: then the first one keeps it", async () => {
   const { t, pass, ask } = await open(), first = await ask(1);
@@ -292,7 +292,7 @@ test("everyone's sea gathers the clicks, and the house shows who is inside", asy
   await pass(1); await v.bring();
   await v.still(true, [{ x: 426, y: 433, colour: "green" }, { x: 299.4, y: 251, colour: "white" }]);
   await pass(25); const sea = await t.query(api.answers.sea, {});
-  expect(sea!.totals).toEqual({ pink: 0, white: 1, green: 1, other: 0, photo: 0 });
+  expect(sea!.totals).toEqual({ pink: 0, white: 1, green: 1, other: 0, photo: 0, together: 0, apart: 0 });
   expect(sea!.dots.map((d) => [d % 1280, Math.floor(d / 1280) % 720, Math.floor(d / 921_600)])).toEqual([[426, 433, 2], [299, 251, 1]]);
   expect(await t.query(api.answers.house, {})).toEqual({ computers: 1, inside: 1, left: { everyone: 197, contest: 0 }, line: [] });
   await t.mutation(api.inside.leave, v.me); await pass(25);

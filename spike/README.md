@@ -211,6 +211,20 @@ Built on 26 December 2026: a friend opens a link and helps on the visitor's comp
 - **"You said" slipped below the edge of a small phone.** The friend's last words now stand in the empty field where the next ones go.
 - **One more button was one too many.** On a phone held sideways, "Ask a friend" pushed "Finish" off the page while somebody was stuck. An older check found it, not a new one. My first repair passed every check and still looked wrong: the main button read "Hold to undo everyth…". I only saw that in the picture. The checks now also fail when a button's words are cut off, and a friend has the longest name the page allows.
 
+### What the second lesson taught
+Built on 26 December 2026: a guest list in LibreOffice Calc, on a computer of its own (`machine/list/`, `dev/list-computer.ts`, `dev/film-list.ts`).
+
+- **The page can read a spreadsheet without reading letters.** It learns what each guest's name looks like from the film's last picture, and then finds the same dots again in other rows. The visitor's own name works too, in any alphabet, because the page looks at the row right after the teacher has typed it.
+- **A vanished question is not an answer.** On a thin line LibreOffice's box was gone before the sorted list had arrived. The page took that for "Cancel", and the teacher undid a right answer. Now nobody speaks before the whole picture is here.
+- **Undo goes further back than a lesson expects.** A double click on the arrow takes back the visitor's sort and then the teacher's thick heading. The teacher's hand now tries undo, then redo, and at last does its own steps again. All three ways worked on real computers.
+- **A check that uses the same wrong number as the page finds nothing.** I had measured the question's box 13 dots off, and every check passed, because the pretend computer had the number from the same file. I noticed it in the picture for shared links, where the box was cut off.
+- **Two guests can't both hate milk.** The page told guests apart by what they can't eat, so a visitor who wrote "milk" was taken for Leo. Then a visitor called Ada was taken for the Ada on the list. Now it is enough that some row still says Leo and milk, and of two Adas the lower one is the visitor.
+- **Letters that no keyboard here has must be typed twice.** The first time, the cloud computer only learns them. So the teacher types the odd ones, presses Escape, and then writes the name.
+- **LibreOffice's help hides what is only true of Calc** unless the address ends in `?DbPAR=CALC`. Without it Firecrawl only brought weak lines.
+- **A spreadsheet makes a tiny film.** 129 KB, against 5 MB for the photo.
+- **Even a hidden visitor has to wait for the picture.** On a phone it slides to the next step for 0.6 s. A check tapped after 0.5 s and missed the red jacket by 13 dots, and the teacher rightly answered what had been hit. The fault was the check's, and only a real computer showed it.
+- **The hand is quicker than the voice**, again. The teacher cut off "Everything is back in its place", and only the hidden visitor who listens to every sentence noticed.
+
 ### Would asking for two computers be quicker?
 Now and then a computer starts late, and the page then bridges the wait with the recording. A second request after 5 seconds could have been the cure, so I measured it on 25 December: one start every 50 seconds for an hour, from the film's own saved computer.
 

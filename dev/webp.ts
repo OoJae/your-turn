@@ -1,11 +1,12 @@
 // The film's pictures, on this Mac. They keep every dot exactly. Needs WebP's own programs (brew install webp).
+import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
 import type { Pixels } from "../src/live/compare";
-import type { Signs } from "../src/player/signs";
+import type { Signs } from "../src/photo/signs";
 /** Red, green, blue, see-through: four bytes a dot. */
 export async function unpack(webp: Uint8Array) {
-  const p = Bun.spawn(["dwebp", "-quiet", "-pam", "-o", "-", "--", "-"], { stdin: webp }), pam = Buffer.from(await new Response(p.stdout).arrayBuffer());
-  if (await p.exited) throw new Error("dwebp could not read a picture");
+  const pam = await new Promise<Buffer>((done, no) => { const p = execFile("dwebp", ["-quiet", "-pam", "-o", "-", "--", "-"], { encoding: "buffer", maxBuffer: 1 << 24 }, (e, out) => (e ? no(new Error("dwebp could not read a picture")) : done(out))); p.stdin!.on("error", () => {}); p.stdin!.end(webp); }); // the unit tests have no Bun
   return pam.subarray(pam.indexOf("ENDHDR\n") + 7);
 }
 export async function pack(png: Uint8Array, file: string) {
@@ -29,6 +30,5 @@ export async function lastPicture({ width, height, stages }: Script, data: Uint8
   }
   return screen;
 }
-const F = `${import.meta.dir}/../public/film/old-photo`;
-/** The same, for the film that visitors see now. */
-export const filmed = async () => lastPicture(await Bun.file(`${F}.json`).json(), await Bun.file(`${F}.bin`).bytes());
+/** The same, for a film that visitors see now. */
+export const filmed = async (name = "old-photo") => { const at = `${import.meta.dirname}/../public/film/${name}`; return lastPicture(JSON.parse(await readFile(`${at}.json`, "utf8")), await readFile(`${at}.bin`)); };

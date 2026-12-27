@@ -4,15 +4,20 @@
 //        bun dev/voice.ts try aai-hoyt aai-darla     three sentences in each of these voices, to choose by ear. They go to spike/results/voices
 //        PRETEND=1 bun dev/voice.ts       with this Mac's own voice, to build the page without a key. dev/online.ts refuses to publish that one
 import { mkdir, readdir, rm } from "node:fs/promises";
+import * as LIST from "../lessons/guest-list";
 import { ownSay, SAY, SKIPPED, UNDONE, type Colour, type Place } from "../lessons/old-photo";
-import { about, OWN } from "../src/own/words";
-import { coach, MISSED, onItsWay, opening, reply, type Seen, type Snag, type Step, tip } from "../src/player/coach";
-import { HOLD, RETURNING, YOURS } from "../src/player/rewind";
+import { about, OWN } from "../src/photo/own/words";
+import { coach, INSTEAD, MISSED, opening, reply, type Seen, type Step, tip } from "../src/photo/coach";
+import * as list from "../src/list/coach";
+import { YOU, type State } from "../src/list/read";
+import { COMING, HERE, later, onItsWay, RECONNECT, TIME, WIPED, WRAP } from "../src/player/words";
+import { HOLD, RETURNING, YOURS } from "../src/photo/rewind";
+import type { Snag } from "../src/live/desk";
 import type { Teacher } from "../src/voice/voice";
 
 const FIRST = "aai-hoyt", MODEL = "assemblyai-tts-1-1", RATE = 24_000; // the voice until somebody chooses another, and samples a second
 const BOOK = `${import.meta.dir}/../src/voice/teacher.json`, FILES = `${import.meta.dir}/../public/voice`, TRIED = `${import.meta.dir}/../spike/results/voices`;
-const SPOKEN: Record<string, string> = { GIMP: "Gimp" }; // words that need another spelling to sound right
+const SPOKEN: Record<string, string> = { GIMP: "Gimp", NUTS: "nuts" }; // words that need another spelling to sound right
 
 const STEPS: Step[] = ["click", "see", "drag", "ok", "undo", "old", "end", "lost"], COLOURS: Colour[] = ["pink", "white", "green", "other"], PLACES: (Place | undefined)[] = [undefined, "sail", "sky", "hull", "sea", "boat"];
 const FLAGS = ["boxOpen", "reset", "clicked", "rested", "dragged", "moved", "hidden", "undone", "cancelled"] as const;
@@ -27,12 +32,20 @@ export function lines() {
     for (const words of Object.values(OWN)) if (typeof words === "string") add(words); else if (words !== OWN.anew) add((words as (phone: boolean) => string)(phone));
     const tones = [[200, 90, 100], [150, 100, 105], [128, 128, 128], [200, 170, 60], [140, 130, 105], [80, 180, 100], [110, 135, 115], [70, 100, 200], [110, 115, 135], [130, 70, 190], [120, 108, 138]]; // each way a photo can lean, strong and weak
     for (const a of tones) for (const b of [...tones, ...tones.map((t) => t.map((v, c) => (v + a[c]) / 2))]) add(about(a, b, phone));
-    add(`Your computer is taking too long. ${phone ? "Tap" : "Click"} the big sail in this recording for now.`);
+    add(later(INSTEAD(phone)));
   }
   for (const colour of COLOURS) for (const place of PLACES) add(reply(colour, place), colour === "white" ? `${reply(colour, place)} The real program did this when we filmed it.` : undefined);
   for (const white of [0.5, 1]) for (const stage of ["open Levels", "linear", "your turn"]) add(ownSay(stage, white));
   add(MISSED, ...UNDONE, RETURNING, HOLD, YOURS, OWN.anew("Time’s up."), OWN.anew("That computer is gone."));
-  add("Hold on. Your computer is on its way.", "The connection dropped. Going back to your computer.", "Your computer is here, and its time is running. Press the button below.", "Time’s up. That computer has been wiped.", "That’s a wrap.", "That’s a wrap. Your computer has been wiped.");
+  add(COMING, RECONNECT, HERE, TIME, WRAP, WIPED);
+  // The lesson with the guest list. After the wrong button the nut allergy is Hana's, Grandma Rose's if the visitor's name comes before hers, or the visitor's own.
+  const { SKIPPED: late, SAY: film } = LIST, { OPENING, WHOLE, FILMED, OTHER, ONCE_MORE, DARE, FIRST: first, PUT_BACK, TOO_FAR, GONE, NAME, WRITING, AGAIN, FAILED, EXCEL, PLACES: rows } = list;
+  add(...Object.values(film), late, OPENING, WHOLE, `${WHOLE} ${FILMED}`, OTHER, ONCE_MORE, DARE, first, PUT_BACK, TOO_FAR, GONE, NAME, WRITING, AGAIN, FAILED, EXCEL, ...rows);
+  for (const phone of [false, true]) {
+    add(later(list.INSTEAD(phone)), list.MISSED(phone), list.letter(phone), ...(["choose", "arrow", "letter", "sort"] satisfies Snag[]).map((at) => list.tip(at, phone)));
+    for (const step of ["choose", "apart", "arrow", "together", "letter", "sort", "placed", "gone"] satisfies list.Step[]) for (const state of ["start", "together", "apart", "unclear"] satisfies State[]) for (const nuts of ["Hana", "Grandma Rose", YOU]) for (let n = 0; n < 16; n++)
+      add(list.coach(step, { state, nuts, asking: !!(n & 1), picked: !!(n & 2), you: !!(n & 4), rested: !!(n & 8), place: 3, names: ["Name", "Ada", YOU, "Ben"] }, phone)?.say);
+  }
   return [...all];
 }
 

@@ -1,12 +1,13 @@
-import { createRoot } from "react-dom/client";
-import "@fontsource/caprasimo/400.css";
-import "@fontsource-variable/jost";
-import "./style.css";
-import "./live/broke";
-import { Friend } from "./friend/Friend";
-import { together } from "./friend/together";
-import { Player } from "./player/Player";
+import { part } from "./live/compare";
+import { Photo } from "./photo/Photo";
+import type { Signs } from "./photo/signs";
+import { Load } from "./player/Load";
+import { picture } from "./player/pictures";
+import { start } from "./start";
 
-const code = location.hash.match(/^#with=([\w-]{36})$/)?.[1]; // a friend's link. What stands after the # never leaves this browser with the page's address
-addEventListener("hashchange", () => location.reload()); // somebody put such a link into a page that was open already
-createRoot(document.getElementById("root")!).render(code && together ? <Friend code={code} /> : <Player />);
+/** The small pictures by which the page recognises what the real program shows. */
+const signs = async (): Promise<Signs> => {
+  const [closed, hair, undo] = await Promise.all(["closed", "hair", "undo"].map(picture)), h = undo.height / 3; // three coarse photos, one under the other
+  return { closed, hair, steps: [0, 1, 2].map((i) => part(undo, { x: 0, y: i * h, w: undo.width, h })) };
+};
+start(<Load name="old-photo" also={signs}>{(film, signs) => <Photo film={film} signs={signs} />}</Load>);

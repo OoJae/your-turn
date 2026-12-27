@@ -29,7 +29,7 @@ export const send = internalAction({
   },
 });
 
-const place = v.union(v.literal("click"), v.literal("drag"), v.literal("ok"), v.literal("undo"), v.literal("own"));
+const place = v.union(v.literal("click"), v.literal("drag"), v.literal("ok"), v.literal("undo"), v.literal("own"), v.literal("choose"), v.literal("arrow"), v.literal("letter"), v.literal("sort")); // the photo's steps, then the list's
 /** Somebody pressed "I'm stuck". `before`: how many were stuck at this step before them. */
 export const stuck = mutation({
   args: { ...whose, step: place, phone: v.boolean(), recording: v.boolean() },

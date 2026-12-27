@@ -1,7 +1,7 @@
 // The visitor brings a photo of their own. The teacher repeats the lesson's steps on it in the real GIMP, the visitor makes the click, and GIMP saves it.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NEAR_OK, onCanvas, ownSay, ownStages, UNDO, within, type Spot, type Step } from "../../lessons/old-photo";
-import type { Pixels } from "../live/compare";
+import { NEAR_OK, onCanvas, ownSay, ownStages, UNDO, within, type Spot, type Step } from "../../../lessons/old-photo";
+import type { Pixels } from "../../live/compare";
 import { Darkroom, type Said } from "./darkroom";
 import { finished, fullSize, type Photo, prepare, type Saved } from "./photo";
 import { about, beside, moved, OWN, tone } from "./words";
