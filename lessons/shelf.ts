@@ -9,8 +9,9 @@ import { MONEY } from "./money";
 import { PICTURE } from "./picture";
 import { SECRET } from "./secret";
 import { SIGN } from "./sign";
+import { SLIDES } from "./slides";
 
-export const KITS: Kit[] = [PICTURE, BIRTHDAY, SECRET, SIGN, CONTENTS_PAGE, NAME_CARDS, MONEY, HISS];
+export const KITS: Kit[] = [PICTURE, BIRTHDAY, SECRET, SIGN, CONTENTS_PAGE, NAME_CARDS, MONEY, SLIDES, HISS];
 export const kitOf = (step: string) => KITS.find((k) => step === k.id || step.startsWith(`${k.id}:`));
 
 /** `page`: its address. `film`: what its film and its saved computer are called. `kind`: how its notes in spike/results are named. */

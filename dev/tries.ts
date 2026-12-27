@@ -1,9 +1,10 @@
 // What else visitors do in the lessons of the shelf, besides the ways that a lesson names. dev/film-kit.ts plays it on real computers, and the page must read each screen right.
 import type { Step } from "../lessons/kit";
 import { HOME, WRAPS } from "../lessons/picture";
+import { square } from "../lessons/slides";
 
-/** `want`: which screen it is then. Without it, none that the teacher knows. `lost`: how somebody gets lost. `own`: words of their own with letters that aren't on every keyboard. */
-export type Tried = { visitors?: { name: string; want?: string; do: Step[] }[][]; lost?: Step[]; own?: string };
+/** `want`: which screen it is then. Without it, none that the teacher knows. `lost`: how somebody gets lost. `first`: what they do before that. `own`: words of their own with letters that aren't on every keyboard. */
+export type Tried = { visitors?: { name: string; want?: string; do: Step[] }[][]; lost?: Step[]; first?: Step[]; own?: string };
 export const TRIES: Record<string, Tried> = {
   cards: {
     own: "Ọlá \"Big\" Dẹ́mi", lost: [["click", 266, 223], ["wait", 0.5]],
@@ -58,6 +59,20 @@ export const TRIES: Record<string, Tried> = {
       [ // the box goes elsewhere, and then away
         { name: "the lower edge", want: "clean", do: [["click", 440, 560]] }, { name: "box aside", want: "clean", do: [["drag", 860, 248, 890, 330]] }, { name: "cancelled", want: undefined, do: [["key", "esc"]] },
       ],
+    ],
+  },
+  slides: {
+    first: [["click", ...square(8, 6)], ["wait", 0.5], ["click", 1042, 663], ["wait", 1]], own: "Ọlá’s peppér soup needs a taster", lost: [["click", 250, 250], ["wait", 0.6]],
+    visitors: [
+      [ // red after yellow, and then the button that only closes the master
+        { name: "yellow", want: "pale", do: [["click", ...square(0, 1)]] }, { name: "red", want: "picked", do: [["click", ...square(4, 6)]] }, { name: "ok", want: "master", do: [["click", 1042, 663], ["wait", 1]] },
+        { name: "closed", want: "closed", do: [["click", 1105, 398], ["wait", 1.2]] }, { name: "a red dozen", want: "all", do: [["click", 476, 150], ["wait", 1.2]] },
+      ],
+      [ // black, green, and nearly the old brown. Then a yellow dozen
+        { name: "black", want: "picked", do: [["click", ...square(0, 0)]] }, { name: "dark green", want: "picked", do: [["click", ...square(10, 8)]] }, { name: "yellow again", want: "pale", do: [["click", ...square(0, 4)]] },
+        { name: "ok all the same", want: "faint", do: [["click", 1042, 663], ["wait", 1]] }, { name: "a yellow dozen", want: "faint", do: [["click", 476, 150], ["wait", 1.2]] },
+      ],
+      [{ name: "cancelled", want: "brown", do: [["key", "esc"], ["wait", 0.8]] }, { name: "twelve brown ones", want: undefined, do: [["click", 476, 150], ["wait", 1.2]] }],
     ],
   },
   secret: {

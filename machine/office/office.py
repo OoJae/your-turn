@@ -10,7 +10,7 @@ os.environ.update(DISPLAY=":99", HOME="/root")
 import hand, uno
 from com.sun.star.beans import PropertyValue
 
-PORT, KEPT, SAVED, NOTES = 5902, "/lesson/kept", "/tmp/saved", "/lesson/kept.json"  # KEPT is a folder, so that the page keeps its name in the window's title
+PORT, KEPT, SAVED, NOTES = 5902, "/lesson/kept", "/tmp/saved", "/lesson/kept.json"; REST = (1160, 560)  # REST is where the mouse does no harm. KEPT is a folder, so that the page keeps its name in the window's title
 def props(**all): return tuple(PropertyValue(k, 0, v, 0) for k, v in all.items())
 
 class Desk:
@@ -45,7 +45,7 @@ def keep(desk):
 def again(desk, fresh=False, pose=True):
     """Takes back what the visitor did. If their changes can't be counted any more, the page is loaded as it was kept. `pose`: and everything lies there as at the end of the film."""
     for _ in range(3): hand.key("esc"); time.sleep(0.12)  # menus and boxes
-    kept = json.load(open(NOTES)); want, undo = kept["steps"], desk.doc.getUndoManager()
+    fresh = fresh or getattr(lesson, "FRESH", False); kept = json.load(open(NOTES)); want, undo = kept["steps"], desk.doc.getUndoManager()
     if not fresh:
         for _ in range(200):
             now = desk.steps  # the newest first
@@ -55,8 +55,8 @@ def again(desk, fresh=False, pose=True):
             if len(desk.steps) >= len(want) or not undo.isRedoPossible(): break
             undo.redo()
     if fresh or desk.steps != want: getattr(lesson, "leave", lambda _: None)(desk); desk.view.getFrame().loadComponentFromURL(f"file://{kept['file']}", "_self", 0, props(OnMainThread=True)); time.sleep(0.5); note(steps=[], file=kept["file"])
-    if pose: lesson.pose(desk); hand.glide(1160, 560); still()
-def own(desk, text): again(desk, pose=False); lesson.own(desk, text); hand.glide(1160, 560); still()
+    if pose: lesson.pose(desk); hand.glide(*REST); still()
+def own(desk, text): getattr(lesson, "remember", lambda _: None)(desk); again(desk, pose=False); lesson.own(desk, text); hand.glide(*REST); still()
 def save(desk):
     lesson.save(desk, SAVED)
     with open(SAVED, "rb") as f: return f.read()
@@ -81,5 +81,5 @@ class Visitor(socketserver.StreamRequestHandler):
 
 class Office(socketserver.ThreadingTCPServer): allow_reuse_address = daemon_threads = True
 if __name__ == "__main__":
-    import lesson
+    import lesson; REST = getattr(lesson, "REST", REST)
     Office(("127.0.0.1", PORT), Visitor).serve_forever()

@@ -47,6 +47,7 @@ const SHELF: Record<string, { from: Place; hand: Spot; words: string }> = {
   hiss: { from: { x: 150, y: 116, w: 740, h: 472 }, hand: [268, 440], words: "Grandma, a tape, and a great deal of hiss." },
   money: { from: { x: 280, y: 164, w: 700, h: 446 }, hand: [811, 292], words: "Sixty payments, and nobody knows what for." },
   sign: { from: { x: 34, y: 134, w: 700, h: 446 }, hand: [408, 470], words: "One click, and the paper is gone." },
+  slides: { from: { x: 194, y: 100, w: 840, h: 536 }, hand: [513, 375], words: "One colour changes all twelve slides." },
   secret: { from: { x: 215, y: 134, w: 800, h: 510 }, hand: [600, 494], words: "Is it safe to send this to everybody?" },
   birthday: { from: { x: 440, y: 76, w: 840, h: 536 }, hand: [900, 380], words: "One of these lines finds the twins." },
   picture: { from: { x: 50, y: 90, w: 985, h: 628 }, hand: WRAPS[2], words: "Why did the picture tear my words apart?" },

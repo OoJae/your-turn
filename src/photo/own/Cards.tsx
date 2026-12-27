@@ -21,7 +21,7 @@ export function Pick({ take, open, count }: { take: (file: Blob, name: string) =
         <input ref={files} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) take(f, f.name); }} />
         <small>or drop it here</small>
       </div><p>One that has gone pink, yellow or blue</p></div>
-      {SAMPLES.length > 0 && <div className="slides"><p>No old photo at hand? Take one of these.</p>{SAMPLES.map((s) => <button key={s.file} className="slide" onClick={() => void sample(s)} aria-label={s.about}><img src={s.file} alt="" /></button>)}</div>}
+      {SAMPLES.length > 0 && <div className="samples"><p>No old photo at hand? Take one of these.</p>{SAMPLES.map((s) => <button key={s.file} className="slide" onClick={() => void sample(s)} aria-label={s.about}><img src={s.file} alt="" /></button>)}</div>}
       <p>It goes straight to your cloud computer, and is wiped with it.{count > 0 && ` ${count === 1 ? "One photo was" : `${n(count)} photos were`} brought back here so far.`}</p>
     </section>
   );

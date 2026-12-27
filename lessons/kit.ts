@@ -30,7 +30,7 @@ export type Scene = {
   /** What a friend is told about it. */
   task?: string;
   ways?: Way[];
-  /** The left edge of what a phone shows. */
+  /** The left edge of what a phone shows. -1 is the whole screen, small as it is then. */
   look?: number;
   /** The same, but until the last of `say`: they see first what they did, and then where it goes on. */
   before?: number;

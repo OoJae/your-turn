@@ -108,17 +108,19 @@ export function useShow<S extends string>(film: Film, beats: Beat[], part: Part<
     });
   }, [film, hangUp]);
 
-  /** On a phone, brings a place on the computer's screen into sight. It only moves if that place is near the edge or out of sight. `low`: down to the lower edge, so that a thumb has room below it. */
-  const shown = useRef(part.looks.first), sight = useRef(1280); // the left edge of what is in sight, and how much of the screen's 1280 dots that is
+  /** On a phone, brings a place on the computer's screen into sight. It only moves if that place is near the edge or out of sight. `low`: down to the lower edge, so that a thumb has room below it. Below 0 it shows the whole screen, small as it is then. */
+  const shown = useRef(part.looks.first), sight = useRef(1280), close = useRef<number>(undefined); // the left edge of what is in sight, and how much of the screen's 1280 dots that is
   useEffect(() => {
-    const s = screen.current!, gate = s.parentElement!, watcher = new ResizeObserver(() => { sight.current = Math.min(1280, (1280 * gate.clientWidth) / s.clientWidth); });
+    const s = screen.current!, gate = s.parentElement!, watcher = new ResizeObserver(() => { sight.current = Math.min(1280, (1280 * gate.clientWidth) / s.clientWidth); if (!("whole" in s.dataset)) close.current = sight.current; });
     watcher.observe(gate); watcher.observe(s);
     return () => watcher.disconnect();
   }, []);
   const look = useCallback((x: number, exactly = false, low = false) => {
     screen.current?.style.setProperty("--low", low ? "1" : "0");
-    if (!exactly && x > shown.current + 90 && x < shown.current + sight.current - 90) return;
-    shown.current = Math.max(0, Math.min(1280 - sight.current, exactly ? x : x - sight.current / 2)); screen.current?.style.setProperty("--look", String(shown.current));
+    if (x < 0) { if (screen.current) screen.current.dataset.whole = ""; shown.current = 0; return; }
+    const far = screen.current && "whole" in screen.current.dataset; if (far) delete screen.current!.dataset.whole;
+    if (!exactly && !far && x > shown.current + 90 && x < shown.current + sight.current - 90) return;
+    shown.current = Math.max(0, Math.min(1280 - (far ? (close.current ?? 0) : sight.current), exactly ? x : x - sight.current / 2)); screen.current?.style.setProperty("--look", String(shown.current));
   }, []);
   /** Shows the teacher's hand where it is in this stage. */
   const point = useCallback((stage: string, h?: { x: number; y: number; down: boolean }) => {

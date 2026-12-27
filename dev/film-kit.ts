@@ -52,7 +52,7 @@ await Promise.all([
     const took = async (what: object, sound?: Uint8Array<ArrayBuffer>) => { const { took, body } = await inside(m, what, sound); console.log(`${JSON.stringify(what)}: ${took} s in the computer`); return body; };
     await look("lost", undefined, "", ...(tried.lost ?? [["key", "ctrl+n"], ["wait", 2]])); await took({ do: "again" }); await look("again", "start", "");
     await took({ do: "again", fresh: true }); await look("fresh", "start", "");
-    if (words) { await (kit.own!.kind === "voice" ? took({ do: "own" }, new Uint8Array(await recording())) : took({ do: "own", text: words })); await look("own", undefined, "", ...[]); }
+    if (words) { if (tried.first) await act(m, ...tried.first); await (kit.own!.kind === "voice" ? took({ do: "own" }, new Uint8Array(await recording())) : took({ do: "own", text: words })); await look("own", undefined, "", ...[]); }
     if (kit.keep) { const body = await took({ do: "save" }); const end = kit.keep.file.split(".").at(-1); await Bun.write(`${results}/own-${id}.${end}`, body!); sure(body!.length > 2000 && body!.length < 4_000_000, `a file of ${body!.length} bytes`); console.log(`look at spike/results/own-${id}.${end}`); }
   }),
 ]);
