@@ -21,7 +21,7 @@ const CANCEL = 1137, RESET = 1046; // the buttons left of OK
 /** `photo` is the screen with the Levels box where the teacher left it, `box` how far the visitor dragged it, and `back` how many steps are undone, once it is closed. `lost`: it was closed without OK. `own`: a photo of the visitor's own took the lesson's place. `other`: it is the computer of the lesson with the guest list or of the one with the sail, and the rest means nothing. */
 type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own; other?: ListComputer | PosterComputer | KitComputer };
 const first = (d: State) => (d.other instanceof ListComputer ? list : d.other instanceof KitComputer ? startOf(d.other.kit.id)! : d.other ? poster : start); // how its lesson begins
-type Data = State & { me: string; watch?: boolean; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean };
+type Data = State & { me: string; watch?: boolean; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean; runs?: ReturnType<typeof setInterval> };
 /** What a computer looked like when its line broke, by the kind of the line: "drop" breaks by itself after the first change, "keep" whenever a check closes it. */
 const dropped = new Map<string, State>(), screens = new Map<string, Bun.ServerWebSocket<Data>>(); // by the name of the visitor who looks at it
 const friends = new Map<string, Set<Bun.ServerWebSocket<Data>>>(); // who else looks at that visitor's computer. They only watch
@@ -167,6 +167,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
           }
         }
         if (kind === 4 || kind === 5) { const next = paint(d); if (!next.equals(d.goal)) draw(ws, next, kind === 5 && d.kind.endsWith("-busy") ? 2000 : dragged); }
+        if (d.other instanceof KitComputer && d.other.playing && !d.runs) d.runs = setInterval(() => { const c = d.other as KitComputer; if (!c.playing || ws.readyState !== 1) { clearInterval(d.runs); d.runs = undefined; } d.goal = d.screen = paint(d); send(ws); }, 150); // the playhead
         if (d.kind.startsWith("drop") && d.screen !== first(d) && !dropped.has(d.kind)) { dropped.set(d.kind, { photo: d.photo, box: d.box, back: d.back, other: d.other }); ws.close(); return; }
         setTimeout(() => send(ws), 60);
       }

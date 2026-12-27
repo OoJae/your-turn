@@ -3,6 +3,7 @@
 // STEPS=1 with SHOTS=<folder> keeps a picture of every step.
 import { middle, onward, stepOf, words as said, type Kit, type Spot, type Way } from "../lessons/kit";
 import { KITS } from "../lessons/shelf";
+import { recording } from "./recording";
 import { FAILED, FILMED, LATE as LATE_SAVE, PUT_BACK } from "../src/kit/words";
 import type { Snag } from "../src/live/desk";
 import { TIME, WRAP } from "../src/player/words";
@@ -12,7 +13,7 @@ const id = process.argv.splice(2, 1)[0], kit: Kit = KITS.find((k) => k.id === id
 const { type: _, ...hidden } = { type: 0, ...(await import("./hidden")) }, { HERE, LATE, LOST, Mate, NONE, play, Visitor: Hidden } = hidden; // after the lesson's name is out of the way, because it reads the words that choose the visitors
 type Check = import("./hidden").Check<Visitor>;
 
-const { scenes, own, keep } = kit, full = (s: string) => stepOf(id, s);
+const { scenes, own, keep, sound } = kit, full = (s: string) => stepOf(id, s);
 /** The good way through: always the first one of a screen, until the lesson is done. */
 const path: { from: string; way: Way }[] = []; for (let at = "start"; !scenes[at].done; at = path.at(-1)!.way.to) path.push({ from: at, way: onward(scenes[at])[0] });
 /** All that the teacher says on a screen. */
@@ -46,6 +47,10 @@ class Visitor extends Hidden {
   async through() { for (const { from, way } of path) { await this.listensTo(from); if (scenes[from].then) { await this.at(from); continue; } // the teacher goes on
     const pull = way.do.find(([w]) => w === "drag") as number[] | undefined; await this.at(from, ...(pull ? [[pull[1], pull[2]] as Spot] : way.do[0][0] === "click" ? [middle(way.on)] : [])); await this.goes(way); } const end = path.at(-1)!.way.to; await this.listensTo(end); await this.at(end); }
   async fills(text: string) {
+    if (own!.kind === "voice") { // with a microphone that beeps, or, on a phone and whenever there is trouble, with a file
+      if (this.finger || process.env.TROUBLE) await this.page.locator(".mic input").setInputFiles({ name: "grandma.wav", mimeType: "audio/wav", buffer: await recording() }); else await this.page.getByRole("button", { name: "Record", exact: true }).click();
+      return void (await this.page.getByText("Got it.").waitFor({ timeout: 20_000 }));
+    }
     if (own!.kind === "sign") { const b = (await this.page.getByLabel(own!.title).boundingBox())!, m = this.page.mouse; for (const stroke of text.split(";")) { for (const [i, p] of stroke.split(" ").entries()) { const [x, y] = p.split(",").map(Number); await m.move(b.x + (x * b.width) / 600, b.y + (y * b.width) / 600); if (!i) await m.down(); } await m.up(); } const drawn = await this.page.locator(".pad polyline").count(); if (drawn !== text.split(";").length) throw new Error(`the pad shows ${drawn} lines`); return; }
     if (own!.kind !== "day") return this.page.getByLabel(own!.title).fill(text); const [day, month] = text.split(" "); await this.page.getByLabel("Month", { exact: true }).selectOption(month); await this.page.getByLabel("Day", { exact: true }).selectOption(day);
   }
@@ -54,6 +59,8 @@ class Visitor extends Hidden {
     await this.press(keep!.button); await this.hears(keep!.saved); await this.at("saved"); const get = this.page.getByText(keep!.get);
     if (!this.finger) { const [down] = await Promise.all([this.page.waitForEvent("download"), get.click()]); if (down.suggestedFilename() !== keep!.file) throw new Error(`the file is called ${down.suggestedFilename()}`); } else if (!(await get.count())) throw new Error("they can't keep it");
   }
+  /** Whether the page plays along with the program, or by itself. */
+  async rings(by: "program" | "page") { await this.page.waitForFunction((by) => { const s = (window as any).voice; return s?.dataset.plays === by && !s.paused && s.currentTime > 0.3; }, by, { timeout: 15_000 }).catch(() => { throw new Error(`the ${by} plays, and nobody hears it`); }); }
   async ends() { await this.press("Finish"); await this.hears(WRAP); await this.page.locator(".credits").waitFor(); await this.at("credits"); }
 }
 const everything = (p: boolean) => [...all(p), ...theirs(p), ...file, WRAP], whole = async (v: Visitor) => { await v.through(); if (own) await v.writes(); if (keep) await v.keeps(); await v.ends(); };
@@ -90,6 +97,24 @@ const checks: Check[] = [
     },
   },
 ];
+/** What is written there while the tape plays. */
+const tape = (hush: string) => [hush, ...(sound?.says ?? []).map(([, words]) => words || hush)], last = path.at(-1)!.way.to, heard = scenes[last].hear;
+if (sound && heard) checks.push(
+  ...[false, true].map((p): Check => ({
+    name: `they listen${p ? ", on a phone" : ""}`, phone: p, says: [...says("start", p), ...tape(sound.hush), said(scenes.start.say.at(-1)!, p), ...path.flatMap(({ way }) => says(way.to, p)), ...tape("…"), heard.then!, sound.hush, `?${sound.says[0][1]}`, heard.then!],
+    play: async (v) => {
+      await v.listensTo("start"); await v.click(middle(sound.play)); await v.rings("program"); await v.at("the tape plays"); await v.hears(says("start", p).at(-1)!, 30_000, sound.says.findLast(([, w]) => w)![1]);
+      for (const { from, way } of path) { if (from !== "start") await v.listensTo(from); if (!scenes[from].then) await v.goes(way); } await v.listensTo(last);
+      await v.press(heard.button); await v.rings("program"); await v.hears(heard.then!, 30_000); await v.press(heard.before!); await v.rings("page"); await v.page.locator(".needle").waitFor(); await v.at("as it was"); await v.press("Stop"); await v.page.waitForTimeout(700); if (await v.page.locator(".needle").count()) throw new Error("it doesn't stop");
+    },
+  })),
+  { name: "their own voice, without a microphone", says: [...all(), own!.ask, own!.writing, own!.done, sound.yours, scenes.yours.hear!.then!], play: async (v) => {
+    await v.through(); await v.press(own!.button); await v.page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error("no")); }); await v.page.getByRole("button", { name: "Record", exact: true }).click(); await v.page.getByText("can’t use a microphone").waitFor(); await v.at("no microphone"); if (!(await v.page.getByRole("button", { name: own!.put }).isDisabled())) throw new Error("they can send nothing");
+    await v.page.locator(".mic input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("no sound") }); await v.page.getByText("isn’t a recording").waitFor(); await v.page.locator(".mic input").setInputFiles({ name: "grandma.wav", mimeType: "audio/wav", buffer: await recording() }); await v.page.getByText("Got it.").waitFor();
+    await v.press(own!.put); await v.hears(own!.done); await v.press(scenes.yours.hear!.button); await v.rings("program"); await v.hears(scenes.yours.hear!.then!, 30_000);
+  } },
+  { name: "no computer, and they listen", lines: ["never"], says: [LATE, ...tape(sound.hush), LATE, ...shown(false), ...tape("…"), heard.then!], play: async (v) => { await v.hears(LATE); await v.click(middle(sound.play)); await v.rings("page"); await v.page.locator(".needle").waitFor(); await v.hears(LATE, 30_000, sound.says.findLast(([, w]) => w)![1]); await recorded(v); await v.hears(says(last).at(-1)!); await v.click(middle(sound.play)); await v.rings("page"); await v.hears(heard.then!, 30_000); } },
+);
 const straight = async (v: Visitor) => { await v.through(); };
 if (process.env.TROUBLE) checks.push(
   ...["far1", "slow4", "thin"].map((line): Check => ({ name: `a bad line, ${line}`, lines: [line], slow: true, says: everything(false), play: whole })),

@@ -2,13 +2,16 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { MONTHS, type Kit } from "../../lessons/kit";
 import { phone } from "../player/excuses";
+import { Mic } from "./Mic";
 import { clean, WIPED_WITH } from "./words";
 
-export function Own({ put, last, own }: { put: (words: string) => void; last: string; own: NonNullable<Kit["own"]> }) {
-  const [words, setWords] = useState(last || (own.kind === "day" ? own.example : "")), send = (e: FormEvent) => { e.preventDefault(); if (words.trim()) put(words.trim()); };
+/** `ready`: whether there is something to send. */
+export function Own({ put, last, own, ready }: { put: (words: string, sound?: Uint8Array<ArrayBuffer>) => void; last: string; own: NonNullable<Kit["own"]>; ready(is: boolean): void }) {
+  const [words, setWords] = useState(last || (own.kind === "day" ? own.example : "")), [sound, setSound] = useState<Uint8Array<ArrayBuffer>>(), send = (e: FormEvent) => { e.preventDefault(); if (own.kind === "voice") { if (sound) put(own.title, sound); } else if (words.trim()) put(words.trim()); };
+  useEffect(() => ready(own.kind !== "voice" || !!sound), [own, sound, ready]);
   return (
     <form id="own" className="card pick" onSubmit={send} aria-label={own.ask}>
-      {own.kind === "day" ? <Day value={words} set={setWords} title={own.title} /> : own.kind === "sign" ? <Pad value={words} set={setWords} own={own} /> : <div className="slide word"><label><span>{own.title}</span><input value={words} onChange={(e) => setWords(clean(e.target.value, own.longest))} placeholder={own.example} autoFocus autoComplete="off" spellCheck={false} enterKeyHint="done" /></label></div>}
+      {own.kind === "day" ? <Day value={words} set={setWords} title={own.title} /> : own.kind === "sign" ? <Pad value={words} set={setWords} own={own} /> : own.kind === "voice" ? <Mic own={own} set={setSound} /> : <div className="slide word"><label><span>{own.title}</span><input value={words} onChange={(e) => setWords(clean(e.target.value, own.longest))} placeholder={own.example} autoFocus autoComplete="off" spellCheck={false} enterKeyHint="done" /></label></div>}
       <p>{WIPED_WITH}</p>
     </form>
   );

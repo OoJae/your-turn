@@ -1,7 +1,7 @@
 // The pretend computer's darkroom (see pretend.ts). It speaks the language of machine/darkroom.py, and follows GIMP's own rule for the colours. Only for development and tests.
 import { PNG } from "pngjs";
 import { CANVAS, GREY, type Spot, type Step } from "../lessons/old-photo";
-import { fileOf, type KitComputer } from "./pretend-kit";
+import { fileOf, type KitComputer, soundOf } from "./pretend-kit";
 import { poster, type PosterComputer } from "./pretend-poster";
 
 export type Shot = { data: Buffer; width: number; height: number }; // red, green, blue, see-through
@@ -56,7 +56,7 @@ export const darkroom = (screen: (me: string) => Screen | undefined) => {
     const { me, kind } = ws.data, at = screen(me); if (!at) return tell(ws, { no: "no screen" });
     if (kind === "cut") return ws.close(); // in the middle of the work
     if (at.kit) { // a lesson that is a list of screens (machine/office/office.py)
-      await sleep(700); if (job.do === "save") return tell(ws, {}, await fileOf(at.kit.kit));
+      await sleep(700); if (job.do === "save") return tell(ws, {}, await fileOf(at.kit.kit)); if (job.do === "hear") return tell(ws, {}, await soundOf(at.kit)); if (job.do === "own" && at.kit.kit.own!.kind === "voice" && (body.subarray(0, 4).toString() !== "RIFF" || body.length < 100_000)) return tell(ws, { no: "that is no recording" });
       if (job.do === "own") at.kit.own(); else at.kit.again(); at.drawn(); await sleep(700);
     } else if (at.poster) { // the lesson with the sail
       if (job.do === "save") { await sleep(500); return tell(ws, {}, await Bun.file(poster).bytes()); }

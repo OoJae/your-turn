@@ -26,6 +26,19 @@ export const TRIES: Record<string, Tried> = {
       ],
     ],
   },
+  hiss: {
+    lost: [["click", 403, 37], ["wait", 0.5]],
+    visitors: [
+      [ // too short, longer, from right to left, a pause between two words, and all of it
+        { name: "a click", want: "start", do: [["click", 260, 440]] }, { name: "too short", want: "short", do: [["drag", 196, 440, 214, 440]] }, { name: "longer", want: "quiet", do: [["drag", 200, 300, 330, 320]] },
+        { name: "backwards", want: "quiet", do: [["drag", 335, 500, 184, 500]] }, { name: "a pause", want: "quiet", do: [["drag", 446, 440, 492, 440]] }, { name: "everything", want: "voice", do: [["key", "ctrl+a"]] },
+      ],
+      [ // presses Play, looks at the box without having shown it any hiss, and leaves it
+        { name: "it plays", want: "start", do: [["click", 98, 82], ["wait", 2]] }, { name: "it stops", want: "start", do: [["click", 155, 82]] },
+        { name: "an open menu", want: undefined, do: [["click", 403, 37], ["wait", 0.5]] }, { name: "no menu", want: "start", do: [["key", "esc"], ["wait", 0.3], ["key", "esc"]] },
+      ],
+    ],
+  },
   money: {
     own: "Ọlá’s 2 cinemas 1.012,50", lost: [["drag", 811, 286, 640, 270], ["wait", 0.5]],
     visitors: [

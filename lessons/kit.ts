@@ -42,8 +42,18 @@ export type Scene = {
   then?: { to: string; do: Step[] };
   /** They have done the lesson. They may look around, and nobody puts anything back. */
   done?: boolean;
+  /** What the program plays on this screen. `file`: as we filmed it, and "tape" is how it was before. `live`: in the visitor's computer it is their own work, so the sound comes from there. `then`: what the teacher says when it is over. */
+  hear?: { file: string; live?: true; button: string; before?: string; then?: string };
   /** It can look different each time, so only the lesson's own reader (src/kit/<id>.tsx) knows it. */
   free?: boolean;
+};
+/** There is something to hear. A cloud computer has no loudspeaker, so the page follows the program's playhead and plays along. `hush`: what is written there while nobody speaks. `yours`: the same for a visitor's own recording. */
+export type Sound = {
+  play: Box; stop: Spot; seconds: number; hush: string; yours: string;
+  /** What is said from which second on. Nothing means that nobody speaks. */
+  says: [from: number, words: string][];
+  /** Sentences of the film that aren't the teacher's, but a piece of the recording: from and to in seconds, and when each word begins, in ms of the recording. */
+  cuts: Record<string, { from: number; to: number; words: number[] }>;
 };
 /** A question to one page of the program's manual. `most`: how many letters the answer may have, if not 150. */
 export type Manual = { url: string; find: string; most?: number };
@@ -62,12 +72,13 @@ export type Kit = {
   scenes: Record<string, Scene> & { start: Scene };
   /** The parts of the screen by which they can be told apart. */
   watch: Box[];
+  sound?: Sound;
   /** Where the mouse does no harm. */
   rest: Spot;
   /** What to do in the recording. It follows a reason: "Your computer is taking too long. … for now." */
   instead: string; missed: string;
-  /** The visitor's own words go into the document. `ask` stands above the box, `done` is what the teacher says about it. "day": they choose a day of the year, and it is sent as "14 March". "sign": they write with a finger or the mouse, and the way of the pen is sent, as "10,120 40,60;34,82 104,70". */
-  own?: { kind?: "day" | "sign"; button: string; more: string; ask: string; title: string; example: string; put: string; longest: number; writing: string; done: string };
+  /** The visitor's own words go into the document. `ask` stands above the box, `done` is what the teacher says about it. "day": they choose a day of the year, and it is sent as "14 March". "sign": they write with a finger or the mouse, and the way of the pen is sent, as "10,120 40,60;34,82 104,70". "voice": they speak, or bring a recording, and up to `longest` seconds of it are sent. */
+  own?: { kind?: "day" | "sign" | "voice"; button: string; more: string; ask: string; title: string; example: string; put: string; longest: number; writing: string; done: string };
   /** The file that they can take home. */
   keep?: { button: string; get: string; file: string; type: string; saving: string; saved: string };
   manual: Record<string, Manual>; line: Record<string, string>;

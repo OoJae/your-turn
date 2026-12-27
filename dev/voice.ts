@@ -70,6 +70,13 @@ export function lines() {
   return [...all];
 }
 
+/** Sentences that aren't the teacher's, but a piece of a lesson's own recording. */
+const CUTS = Object.fromEntries(KITS.flatMap((k) => Object.entries(k.sound?.cuts ?? {}).map(([text, cut]) => [text, { ...cut, file: `${import.meta.dir}/../machine/${k.id}/tape.wav` }] as const)));
+async function cutOut({ file, from, to, words }: (typeof CUTS)[string]): Promise<Sound> {
+  const all = Buffer.from(await Bun.$`ffmpeg -hide_banner -loglevel error -i ${file} -ar ${RATE} -ac 1 -f s16le -`.arrayBuffer()), at = (s: number) => Math.round(s * RATE) * 2;
+  return { pcm: Buffer.concat([Buffer.alloc(at(Math.max(0, -from))), all.subarray(at(Math.max(0, from)), at(to))]), words: words.map((w) => Math.round(w - from * 1000)) };
+}
+
 type Sound = { pcm: Buffer; words: number[] }; // 16-bit samples, and when each word begins, in ms
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** One sentence from AssemblyAI: https://www.assemblyai.com/docs/tts/api-reference/http-api/stream-speech-events */
@@ -107,7 +114,7 @@ async function mp3(pcm: Buffer, file: string) {
 if (import.meta.main) {
   const pretend = process.env.PRETEND === "1", key = process.env.ASSEMBLYAI_API_KEY ?? "", [first, ...others] = process.argv.slice(2);
   if (!pretend && !key) { console.error("There is no ASSEMBLYAI_API_KEY in .env.local yet. .env.local.example says how to get one. It is free, and needs no card."); process.exit(1); }
-  const speak = async (text: string, voice: string) => { const said = text.split(" ").map((w) => w.replace(/[A-Z]{3,}/, (x) => SPOKEN[x] ?? x)).join(" "), it = pretend ? await mac(said) : await assembly(said, voice, key); return { ...trimmed(it), characters: it.characters }; };
+  const speak = async (text: string, voice: string) => { if (CUTS[text]) return { ...(await cutOut(CUTS[text])), characters: 0 }; const said = text.split(" ").map((w) => w.replace(/[A-Z]{3,}/, (x) => SPOKEN[x] ?? x)).join(" "), it = pretend ? await mac(said) : await assembly(said, voice, key); return { ...trimmed(it), characters: it.characters }; };
   if (first === "try") {
     await mkdir(TRIED, { recursive: true });
     for (const voice of others) {
@@ -117,7 +124,7 @@ if (import.meta.main) {
     process.exit();
   }
   const old: Partial<Teacher> = await Bun.file(BOOK).json().catch(() => ({})), by = pretend ? "this Mac, only pretending" : "AssemblyAI", voice = pretend ? "Daniel" : first ?? (old.by === by ? old.voice : undefined) ?? FIRST;
-  const book: Teacher = { by, voice, model: pretend ? "" : MODEL, lines: {} }, name = (text: string) => new Bun.CryptoHasher("sha256").update(`${by}/${voice}/${text}`).digest("hex").slice(0, 10), todo: string[] = [];
+  const book: Teacher = { by, voice, model: pretend ? "" : MODEL, lines: {} }, name = (text: string) => new Bun.CryptoHasher("sha256").update(`${by}/${voice}/${text}${CUTS[text] ? JSON.stringify([CUTS[text].from, CUTS[text].to, CUTS[text].words]) : ""}`).digest("hex").slice(0, 10), todo: string[] = [];
   await mkdir(FILES, { recursive: true });
   for (const text of lines()) { const was = old.lines?.[text]; if (was?.id === name(text) && (await Bun.file(`${FILES}/${was.id}.mp3`).exists())) book.lines[text] = was; else todo.push(text); }
   console.log(`${lines().length} sentences, ${todo.length} of them new for ${voice}.`);

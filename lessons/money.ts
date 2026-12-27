@@ -3,7 +3,7 @@ import type { Box, Kit } from "./kit";
 
 /** The four boxes of the pivot table's window: filters, columns, rows and data. Without their edges, where a dotted line comes and goes. */
 const BOXES: Box[] = [{ x: 327, y: 229, w: 187, h: 86 }, { x: 534, y: 229, w: 226, h: 86 }, { x: 327, y: 360, w: 187, h: 106 }, { x: 534, y: 360, w: 226, h: 106 }];
-const name = (y: number): Box => ({ x: 781, y: y - 12, w: 178, h: 25 }), OK: Box = { x: 875, y: 560, w: 85, h: 34 };
+const name = (y: number): Box => ({ x: 781, y: y - 12, w: 106, h: 25 }), OK: Box = { x: 875, y: 560, w: 85, h: 34 };
 const GUIDE = "https://help.libreoffice.org/latest/en-US/text/scalc/guide/";
 
 export const MONEY: Kit = {
@@ -34,7 +34,7 @@ export const MONEY: Kit = {
   untouched: true,
   scenes: {
     start: {
-      say: ["Your turn. Drag “What for” into the box called Row Fields."], again: "The boxes are as before. Drag “What for” into Row Fields.", look: 340,
+      say: ["Your turn. Drag “What for” into the box called Row Fields."], again: "The boxes are as before. Drag “What for” into Row Fields.", look: 316,
       tip: "“What for” is in the list on the right. Hold it, and pull it to the lower left box.", task: "They have to drag “What for” from the right into the box called Row Fields, at the lower left.",
       ways: [{ to: "placed", on: name(286), do: [["drag", 811, 286, 420, 400]], help: "Drag it for me" }, { to: "where", on: name(261), do: [["drag", 806, 261, 420, 400]] }],
     },

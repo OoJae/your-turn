@@ -8351,6 +8351,571 @@
     5440,
     5760
    ]
+  },
+  "Grandma Rose left us a tape. And a great deal of hiss.": {
+   "id": "534c76b25e",
+   "ms": 3737,
+   "words": [
+    160,
+    560,
+    1040,
+    1200,
+    1360,
+    1600,
+    2160,
+    2400,
+    2560,
+    2720,
+    2960,
+    3200
+   ]
+  },
+  "Here it is, in Audacity. That’s a free program for sound.": {
+   "id": "cc07b371fb",
+   "ms": 4080,
+   "words": [
+    0,
+    120,
+    360,
+    680,
+    920,
+    1960,
+    2280,
+    2440,
+    2760,
+    3320,
+    3480
+   ]
+  },
+  "“Hello? Is it running? Good. This is Grandma Rose.”": {
+   "id": "84fdbbf22e",
+   "ms": 7300,
+   "words": [
+    2830,
+    3230,
+    3510,
+    3710,
+    4910,
+    5630,
+    5910,
+    6110,
+    6590
+   ]
+  },
+  "Every hill is a word. The thick band along the middle is the hiss, and it never stops.": {
+   "id": "fc1b4e29d4",
+   "ms": 5893,
+   "words": [
+    0,
+    400,
+    800,
+    960,
+    1200,
+    1920,
+    2080,
+    2400,
+    2800,
+    3040,
+    3200,
+    3440,
+    3600,
+    3760,
+    4400,
+    4560,
+    4880,
+    5280
+   ]
+  },
+  "Audacity can take it out. But first somebody has to show it hiss, and nothing else.": {
+   "id": "34af98c968",
+   "ms": 5551,
+   "words": [
+    0,
+    800,
+    960,
+    1120,
+    1280,
+    2000,
+    2160,
+    2560,
+    3040,
+    3200,
+    3360,
+    3520,
+    3760,
+    4400,
+    4640,
+    4960
+   ]
+  },
+  "Luckily she took her time before she spoke.": {
+   "id": "840458ff8d",
+   "ms": 2391,
+   "words": [
+    3,
+    483,
+    643,
+    803,
+    963,
+    1443,
+    1683,
+    1923
+   ]
+  },
+  "An old tape, with a voice and a great deal of hiss.": {
+   "id": "8797d3daca",
+   "ms": 3027,
+   "words": [
+    0,
+    236,
+    556,
+    876,
+    956,
+    1116,
+    1436,
+    1596,
+    1756,
+    1996,
+    2236,
+    2476
+   ]
+  },
+  "Your computer is taking too long. Drag across the quiet piece at the left, in this recording for now.": {
+   "id": "165a0ea742",
+   "ms": 6394,
+   "words": [
+    0,
+    400,
+    720,
+    960,
+    1280,
+    1520,
+    2400,
+    2880,
+    3120,
+    3280,
+    3680,
+    3840,
+    4000,
+    4160,
+    4800,
+    4960,
+    5360,
+    5760,
+    5920
+   ]
+  },
+  "The recording only knows the quiet piece at the left, her voice, and then OK.": {
+   "id": "6210cef883",
+   "ms": 5251,
+   "words": [
+    0,
+    220,
+    620,
+    940,
+    1260,
+    1420,
+    1820,
+    2060,
+    2220,
+    2380,
+    2860,
+    3020,
+    3660,
+    3900,
+    4780
+   ]
+  },
+  "Eight seconds of you. Say nothing for the first two: they are for the hiss of your room.": {
+   "id": "372dfed58c",
+   "ms": 5507,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1760,
+    2080,
+    2480,
+    2560,
+    2720,
+    3040,
+    3680,
+    3840,
+    4000,
+    4160,
+    4320,
+    4560,
+    4720,
+    4960
+   ]
+  },
+  "I look for the quietest second in it. That’s your hiss. Then the same as before.": {
+   "id": "f6a584aa4f",
+   "ms": 5728,
+   "words": [
+    80,
+    240,
+    480,
+    640,
+    800,
+    1520,
+    1840,
+    2000,
+    2480,
+    2720,
+    2960,
+    4000,
+    4480,
+    4640,
+    4880,
+    5280
+   ]
+  },
+  "Your own hills, without the band. Press Play, and listen.": {
+   "id": "5e9f216a6b",
+   "ms": 3815,
+   "words": [
+    0,
+    156,
+    476,
+    956,
+    1276,
+    1516,
+    2316,
+    2716,
+    3036,
+    3276
+   ]
+  },
+  "Audacity turns it into an MP3.": {
+   "id": "88e0e343a2",
+   "ms": 2835,
+   "words": [
+    80,
+    880,
+    1120,
+    1440,
+    1600,
+    2000
+   ]
+  },
+  "An MP3. Every phone and every computer can play it.": {
+   "id": "5f592b545e",
+   "ms": 3922,
+   "words": [
+    0,
+    363,
+    1403,
+    1883,
+    2203,
+    2363,
+    2843,
+    3243,
+    3483,
+    3643
+   ]
+  },
+  "Your turn. Drag across the quiet piece, from the left edge to her first word.": {
+   "id": "cd4200f7da",
+   "ms": 5153,
+   "words": [
+    80,
+    400,
+    1440,
+    1840,
+    2160,
+    2320,
+    2720,
+    3040,
+    3200,
+    3360,
+    3600,
+    3920,
+    4080,
+    4240,
+    4640
+   ]
+  },
+  "The tape is as before. Drag across the quiet piece, before her first word.": {
+   "id": "c1576c9b04",
+   "ms": 5265,
+   "words": [
+    0,
+    140,
+    540,
+    940,
+    1340,
+    2140,
+    2620,
+    2860,
+    3020,
+    3420,
+    3980,
+    4140,
+    4380,
+    4780
+   ]
+  },
+  "Press inside the ring, near its left side, and pull to the right. Stop before the first hill.": {
+   "id": "a26321fb62",
+   "ms": 6419,
+   "words": [
+    80,
+    640,
+    880,
+    1040,
+    1520,
+    1680,
+    2000,
+    2320,
+    2880,
+    3200,
+    3440,
+    3600,
+    3760,
+    4640,
+    5200,
+    5360,
+    5520,
+    5920
+   ]
+  },
+  "A little more. Audacity wants about a second of it.": {
+   "id": "8f8705e8cf",
+   "ms": 3141,
+   "words": [
+    0,
+    106,
+    426,
+    986,
+    1786,
+    2106,
+    2266,
+    2426,
+    2746,
+    2906
+   ]
+  },
+  "Press near the left side of the ring, and pull to the right until just before the first hill.": {
+   "id": "a95a7d173b",
+   "ms": 5490,
+   "words": [
+    80,
+    400,
+    640,
+    800,
+    1120,
+    1280,
+    1440,
+    1600,
+    2160,
+    2400,
+    2640,
+    2800,
+    2960,
+    3440,
+    3760,
+    4240,
+    4480,
+    4640,
+    4960
+   ]
+  },
+  "Nothing but hiss. That’s all it has to know.": {
+   "id": "c9e102962f",
+   "ms": 2871,
+   "words": [
+    80,
+    400,
+    640,
+    1280,
+    1600,
+    1840,
+    2000,
+    2240,
+    2400
+   ]
+  },
+  "I tell it: this is the noise. Then I choose the whole tape, and open the same box again.": {
+   "id": "210c4c7111",
+   "ms": 5741,
+   "words": [
+    80,
+    320,
+    480,
+    960,
+    1200,
+    1440,
+    1600,
+    2560,
+    2720,
+    2960,
+    3200,
+    3360,
+    3680,
+    3920,
+    4160,
+    4400,
+    4560,
+    4800,
+    5280
+   ]
+  },
+  "Eighteen decibels less, wherever it sounds like that. Now press OK.": {
+   "id": "e16dd6c28a",
+   "ms": 5422,
+   "words": [
+    80,
+    640,
+    1280,
+    1840,
+    2160,
+    2400,
+    2800,
+    3040,
+    4000,
+    4480,
+    4960
+   ]
+  },
+  "The band is gone, and the hills still stand.": {
+   "id": "79039f60aa",
+   "ms": 2950,
+   "words": [
+    0,
+    169,
+    409,
+    649,
+    1049,
+    1289,
+    1449,
+    1929,
+    2409
+   ]
+  },
+  "Now press Play. The real one, at the top left.": {
+   "id": "8becce4571",
+   "ms": 3788,
+   "words": [
+    160,
+    480,
+    880,
+    1840,
+    2000,
+    2320,
+    2640,
+    2800,
+    2960,
+    3200
+   ]
+  },
+  "That’s her voice, and not the hiss. Let’s see what Audacity makes of it.": {
+   "id": "4bef721f13",
+   "ms": 4234,
+   "words": [
+    0,
+    223,
+    463,
+    863,
+    1023,
+    1263,
+    1423,
+    2143,
+    2383,
+    2623,
+    2783,
+    3503,
+    3743,
+    3903
+   ]
+  },
+  "The hiss is gone. And so is most of Grandma.": {
+   "id": "401a782136",
+   "ms": 3155,
+   "words": [
+    0,
+    127,
+    367,
+    607,
+    1327,
+    1567,
+    1727,
+    1967,
+    2287,
+    2527
+   ]
+  },
+  "Press Play, if you dare. After that I’ll put the tape back.": {
+   "id": "a747c34e37",
+   "ms": 3807,
+   "words": [
+    160,
+    480,
+    800,
+    880,
+    1120,
+    1840,
+    2240,
+    2480,
+    2720,
+    2880,
+    3040,
+    3360
+   ]
+  },
+  "Nothing but hiss. That’s all it has to know. The real program did this when we filmed it.": {
+   "id": "ba3d2e03a1",
+   "ms": 5275,
+   "words": [
+    80,
+    400,
+    640,
+    1280,
+    1520,
+    1680,
+    1840,
+    2080,
+    2240,
+    2960,
+    3120,
+    3440,
+    3920,
+    4080,
+    4320,
+    4480,
+    4720,
+    4960
+   ]
+  },
+  "That’s her voice, and not the hiss. Let’s see what Audacity makes of it. The real program did this when we filmed it.": {
+   "id": "6d05076850",
+   "ms": 6752,
+   "words": [
+    0,
+    276,
+    436,
+    836,
+    1076,
+    1236,
+    1396,
+    2276,
+    2516,
+    2676,
+    2836,
+    3556,
+    3796,
+    3876,
+    4436,
+    4596,
+    4916,
+    5396,
+    5636,
+    5796,
+    6036,
+    6196,
+    6516
+   ]
   }
  }
 }

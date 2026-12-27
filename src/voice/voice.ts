@@ -10,7 +10,7 @@ export const recorded = !!teacher;
 const NEARLY = 900; // ms. A sentence that is so close to its end is heard out before the next one.
 const COMING = 2500; // ms that a sentence may need to get here. After that nobody waits for it.
 /** A twentieth of a second of silence. A phone lets a page speak only if it began while somebody tapped, and the first sentence isn't here yet at that moment. */
-function silence() {
+export function silence() {
   const n = 400, b = new DataView(new ArrayBuffer(44 + n)), put = (at: number, s: string) => [...s].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
   put(0, "RIFF"); b.setUint32(4, 36 + n, true); put(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); put(36, "data"); b.setUint32(40, n, true);
   for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);

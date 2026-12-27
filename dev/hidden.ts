@@ -206,7 +206,7 @@ export async function play<V extends Visitor>(checks: Check<V>[], make: (page: P
   if (process.env.REAL && !process.argv[2]) { console.error("Say which visitors get a real computer."); process.exit(1); }
   const voiced = await Bun.file(`${import.meta.dir}/../src/voice/teacher.json`).exists(); // see dev/voice.ts
   const wanted = checks.filter((c) => new RegExp(process.argv[2] ?? "").test(c.name) && (!c.safari || process.env.SAFARI) && (!c.voice || voiced) && !(process.env.ALONE && (c.house || c.watch || c.convex || c.queue || c.spent || c.dots !== undefined || /^stuck|friend/.test(c.name))));
-  const engines = new Map<string, Promise<Browser>>(), engine = (safari = false) => engines.get(`${safari}`) ?? engines.set(`${safari}`, safari ? webkit.launch({ executablePath: process.env.SAFARI }) : chromium.launch({ channel: "chrome" })).get(`${safari}`)!;
+  const engines = new Map<string, Promise<Browser>>(), engine = (safari = false) => engines.get(`${safari}`) ?? engines.set(`${safari}`, safari ? webkit.launch({ executablePath: process.env.SAFARI }) : chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] /* a microphone that beeps, and nobody has to allow it */ })).get(`${safari}`)!;
   const run = async (c: Check<V>) => {
     const from = Date.now(), context = await (await engine(c.safari)).newContext({ viewport: c.size ? { width: c.size[0], height: c.size[1] } : c.sideways ? { width: phone.height, height: phone.width } : c.phone ? phone : laptop, ...(c.phone ? { hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : {}) }), errors: string[] = [];
     let page: Page | undefined;
