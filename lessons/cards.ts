@@ -42,7 +42,7 @@ export const NAME_CARDS: Kit = {
     filled: { say: ["Eleven names with one {click}. And no typing mistakes, because nobody typed.", "One card is still free."], look: 180, done: true, task: "They did it. Eleven guests have their cards, and one card is still free." },
     text: { say: ["This one puts the list itself on the page, as a table.", "Good to know, but the cards would stay empty. I’ll close the window."], look: 420, back: true, task: "They pressed the button beside it, which puts the list itself on the page. The teacher closes its window." },
     letters: { say: ["That’s for letters. Five pages of questions, and at the end it says Dear Maya.", "We only want her name. I’ll close it."], look: 220, back: true, task: "They pressed the button for letters, which asks five pages of questions. The teacher closes it." },
-    yours: { say: [], look: 420, done: true, free: true, task: "Their own name is on the last card now." },
+    yours: { say: [], look: 480, done: true, free: true, task: "Their own name is on the last card now." },
   },
   watch: [CARDS], rest: [1130, 500],
   instead: "{Click} the button in the ring, in this recording", missed: "The recording only answers {click}s on the three small buttons in the middle, above the list.",

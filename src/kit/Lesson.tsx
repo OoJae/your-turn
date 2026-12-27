@@ -108,7 +108,7 @@ export function Lesson({ film, kit, art }: { film: Film; kit: Kit; art: Art }) {
   const hit = useRef(0), inRecording = async (spot: Spot, help?: Way) => {
     if (performance.now() - hit.current < 600) return; // the other half of a double click
     const pen = film.canvas.getContext("2d")!, ways = scenes[shows]?.ways ?? [], way = help ?? wayAt(phone ? ways.filter((x) => !x.only) : ways, spot, () => pen.getImageData(...spot.map(Math.round) as Spot, 1, 1).data);
-    if (!way) return scenes[shows]?.done ? undefined : setSay(w(kit.missed));
+    if (!way) return scenes[shows]?.done || scenes[shows]?.then || scenes[shows]?.back ? undefined : setSay(w(kit.missed)); // the teacher's own hand goes on by itself
     hit.current = performance.now(); const s = scenes[way.to], is = way.to === "start" ? { image: await createImageBitmap(film.last!) } : await picture(`${kit.id}-${way.to}`).catch(() => undefined);
     if (show.modeNow.current !== "recording") return;
     if (!is) return setSay(w(UNLOADED));
