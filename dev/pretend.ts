@@ -4,6 +4,7 @@ import { CANVAS, dropper, FILMED, LEVELS, likeness, OK, onPhoto, placeAt } from 
 import { colourAt } from "../src/live/compare";
 import { darkroom, dotAt, hang, late, type Own, type Room, type Screen } from "./darkroom";
 import { ListComputer, start as list } from "./pretend-list";
+import { PosterComputer, start as poster } from "./pretend-poster";
 import { filmed, unpack } from "./webp";
 
 const F = `${import.meta.dir}/../public/film`, W = 1280, H = 720;
@@ -16,21 +17,21 @@ const reset = Buffer.from(start); for (let y = CANVAS.y; y < CANVAS.y + CANVAS.h
 const early = Buffer.from(kept[0]); for (let y = CANVAS.y; y < CANVAS.y + CANVAS.h; y++) start.copy(early, (y * W + CANVAS.x) * 4, (y * W + CANVAS.x) * 4, (y * W + CANVAS.x + CANVAS.w) * 4); // OK before any click: brighter, and still pink
 const CANCEL = 1137, RESET = 1046; // the buttons left of OK
 
-/** `photo` is the screen with the Levels box where the teacher left it, `box` how far the visitor dragged it, and `back` how many steps are undone, once it is closed. `lost`: it was closed without OK. `own`: a photo of the visitor's own took the lesson's place. `list`: it is the computer of the lesson with the guest list, and the rest means nothing. */
-type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own; list?: ListComputer };
+/** `photo` is the screen with the Levels box where the teacher left it, `box` how far the visitor dragged it, and `back` how many steps are undone, once it is closed. `lost`: it was closed without OK. `own`: a photo of the visitor's own took the lesson's place. `other`: it is the computer of the lesson with the guest list or of the one with the sail, and the rest means nothing. */
+type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own; other?: ListComputer | PosterComputer };
 type Data = State & { me: string; watch?: boolean; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean };
 /** What a computer looked like when its line broke, by the kind of the line: "drop" breaks by itself after the first change, "keep" whenever a check closes it. */
 const dropped = new Map<string, State>(), screens = new Map<string, Bun.ServerWebSocket<Data>>(); // by the name of the visitor who looks at it
 const friends = new Map<string, Set<Bun.ServerWebSocket<Data>>>(); // who else looks at that visitor's computer. They only watch
 export function newScreen(kind: string, me = "", watch = false, lesson = ""): Data {
   const theirs = watch && screens.get(me)?.data; if (theirs) return { ...newScreen(""), me, watch, screen: theirs.screen, goal: theirs.screen };
-  const state: State = dropped.get(kind) ?? { photo: kind === "wrong" ? clicked.sail : start, box: [0, 0], list: lesson === "list" ? new ListComputer(kind === "wrong") : undefined };
+  const state: State = dropped.get(kind) ?? { photo: kind === "wrong" ? clicked.sail : start, box: [0, 0], other: lesson === "list" ? new ListComputer(kind === "wrong") : lesson === "poster" ? new PosterComputer(kind === "wrong") : undefined };
   const screen = paint(state);
   return { ...state, me, kind, stage: 0, buffer: Buffer.alloc(0), goal: screen, screen, wanted: false, flows: false, part: [0, 0, W, H], asked: [], free: 0, small: false, ctrl: false };
 }
 /** What the computer shows. */
-function paint({ photo, box: [dx, dy], back, lost, own, list }: State) {
-  if (list) return list.picture;
+function paint({ photo, box: [dx, dy], back, lost, own, other }: State) {
+  if (other) return other.picture;
   if (own) return hang(own, own.open ? start : kept[0], W);
   if (lost) return kept[1];
   if (back !== undefined) return back || photo !== start ? kept[back] : early;
@@ -68,12 +69,12 @@ function send(ws: Bun.ServerWebSocket<Data>) {
   const head = Buffer.alloc(4); head.writeUInt16BE(boxes.length, 2);
   pass(ws, Buffer.concat([head, ...boxes.flatMap(([x, y, w, h]) => { const b = Buffer.alloc(12); [x, y, w, h].forEach((n, i) => b.writeUInt16BE(n, 2 * i)); return [b, dots(d.screen, x, y, w, h, d.small)]; })])); // unpacked
 }
-/** The visitor's line. "slow4": all of it 4 s late once it is connected. "slow2-busy": the computer is busy too, and answers a click only after 2 s. "far1": a second for every answer, from the first knock on. "thin": 1 MB a second, so one picture takes 4 s. "dead": nothing comes any more after a click on the jacket, or after the first change of the list. */
+/** The visitor's line. "slow4": all of it 4 s late once it is connected. "slow2-busy": the computer is busy too, and answers a click only after 2 s. "far1": a second for every answer, from the first knock on. "thin": 1 MB a second, so one picture takes 4 s. "dead": nothing comes any more after a click on the jacket, or after the first change in another lesson. */
 function pass(ws: Bun.ServerWebSocket<Data>, out: Buffer) {
   const d = ws.data, size = 1 << 16;
   if (late(d.kind)) setTimeout(() => ws.send(out), late(d.kind));
   else if (d.kind === "thin") for (let i = 0; i < out.length; i += size) { d.free = Math.max(d.free, Date.now()) + 65; setTimeout(() => ws.send(out.subarray(i, i + size)), d.free - Date.now()); }
-  else if (d.kind !== "dead" || (d.list ? d.goal === list : !d.photo.equals(clicked.jacket))) ws.send(out);
+  else if (d.kind !== "dead" || (d.other ? d.goal === list || d.goal === poster : !d.photo.equals(clicked.jacket))) ws.send(out);
 }
 /** The greetings before the first picture: three questions and answers. */
 const greet = (ws: Bun.ServerWebSocket<Data>, words: Uint8Array) => void (ws.data.kind.startsWith("far") ? setTimeout(() => ws.send(words), late(ws.data.kind)) : ws.send(words));
@@ -99,6 +100,8 @@ const room = darkroom((me): Screen | undefined => {
   const ws = screens.get(me), d = ws?.data; if (!ws || !d) return;
   return {
     get own() { return d.own; },
+    poster: d.other instanceof PosterComputer ? d.other : undefined,
+    drawn() { draw(ws, paint(d)); },
     hang(own) { d.own = own; draw(ws, paint(d)); },
     reopened(stage) { if (stage === "open Levels") Object.assign(d, { photo: reset, box: [0, 0], lost: undefined, back: undefined }); if (stage === "brighter") d.photo = start; draw(ws, paint(d)); },
   };
@@ -107,7 +110,7 @@ const inRoom = (ws: Bun.ServerWebSocket<Data | Room>): ws is Bun.ServerWebSocket
 export const visits: Bun.WebSocketHandler<Data | Room> = {
   open(ws) { if (!inRoom(ws)) void pretend.open!(ws as Bun.ServerWebSocket<Data>); },
   message(ws, message) { if (inRoom(ws)) room.message(ws, message); else void pretend.message!(ws as Bun.ServerWebSocket<Data>, message); },
-  close(ws) { if (!inRoom(ws)) friends.get((ws.data as Data).me)?.delete(ws as Bun.ServerWebSocket<Data>); if (!inRoom(ws) && ws.data.kind.startsWith("keep")) { const { photo, box, back, lost, own, list } = ws.data as Data; dropped.set(ws.data.kind, { photo, box, back, lost, own, list }); } },
+  close(ws) { if (!inRoom(ws)) friends.get((ws.data as Data).me)?.delete(ws as Bun.ServerWebSocket<Data>); if (!inRoom(ws) && ws.data.kind.startsWith("keep")) { const { photo, box, back, lost, own, other } = ws.data as Data; dropped.set(ws.data.kind, { photo, box, back, lost, own, other }); } },
 };
 
 export const pretend: Bun.WebSocketHandler<Data> = {
@@ -135,7 +138,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
           if (part[2] * part[3] === 1) d.asked.push(part); else { d.wanted = true; d.part = part; if (!m[1]) d.sent = undefined; }
         }
         if (kind === 4) {
-          const key = m.readUInt32BE(4), down = m[1] === 1; d.list?.key(key, down);
+          const key = m.readUInt32BE(4), down = m[1] === 1; d.other?.key(key, down);
           if (key === 0xffe3) d.ctrl = down;
           if (down && d.ctrl && d.back !== undefined && (key === 0x7a || key === 0x79)) d.back = Math.max(0, Math.min(kept.length - 1, d.back + (key === 0x7a ? 1 : -1))); // Ctrl+Z and Ctrl+Y
         }
@@ -143,7 +146,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
         if (kind === 5) {
           const x = m.readUInt16BE(2), y = m.readUInt16BE(4), pressed = !!(m[1] & 1);
           d.mark = Math.max(0, Math.min(W - 16, x - 8));
-          if (d.list) { if (d.kind === "deaf") { if (d.down && !pressed) d.kind = ""; d.down = pressed ? [x, y] : undefined; } else d.list.mouse(x, y, pressed); } // the first click gets lost
+          if (d.other) { if (d.kind === "deaf") { if (d.down && !pressed) d.kind = ""; d.down = pressed ? [x, y] : undefined; } else d.other.mouse(x, y, pressed); } // the first click gets lost
           else if (pressed && !d.down) d.down = [x, y];
           else if (!pressed && d.down) {
             const [a, b] = d.down, [dx, dy] = d.box; d.down = undefined;
@@ -162,7 +165,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
           }
         }
         if (kind === 4 || kind === 5) { const next = paint(d); if (!next.equals(d.goal)) draw(ws, next, kind === 5 && d.kind.endsWith("-busy") ? 2000 : dragged); }
-        if (d.kind.startsWith("drop") && d.screen !== (d.list ? list : start) && !dropped.has(d.kind)) { dropped.set(d.kind, { photo: d.photo, box: d.box, back: d.back, list: d.list }); ws.close(); return; }
+        if (d.kind.startsWith("drop") && d.screen !== (d.other instanceof ListComputer ? list : d.other ? poster : start) && !dropped.has(d.kind)) { dropped.set(d.kind, { photo: d.photo, box: d.box, back: d.back, other: d.other }); ws.close(); return; }
         setTimeout(() => send(ws), 60);
       }
     }

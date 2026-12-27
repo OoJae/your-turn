@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 const NAME = "its-your-turn", ROOT = `${import.meta.dir}/..`, what = process.argv[2] ?? "";
 const KEYS = ["DAYTONA_API_KEY", "FIRECRAWL_API_KEY", "SENTRY_DSN"], keys = KEYS.map((name) => process.env[name]), test = process.env.VITE_CONVEX_URL; // from .env.local
 /** Each lesson: what its notes in spike/results are called, its film, its page, and its title. */
-const LESSONS = [{ kind: "", film: "old-photo", html: "index", title: "Bring back an old photo" }, { kind: "-list", film: "guest-list", html: "list", title: "Sort a list without wrecking it" }];
+const LESSONS = [{ kind: "", film: "old-photo", html: "index", title: "Bring back an old photo" }, { kind: "-list", film: "guest-list", html: "list", title: "Sort a list without wrecking it" }, { kind: "-poster", film: "sail-poster", html: "poster", title: "Put a word behind a sail" }];
 const say = (words: string) => console.log(`\n${words}`), stop = (words: string): never => { console.error(`\nStopped: ${words}`); process.exit(1); };
 
 /** Runs a program. With `read` it hands back what the program prints, without showing it. */
@@ -58,11 +58,11 @@ async function choose({ email, accounts }: { email?: string; accounts: { id: str
 /** Makes sure that the finished page talks to the right copy of our Convex, and to no other. Says its address. */
 async function look(folder: string, page: string) {
   const scripts = (await readdir(`${folder}/assets`)).filter((f) => f.endsWith(".js")), code = (await Promise.all(scripts.map((f) => Bun.file(`${folder}/assets/${f}`).text()))).join("\n");
-  const [at, ...others] = [...new Set(code.match(/https:\/\/[a-z0-9-]+\.convex\.cloud/g))], [html, list] = await Promise.all(LESSONS.map((l) => Bun.file(`${folder}/${l.html}.html`).text()));
+  const [at, ...others] = [...new Set(code.match(/https:\/\/[a-z0-9-]+\.convex\.cloud/g))], [html, list, poster] = await Promise.all(LESSONS.map((l) => Bun.file(`${folder}/${l.html}.html`).text()));
   if (!at || others.length) stop("the page doesn't know which Convex to ask.");
-  for (const [i, key] of keys.entries()) if (key && (code + html + list).includes(key)) stop(`${KEYS[i]} is in the page.`);
+  for (const [i, key] of keys.entries()) if (key && (code + html + list + poster).includes(key)) stop(`${KEYS[i]} is in the page.`);
   if (code.includes("isConfigSupported")) stop("noVNC's video test is back in the page (see vite.config.ts).");
-  if (!html.includes(`${page}/card.jpg`) || !list.includes(`${page}/card-list.jpg`)) stop("the page doesn't know its own address.");
+  if (!html.includes(`${page}/card.jpg`) || !list.includes(`${page}/card-list.jpg`) || !poster.includes(`${page}/card-poster.jpg`)) stop("the page doesn't know its own address.");
   return at;
 }
 
@@ -125,7 +125,7 @@ if (what === "off") {
   say("5 of 5: send the page to Cloudflare.");
   if (!(await cloudflare(["pages", "deploy", `${ROOT}/dist`, "--project-name", NAME, "--branch", "main", "--commit-dirty=true", ...mine])).ok) stop("the page didn't arrive.");
   say("It has arrived. This waits until the address shows it. That can take a few minutes the first time.");
-  const pages = await Promise.all(LESSONS.map(async ({ html }) => ({ at: html === "index" ? page : `${page}/${html}`, script: (await Bun.file(`${ROOT}/dist/${html}.html`).text()).match(/\/assets\/(index|main|list)-[\w-]+\.js/)![0] })));
+  const pages = await Promise.all(LESSONS.map(async ({ html }) => ({ at: html === "index" ? page : `${page}/${html}`, script: (await Bun.file(`${ROOT}/dist/${html}.html`).text()).match(/\/assets\/(index|main|list|poster)-[\w-]+\.js/)![0] })));
   for (let i = 0; ; i++, await Bun.sleep(3000)) {
     const seen = await Promise.all(pages.map(({ at, script }) => fetch(at, { headers: { "User-Agent": "Mozilla/5.0" } }).then(async (r) => r.ok && r.headers.has("content-security-policy") && (await r.text()).includes(script), () => false)));
     if (seen.every(Boolean)) break;

@@ -1,6 +1,7 @@
 // The pretend computer's darkroom (see pretend.ts). It speaks the language of machine/darkroom.py, and follows GIMP's own rule for the colours. Only for development and tests.
 import { PNG } from "pngjs";
 import { CANVAS, GREY, type Spot, type Step } from "../lessons/old-photo";
+import { poster, type PosterComputer } from "./pretend-poster";
 
 export type Shot = { data: Buffer; width: number; height: number }; // red, green, blue, see-through
 /** The visitor's photo as the pretend GIMP has it. `white`: where the triangle is. `pick`: the dot that the dropper took. `open`: whether the Levels box is. */
@@ -40,9 +41,9 @@ async function turned(from: Uint8Array, was: string, to: string) {
 }
 
 /** What the darkroom may do with the computer's screen. */
-export type Screen = { own?: Own; hang(own: Own): void; reopened(stage: string): void };
+export type Screen = { own?: Own; poster?: PosterComputer; hang(own: Own): void; reopened(stage: string): void; drawn(): void };
 export type Room = { room: true; me: string; kind: string; buffer: Buffer; jobs: Promise<void> };
-type Job = { do: string; size?: number; stages?: Record<string, Step[]> };
+type Job = { do: string; size?: number; text?: string; stages?: Record<string, Step[]> };
 export const newRoom = (me: string, kind: string): Room => ({ room: true, me, kind, buffer: Buffer.alloc(0), jobs: Promise.resolve() });
 const turns = new Map<string, number>(), sleep = (ms: number) => Bun.sleep(ms); // a new photo stops the hand
 /** For how many ms everything is on its way on a line of this kind: "slow4" and "far1" (see `pass` in pretend.ts). */
@@ -53,7 +54,10 @@ export const darkroom = (screen: (me: string) => Screen | undefined) => {
   async function work(ws: Bun.ServerWebSocket<Room>, job: Job, body: Uint8Array) {
     const { me, kind } = ws.data, at = screen(me); if (!at) return tell(ws, { no: "no screen" });
     if (kind === "cut") return ws.close(); // in the middle of the work
-    if (job.do === "open") {
+    if (at.poster) { // the lesson with the sail
+      if (job.do === "save") { await sleep(500); return tell(ws, {}, await Bun.file(poster).bytes()); }
+      if (job.do === "again") { await sleep(1500); at.poster.again(); at.drawn(); await sleep(700); } else for (let i = 1; i <= job.text!.length; i++) { at.poster.word(job.text!.slice(0, i)); at.drawn(); await sleep(90); }
+    } else if (job.do === "open") {
       turns.set(me, (turns.get(me) ?? 0) + 1); if (kind === "fresh") { tell(ws, { fresh: true }); await sleep(3000); }
       const { data, width, height } = PNG.sync.read(Buffer.from(await turned(body, "jpg", "png"))); at.hang({ shot: { data, width, height }, open: false }); await sleep(900);
     } else if (job.do === "play") {

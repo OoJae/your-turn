@@ -123,7 +123,7 @@ export function List({ film }: { film: Film }) {
   const helper = doing || !(inside || mode === "recording") ? "" : step === "choose" ? "Press “Extend selection” for me" : step === "arrow" ? "Undo it for me" : step === "letter" ? "Press the letter A for me" : step === "sort" ? "Press Sort for me" : "";
   const ring = inside && !hint && !show.back ? (step === "arrow" ? TARGETS.arrow!.ring : nuts ? row(nuts) : mineAt ? row(mineAt) : undefined) : mode === "recording" && step === "apart" ? row(GUESTS.indexOf(FOODS.nuts) + 2) : undefined;
   return (
-    <Frame show={show} talk={talk} title={TITLE} kind={doing === "own hand" ? "list teaching" : "list"} lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${ring.y}`} at={ring} />} next={{ href: "/", name: "an old photo" }}
+    <Frame show={show} talk={talk} title={TITLE} kind={doing === "own hand" ? "list teaching" : "list"} lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${ring.y}`} at={ring} />} next={{ href: "/poster", name: "a word behind a sail" }}
       buttons={doing === "own name" && inside ? <><button form="row14">Write me in</button><button className="quiet" onClick={() => at(undefined)}>Back</button></> : doing && inside ? null : <>
         <Watching show={show} />
         <Ready show={show} />
@@ -134,7 +134,7 @@ export function List({ film }: { film: Film }) {
         <Friend show={show} talk={talk} end={step === "placed"} />
         <Wall show={show} end={phone ? step === "placed" : done} what="See everyone’s first try" />{/* a phone has no room for it beside the two buttons above */}
         {((inside && done) || (mode === "recording" && show.answered && step !== "choose")) && <button className="quiet" onClick={show.wrap}>Finish</button>}
-        {over && <a className="button" href="/">Next: an old photo</a>}
+        {over && <a className="button" href="/poster">Next: a word behind a sail</a>}
         <Again show={show} talk={talk} lost={step === "gone"} done={done} />
       </>}>
       {scene.name === "party" && mode === "film" && <Party />}

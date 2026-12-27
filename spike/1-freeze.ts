@@ -6,7 +6,7 @@ import { freeze } from "./freeze";
 import { act } from "./lesson";
 
 const file = (path: string) => Bun.file(`${import.meta.dir}/${path}`).text(), config = "/root/.config/GIMP/3.2", brush = "(brush-size 21)\n"; // small enough for a hair
-await freeze("", "spike/Dockerfile", {
+await freeze("", ["spike/Dockerfile"], {
   [`${config}/gimprc`]: '(config-version "3.2.8")\n(show-welcome-dialog no)\n(check-updates no)\n(color-profile-policy keep)\n(undo-levels 200)\n(single-window-mode yes)\n', // without config-version GIMP thinks it was just updated, and opens its Welcome box all the same
   [`${config}/sessionrc`]: await file("../machine/gimp/sessionrc"), [`${config}/tool-options/gimp-heal-tool`]: brush, [`${config}/tool-options/gimp-paintbrush-tool`]: brush, [`${config}/tool-options/gimp-levels-tool`]: "(sample-merged no)\n",
   "/opt/lesson/hand.py": await file("hand.py"), "/opt/lesson/darkroom.py": await file("../machine/darkroom.py"),

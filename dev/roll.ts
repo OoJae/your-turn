@@ -18,10 +18,13 @@ async function watch(m: Machine, seconds: number) {
 export const pixels = (picture: Buffer): Pixels => { const { data, width, height } = PNG.sync.read(picture); return { data: new Uint8ClampedArray(data), width, height }; };
 export const sure = (is: boolean, what: string) => { if (!is) throw new Error(`the page would misread this lesson: ${what}`); };
 
+const bytes = async (file: string) => Buffer.from(await Bun.file(file).bytes());
 export type Rolled = { name: string; slug: string; snapshot: string; snapshotId: string; image: string; plan: Buffer; data: Buffer; last: Pixels };
-/** `kind` names the lesson's computers: "" for the photo, "-list" for the list. */
-export async function roll(kind: string, name: string, stages: Record<string, Step[]>): Promise<Rolled> {
+/** `kind` names the lesson's computers: "" for the photo, "-list" for the list, "-poster" for the poster. `prepare`: something to do on the computer after the filming, that nobody may see.
+ *  AGAIN=1 takes the last film instead of making one, if the internet dropped after it was done. */
+export async function roll(kind: string, name: string, stages: Record<string, Step[]>, prepare?: (m: Machine) => Promise<unknown>): Promise<Rolled> {
   if (process.argv[2]?.startsWith("-") !== false) throw new Error("say where to film, for example: us"); // so that no stray word starts a computer
+  const kept = `${results}/rolled${kind}`; if (process.env.AGAIN) { const [words, plan, data] = await Promise.all([Bun.file(`${kept}.json`).json(), bytes(`${kept}-plan.json`), bytes(`${kept}.bin`)]), film = JSON.parse(plan.toString()); return { ...words, plan, data, last: { ...film, data: new Uint8ClampedArray(await lastPicture(film, data)) } }; }
   const { snapshot: base, image } = await Bun.file(`${results}/base${kind}-${region}.json`).json(), stamp = Date.now(), slug = `${name}-${stamp}`;
   await Promise.all([out, tests].map((d) => mkdir(d, { recursive: true })));
 
@@ -41,6 +44,7 @@ export async function roll(kind: string, name: string, stages: Record<string, St
 
     // Put the film together the way the page does, and compare its last picture with the computer.
     const film = JSON.parse(plan.toString()); last = { ...film, data: new Uint8ClampedArray(await lastPicture(film, data)) };
+    await prepare?.(m);
     const differs = difference(last, pixels(await screenshot(m)));
     console.log(`the film's last picture differs from the computer in ${(differs * 100).toFixed(3)}% of the dots`);
     if (differs > SAME) throw new Error("film and computer don't match");
@@ -54,6 +58,7 @@ export async function roll(kind: string, name: string, stages: Record<string, St
   const steady = await Promise.all([1, 2, 3].map(async () => { const v = await restore(snapshot, 200); try { await desktopReady(v); return await watch(v, 40); } finally { await remove(v); } }));
   console.log("watched for 40 s:", steady.map((s) => (s ? "steady" : "CUT OFF")).join(", "));
   if (steady.includes(false)) throw new Error("the live screen isn't steady, so visitors keep the old computer");
+  await Promise.all([Bun.write(`${kept}.json`, JSON.stringify({ name, slug, snapshot, snapshotId, image })), Bun.write(`${kept}-plan.json`, plan), Bun.write(`${kept}.bin`, data)]);
   return { name, slug, snapshot, snapshotId, image, plan, data, last };
 }
 

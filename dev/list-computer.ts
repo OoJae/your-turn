@@ -6,7 +6,7 @@ import { CANCEL, FIRST, LETTER, SORT } from "../lessons/guest-list";
 import { act } from "../spike/lesson";
 
 const file = (name: string) => Bun.file(`${import.meta.dir}/../machine/list/${name}`).text();
-await freeze("-list", "machine/list/Dockerfile", { "/root/.config/libreoffice/4/user/registrymodifications.xcu": await file("settings.xcu"), "/opt/lesson/guests.py": await file("guests.py") }, async (m) => {
+await freeze("-list", ["machine/list/Dockerfile"], { "/root/.config/libreoffice/4/user/registrymodifications.xcu": await file("settings.xcu"), "/opt/lesson/guests.py": await file("guests.py") }, async (m) => {
   const made = await run(m, "python3 /opt/lesson/guests.py /lesson/guests.ods");
   if (made.code) throw new Error(`the guest list wasn't written: ${made.out}`);
   await start(m, "exec soffice --norestore --nologo --calc /lesson/guests.ods > /tmp/office.log 2>&1");

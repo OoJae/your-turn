@@ -29,6 +29,14 @@ Press either one, on a real spreadsheet. Then undo it, write your own name on th
 
 ![Only the names moved. NUTS! now stands beside Hana, with a ring around it, and the teacher says so.](docs/guest-list.jpg)
 
+## The third lesson
+
+**[Put a word behind a sail](https://its-your-turn.pages.dev/poster).** You know this from magazine covers: the title stands behind somebody's head. The teacher cuts out a sail with four clicks and writes 1973 across it. Then it's your turn, and one click puts the year behind the sail. Pull it to where everyone can read it, write a word of your own, and take the poster home.
+
+![A poster of two sailing boats. YOUR TURN stands behind the big sail in large orange letters, and the sail hides half of the Y.](docs/poster.jpg)
+
+GIMP made this one on a cloud computer, while I filmed the demo video.
+
 ## Why not just a video?
 
 You watch a how-to video, go to the program, and it looks different: other files, other settings, and you've forgotten which button it was. Here there is no going to the program. You're in it, with everything set up to the second where it gets interesting, and the teacher sees what you did.
@@ -49,7 +57,7 @@ The nearest things I know:
 
 **The page checks before it promises.** It compares the live screen with the last picture of the film. Only if they match does it hand you the mouse. If your computer is late, you click inside a recording, and the page says so. It never shows a recording as live.
 
-**The teacher looks at the picture, not at a script.** With the photo, the page measures what your click did to the colours, and the answer follows from that. That works on your own photo too, which nobody has seen before. With the list, it reads who stands in which row, so it can say who has the allergy now ([src/list/read.ts](src/list/read.ts)).
+**The teacher looks at the picture, not at a script.** With the photo, the page measures what your click did to the colours, and the answer follows from that. That works on your own photo too, which nobody has seen before. With the list, it reads who stands in which row, so it can say who has the allergy now ([src/list/read.ts](src/list/read.ts)). With the sail, it reads what lies on top of what, and how much of the word you can see ([src/poster/read.ts](src/poster/read.ts)).
 
 **The teacher has a hand of its own.** You undid too much, or typed over a guest? Then the teacher takes your computer's mouse and keyboard for a moment, puts the list back in order, checks it, and hands it back ([src/list/hand.ts](src/list/hand.ts)).
 
@@ -74,11 +82,11 @@ It runs every visitor's computer. A desktop is saved while it runs, and comes ba
 
 ## What AssemblyAI does
 
-It is the teacher's voice, an AI voice, and the page says so. All 201 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
+It is the teacher's voice, an AI voice, and the page says so. All 247 sentences that the teacher can say were spoken once ([dev/voice.ts](dev/voice.ts)), together with the moment at which each word begins. So a visit costs nothing, nothing about you goes there, and the words on the page follow the voice. The film and the teacher's hand wait for the end of a sentence ([src/voice/voice.ts](src/voice/voice.ts)).
 
 ## What Firecrawl does
 
-GIMP and LibreOffice have good manuals that nobody opens in the middle of a video. Once a week Firecrawl reads the six pages that belong to the lessons, and picks the sentence about each step. You see that line, with its link, when you pause the film or press "I'm stuck". An AI does the picking, so a line is only kept if it stands on the page word for word ([convex/firecrawl.ts](convex/firecrawl.ts), [the about page](https://its-your-turn.pages.dev/about)). One reading costs 50 of the 1,000 free credits a month, however many people visit.
+GIMP and LibreOffice have good manuals that nobody opens in the middle of a video. Once a week Firecrawl reads the eleven pages that belong to the lessons, and picks the sentence about each step. You see that line, with its link, when you pause the film or press "I'm stuck". An AI does the picking, so a line is only kept if it stands on the page word for word ([convex/firecrawl.ts](convex/firecrawl.ts), [the about page](https://its-your-turn.pages.dev/about)). One reading costs 75 of the 1,000 free credits a month, however many people visit.
 
 ## What Sentry does
 
@@ -95,15 +103,17 @@ If you don't click for six seconds, a button appears: "I'm stuck". The teacher t
 | Two visitors vanished without a word | Noticed after 50 s, computers wiped | `bun run real-crowd 19 2` |
 | 78 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on, stuck at every step, with a friend | 78 of 78, on pretend computers | `bun run browser` |
 | 60 more with the guest list: both buttons, too many undos, names in other alphabets, a guest overwritten, and the same bad lines | 60 of 60, on pretend computers | `bun run browser-list` |
+| 50 more with the sail: pulls too short and too long, layers in the wrong order, words in other alphabets, two posters, and the same bad lines | 50 of 50, on pretend computers | `bun run browser-poster` |
 | The photo lesson on real computers, for 15 of them | 15 of 15, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
 | The guest list on real computers | 20 of 20 visitors | `REAL=1 bun run browser-list "a mouse"` |
+| The sail on real computers | 17 of 17 visitors, after I fixed one fault that only they showed | `REAL=1 bun run browser-poster "a mouse"` |
 | One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
 
 Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).
 
 ## What it can't do yet
 
-- **There are two lessons.** Film, line, friend, voice and credits are shared ([src/player/](src/player/)). A new lesson needs a script ([lessons/guest-list.ts](lessons/guest-list.ts)), a saved computer, a film, and a teacher who can read what is on the screen. That last part is the work.
+- **There are three lessons.** Film, line, friend, voice and credits are shared ([src/player/](src/player/)). A new lesson needs a script ([lessons/guest-list.ts](lessons/guest-list.ts)), a saved computer, a film, and a teacher who can read what is on the screen. That last part is the work.
 - **It runs on free credit.** There are about 200 turns a day, two for each browser. After that you get the film and the recording. The page always says which of the two you're in.
 - **All computers are in the US.** From Lagos, where I built it, one message and its answer take 0.2 s on a good line and 3 s on a bad one, so far away a click feels slower.
 - **One friend at a time.** A second one with the same link is told to wait. There is no chat either, only a few words beside the hand.
@@ -111,12 +121,12 @@ Speeds were measured by a helper computer in the US, beside the machines. Add yo
 
 ## Run it yourself
 
-Both lessons, with no account and nothing to pay. A pretend computer draws saved pictures instead of the real programs:
+All three lessons, with no account and nothing to pay. A pretend computer draws saved pictures instead of the real programs:
 
 ```
 bun install
 bun run pretend     # in one terminal
-bun run dev         # in another, then open http://localhost:5183 or http://localhost:5183/list
+bun run dev         # in another, then open http://localhost:5183, or /list, or /poster
 ```
 
 For real computers you need a free Convex account and a Daytona key. [.env.local.example](.env.local.example) says where the key goes, and [spike/README.md](spike/README.md) how the computer is built, saved and filmed. `bun run connect` then hands both to your own Convex.
@@ -126,19 +136,21 @@ bun run test        # the rules: line, ledger, limits, teacher, colours
 bun run check       # types
 bun run browser     # 78 visitors in hidden browsers, with the photo
 bun run browser-list   # 60 more, with the list
+bun run browser-poster # 50 more, with the sail
 ```
 
 | Folder | What is in it |
 |---|---|
 | `convex/` | who gets in, whose computer it is, the ledger, everyone's clicks, friends |
-| `src/` | the pages: `player/` is shared, `photo/` and `list/` are the two lessons, `friend/` is a friend's page |
+| `src/` | the pages: `player/` is shared, `photo/`, `list/` and `poster/` are the three lessons, `friend/` is a friend's page |
 | `lessons/` | each lesson as a script: the teacher's steps and words |
 | `machine/` | what runs inside the cloud computer |
 | `dev/` | filming, going online, the pretend computer, the hidden visitors |
+| `video/` | how the demo video is filmed and cut: every click in it is a real one |
 | `spike/` | the first tests, which decided whether this could be built at all, and their diary |
 
 ## Thanks
 
-The photo is by Mike Lien, from June 1973: [US National Archives, 412-DA-6915](https://catalog.archives.gov/id/549400), free to use. The guests are made up. GIMP and LibreOffice do the real work. [TigerVNC](https://tigervnc.org) and [noVNC](https://novnc.com) carry its screen to you.
+The photo is by Mike Lien, from June 1973: [US National Archives, 412-DA-6915](https://catalog.archives.gov/id/549400), free to use. The guests are made up. GIMP and LibreOffice do the real work. [TigerVNC](https://tigervnc.org) and [noVNC](https://novnc.com) carry its screen to you. The letters are [Caprasimo](https://fontsource.org/fonts/caprasimo) and [Jost](https://fontsource.org/fonts/jost).
 
 The code here is under the [MIT licence](LICENSE). What it uses comes with licences of its own.

@@ -3397,6 +3397,903 @@
     4066,
     4386
    ]
+  },
+  "How did the year get behind the sail? With one click, and that one is yours.": {
+   "id": "d6821a7b96",
+   "ms": 5196,
+   "words": [
+    0,
+    105,
+    345,
+    505,
+    825,
+    1145,
+    1385,
+    1545,
+    2585,
+    2825,
+    3145,
+    3705,
+    3945,
+    4185,
+    4345,
+    4585
+   ]
+  },
+  "This is the photo without the year. The program is GIMP, and it’s free.": {
+   "id": "0c1828bc59",
+   "ms": 4998,
+   "words": [
+    0,
+    162,
+    322,
+    482,
+    882,
+    1362,
+    1602,
+    2402,
+    2562,
+    3122,
+    3442,
+    3922,
+    4082,
+    4482
+   ]
+  },
+  "First the sail. Its edges are straight, so I click from corner to corner.": {
+   "id": "921ae0600b",
+   "ms": 4904,
+   "words": [
+    80,
+    400,
+    640,
+    1440,
+    1680,
+    2080,
+    2320,
+    2880,
+    3040,
+    3360,
+    3600,
+    3840,
+    4160,
+    4400
+   ]
+  },
+  "Copy, paste. Now a second sail lies exactly on top of the first one.": {
+   "id": "899b51ea70",
+   "ms": 5320,
+   "words": [
+    160,
+    720,
+    1680,
+    2080,
+    2240,
+    2640,
+    2960,
+    3520,
+    3920,
+    4160,
+    4320,
+    4480,
+    4640,
+    4960
+   ]
+  },
+  "Then I write the year, in big letters.": {
+   "id": "d679ed865b",
+   "ms": 2289,
+   "words": [
+    0,
+    104,
+    344,
+    584,
+    744,
+    1144,
+    1384,
+    1624
+   ]
+  },
+  "It’s in front of the sail. That list is a pile, and the year lies on top.": {
+   "id": "1372863420",
+   "ms": 4905,
+   "words": [
+    0,
+    169,
+    329,
+    569,
+    729,
+    889,
+    1689,
+    2009,
+    2249,
+    2409,
+    2569,
+    3209,
+    3369,
+    3609,
+    3929,
+    4249,
+    4569
+   ]
+  },
+  "A year, a sail and a photo lie on a pile. The year should be behind the sail.": {
+   "id": "7aeb18ba0e",
+   "ms": 5706,
+   "words": [
+    0,
+    240,
+    720,
+    960,
+    1360,
+    1520,
+    1680,
+    2160,
+    2400,
+    2560,
+    2720,
+    3600,
+    3760,
+    4160,
+    4320,
+    4640,
+    4960,
+    5200
+   ]
+  },
+  "It moves, but it’s still in front of the sail. First the arrow in the ring.": {
+   "id": "f2c2581d1e",
+   "ms": 4626,
+   "words": [
+    0,
+    166,
+    646,
+    806,
+    1126,
+    1286,
+    1526,
+    1686,
+    1846,
+    2006,
+    2886,
+    3286,
+    3446,
+    3766,
+    3926,
+    4086
+   ]
+  },
+  "And there it is, behind the sail. That was one click.": {
+   "id": "10a916bf35",
+   "ms": 3686,
+   "words": [
+    0,
+    178,
+    418,
+    498,
+    1058,
+    1298,
+    1458,
+    2338,
+    2578,
+    2898,
+    3218
+   ]
+  },
+  "Now pull it out until everyone can read the year. Drag anywhere on the photo, to the right.": {
+   "id": "09a93cffb8",
+   "ms": 5719,
+   "words": [
+    0,
+    308,
+    468,
+    708,
+    1028,
+    1588,
+    1828,
+    1988,
+    2308,
+    2468,
+    3428,
+    3988,
+    4308,
+    4388,
+    4548,
+    4948,
+    5108,
+    5268
+   ]
+  },
+  "And back. Whatever is higher in the list covers what is lower. That’s the whole trick.": {
+   "id": "f536c4ac4b",
+   "ms": 5631,
+   "words": [
+    80,
+    400,
+    1120,
+    1600,
+    1840,
+    2240,
+    2320,
+    2480,
+    2880,
+    3280,
+    3440,
+    3680,
+    4240,
+    4560,
+    4800,
+    5200
+   ]
+  },
+  "Something else moved. I’ll stack the pile again.": {
+   "id": "7c16fcf5c3",
+   "ms": 3462,
+   "words": [
+    80,
+    480,
+    800,
+    1600,
+    2080,
+    2320,
+    2480,
+    2960
+   ]
+  },
+  "That wasn’t the year, that was another layer. I’ll stack the pile again.": {
+   "id": "bb7dad3553",
+   "ms": 4585,
+   "words": [
+    0,
+    203,
+    523,
+    683,
+    1083,
+    1323,
+    1643,
+    1963,
+    2763,
+    3163,
+    3403,
+    3563,
+    4043
+   ]
+  },
+  "I can’t find the pile any more. Start again for a fresh computer.": {
+   "id": "21dc8a657c",
+   "ms": 4231,
+   "words": [
+    80,
+    240,
+    560,
+    880,
+    1040,
+    1360,
+    1680,
+    2480,
+    2800,
+    3040,
+    3120,
+    3280,
+    3760
+   ]
+  },
+  "Now a word of your own. A name, a place, whatever you like.": {
+   "id": "090376a3bd",
+   "ms": 3764,
+   "words": [
+    0,
+    232,
+    392,
+    632,
+    792,
+    1032,
+    1512,
+    1752,
+    2152,
+    2392,
+    2792,
+    3112,
+    3352
+   ]
+  },
+  "I’ll write it for you, letter by letter.": {
+   "id": "e387dc7dfe",
+   "ms": 2219,
+   "words": [
+    0,
+    154,
+    394,
+    634,
+    794,
+    1194,
+    1514,
+    1754
+   ]
+  },
+  "There it is, half behind the sail. Pull it wherever you like.": {
+   "id": "96040c537a",
+   "ms": 3499,
+   "words": [
+    0,
+    135,
+    295,
+    615,
+    1015,
+    1255,
+    1415,
+    2135,
+    2295,
+    2535,
+    2855,
+    3095
+   ]
+  },
+  "GIMP is saving your poster.": {
+   "id": "1af40d9a29",
+   "ms": 1741,
+   "words": [
+    80,
+    320,
+    560,
+    960,
+    1120
+   ]
+  },
+  "The time is nearly up, so GIMP saves your poster now.": {
+   "id": "3924e28834",
+   "ms": 3096,
+   "words": [
+    0,
+    140,
+    380,
+    540,
+    860,
+    1180,
+    1420,
+    1660,
+    1980,
+    2140,
+    2620
+   ]
+  },
+  "That’s your poster, just as GIMP made it. Keep it.": {
+   "id": "7a9bea044e",
+   "ms": 3195,
+   "words": [
+    0,
+    209,
+    369,
+    1009,
+    1169,
+    1409,
+    1729,
+    1889,
+    2689,
+    2849
+   ]
+  },
+  "Now everyone can read it.": {
+   "id": "e869f80d22",
+   "ms": 1893,
+   "words": [
+    80,
+    960,
+    1200,
+    1360,
+    1520
+   ]
+  },
+  "Your turn. Click the arrow that points down, under the list. Once.": {
+   "id": "00a66633b8",
+   "ms": 5332,
+   "words": [
+    80,
+    400,
+    1280,
+    1520,
+    1760,
+    2080,
+    2320,
+    2720,
+    3200,
+    3440,
+    3600,
+    4720
+   ]
+  },
+  "Your computer is taking too long. Click the arrow that points down in this recording for now.": {
+   "id": "0afec403ca",
+   "ms": 5410,
+   "words": [
+    0,
+    317,
+    557,
+    797,
+    1117,
+    1357,
+    2157,
+    2397,
+    2637,
+    3037,
+    3197,
+    3597,
+    3837,
+    3997,
+    4397,
+    4797,
+    4957
+   ]
+  },
+  "The recording only answers clicks on the arrows and on the photo.": {
+   "id": "2912c6a8fc",
+   "ms": 3833,
+   "words": [
+    0,
+    264,
+    744,
+    1064,
+    1624,
+    1944,
+    2104,
+    2344,
+    2824,
+    2984,
+    3144,
+    3304
+   ]
+  },
+  "And there it is, behind the sail. The real program did this when we filmed it. Click the photo, and it comes out.": {
+   "id": "78aecb30eb",
+   "ms": 6530,
+   "words": [
+    80,
+    320,
+    480,
+    640,
+    1120,
+    1360,
+    1520,
+    2240,
+    2400,
+    2720,
+    3200,
+    3360,
+    3600,
+    3760,
+    4000,
+    4240,
+    4640,
+    4960,
+    5120,
+    5520,
+    5680,
+    5840,
+    6160
+   ]
+  },
+  "The pile is as it was. Click the arrow that points down, once.": {
+   "id": "6a2c6f2398",
+   "ms": 4762,
+   "words": [
+    11,
+    171,
+    651,
+    1051,
+    1211,
+    1451,
+    2411,
+    2651,
+    2891,
+    3211,
+    3451,
+    3851,
+    4171
+   ]
+  },
+  "The small arrow in the ring, under the list. One click is enough.": {
+   "id": "58afeb556a",
+   "ms": 3751,
+   "words": [
+    0,
+    246,
+    566,
+    886,
+    1046,
+    1206,
+    1606,
+    1926,
+    2086,
+    2646,
+    2966,
+    3126,
+    3446
+   ]
+  },
+  "Press on the photo and hold. Move to the right, and let go.": {
+   "id": "75d1b6b9a5",
+   "ms": 4219,
+   "words": [
+    80,
+    320,
+    400,
+    560,
+    1040,
+    1280,
+    2160,
+    2480,
+    2560,
+    2720,
+    3200,
+    3440,
+    3680
+   ]
+  },
+  "The other small arrow, the left one. One click brings the year back.": {
+   "id": "f96d38229e",
+   "ms": 4649,
+   "words": [
+    0,
+    117,
+    517,
+    837,
+    1237,
+    1397,
+    1717,
+    2597,
+    2917,
+    3317,
+    3637,
+    3877,
+    4197
+   ]
+  },
+  "Gone. It lies under the whole photo now. Click the arrow that points up.": {
+   "id": "8ae04acaad",
+   "ms": 4786,
+   "words": [
+    80,
+    720,
+    960,
+    1280,
+    1520,
+    1680,
+    2000,
+    2400,
+    3120,
+    3360,
+    3520,
+    3840,
+    4080,
+    4480
+   ]
+  },
+  "One too many. Now it’s in front of the sail again. Click the arrow that points down, once.": {
+   "id": "949cde1341",
+   "ms": 5765,
+   "words": [
+    80,
+    400,
+    640,
+    1360,
+    1520,
+    1760,
+    1920,
+    2080,
+    2240,
+    2400,
+    2800,
+    3440,
+    3680,
+    3840,
+    4240,
+    4400,
+    4800,
+    5200
+   ]
+  },
+  "There. The year stands behind the sail, and nobody had to paint anything.": {
+   "id": "4ecfb14b10",
+   "ms": 4711,
+   "words": [
+    80,
+    560,
+    720,
+    1120,
+    1680,
+    1920,
+    2080,
+    2720,
+    2880,
+    3360,
+    3520,
+    3680,
+    4000
+   ]
+  },
+  "A bit further to the right. The sail still hides too much of it.": {
+   "id": "a0a242ef61",
+   "ms": 3335,
+   "words": [
+    0,
+    93,
+    333,
+    653,
+    813,
+    973,
+    1293,
+    1453,
+    1853,
+    2173,
+    2573,
+    2813,
+    2973,
+    3053
+   ]
+  },
+  "That was a bit too far, and it leaves the photo. Drag it back to the left.": {
+   "id": "a230528c77",
+   "ms": 4761,
+   "words": [
+    0,
+    193,
+    353,
+    513,
+    753,
+    1073,
+    1393,
+    1553,
+    1793,
+    2113,
+    2273,
+    3233,
+    3473,
+    3713,
+    3953,
+    4033,
+    4193
+   ]
+  },
+  "And what if you click that arrow once more?": {
+   "id": "0ec0c4ec13",
+   "ms": 2301,
+   "words": [
+    0,
+    95,
+    255,
+    415,
+    655,
+    815,
+    1055,
+    1455,
+    1775
+   ]
+  },
+  "There it is again. Now drag it to the right, until everyone can read the year.": {
+   "id": "573fde9541",
+   "ms": 4924,
+   "words": [
+    13,
+    173,
+    333,
+    653,
+    1533,
+    2013,
+    2173,
+    2333,
+    2413,
+    2573,
+    3053,
+    3613,
+    3853,
+    4013,
+    4253,
+    4413
+   ]
+  },
+  "Your turn. Tap the arrow that points down, under the list. Once.": {
+   "id": "1be20cce53",
+   "ms": 5176,
+   "words": [
+    80,
+    400,
+    1200,
+    1440,
+    1680,
+    2000,
+    2240,
+    2640,
+    3120,
+    3360,
+    3520,
+    4560
+   ]
+  },
+  "Your computer is taking too long. Tap the arrow that points down in this recording for now.": {
+   "id": "4727df4506",
+   "ms": 5763,
+   "words": [
+    0,
+    400,
+    720,
+    960,
+    1360,
+    1600,
+    2480,
+    2720,
+    2960,
+    3360,
+    3520,
+    3920,
+    4240,
+    4400,
+    4720,
+    5120,
+    5280
+   ]
+  },
+  "The recording only answers taps on the arrows and on the photo.": {
+   "id": "67e8c326cd",
+   "ms": 3830,
+   "words": [
+    0,
+    255,
+    735,
+    1135,
+    1695,
+    2015,
+    2175,
+    2335,
+    2815,
+    2975,
+    3135,
+    3295
+   ]
+  },
+  "And there it is, behind the sail. The real program did this when we filmed it. Tap the photo, and it comes out.": {
+   "id": "e2bfc1c59d",
+   "ms": 7309,
+   "words": [
+    80,
+    400,
+    640,
+    800,
+    1360,
+    1680,
+    1840,
+    2640,
+    2720,
+    3040,
+    3600,
+    3760,
+    4000,
+    4160,
+    4400,
+    4640,
+    5280,
+    5520,
+    5680,
+    6240,
+    6400,
+    6640,
+    6960
+   ]
+  },
+  "The pile is as it was. Tap the arrow that points down, once.": {
+   "id": "f1b3013ebe",
+   "ms": 4974,
+   "words": [
+    0,
+    149,
+    709,
+    1029,
+    1189,
+    1429,
+    2389,
+    2629,
+    2869,
+    3189,
+    3429,
+    3829,
+    4389
+   ]
+  },
+  "The small arrow in the ring, under the list. One tap is enough.": {
+   "id": "084584251c",
+   "ms": 3519,
+   "words": [
+    0,
+    224,
+    544,
+    944,
+    1024,
+    1184,
+    1504,
+    1824,
+    1984,
+    2304,
+    2624,
+    2864,
+    3184
+   ]
+  },
+  "The other small arrow, the left one. One tap brings the year back.": {
+   "id": "78a842dd25",
+   "ms": 4300,
+   "words": [
+    0,
+    140,
+    460,
+    780,
+    1100,
+    1340,
+    1660,
+    2380,
+    2700,
+    3020,
+    3340,
+    3500,
+    3900
+   ]
+  },
+  "Gone. It lies under the whole photo now. Tap the arrow that points up.": {
+   "id": "eb96f878b0",
+   "ms": 4844,
+   "words": [
+    80,
+    800,
+    1040,
+    1280,
+    1520,
+    1680,
+    2000,
+    2400,
+    3120,
+    3360,
+    3600,
+    4000,
+    4240,
+    4560
+   ]
+  },
+  "One too many. Now it’s in front of the sail again. Tap the arrow that points down, once.": {
+   "id": "81331b8213",
+   "ms": 6335,
+   "words": [
+    80,
+    400,
+    640,
+    1440,
+    1680,
+    1920,
+    2080,
+    2240,
+    2400,
+    2560,
+    3040,
+    3760,
+    4080,
+    4240,
+    4640,
+    4800,
+    5200,
+    5760
+   ]
+  },
+  "And what if you tap that arrow once more?": {
+   "id": "7cbf8307ad",
+   "ms": 2359,
+   "words": [
+    0,
+    130,
+    290,
+    450,
+    690,
+    850,
+    1170,
+    1490,
+    1890
+   ]
   }
  }
 }

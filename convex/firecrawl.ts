@@ -1,12 +1,13 @@
 // The official manuals of GIMP and LibreOffice have a line about each step of the lessons. Firecrawl looks them up once a week, and the page shows it, with a link, to whoever pauses the film or is stuck.
-// No visitor waits for Firecrawl, and it hears of none. One reading costs 50 of the 1,000 free credits a month.
+// No visitor waits for Firecrawl, and it hears of none. One reading costs 75 of the 1,000 free credits a month.
 import { v } from "convex/values";
 import { MANUAL as LIST } from "../lessons/guest-list";
 import { MANUAL as PHOTO } from "../lessons/old-photo";
+import { MANUAL as POSTER } from "../lessons/poster";
 import { api, internal } from "./_generated/api";
 import { env, internalAction, internalMutation, query } from "./_generated/server";
 
-const MANUAL = { ...PHOTO, ...LIST }; // no step has the same name in both
+const MANUAL = { ...PHOTO, ...LIST, ...POSTER }; // no step has the same name in two of them
 const FRESH = 3 * 86_400_000; // ms. In a younger reading only what is missing is looked up.
 
 /** Text as a reader sees it, without Markdown's signs. */

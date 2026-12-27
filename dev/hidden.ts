@@ -1,4 +1,4 @@
-// Hidden browsers with pretend visitors in them, for the checks of both lessons (dev/browser.ts, dev/browser-list.ts).
+// Hidden browsers with pretend visitors in them, for the checks of every lesson (dev/browser.ts, dev/browser-list.ts, dev/browser-poster.ts).
 // LOG=1 also prints what the page logs. SHOTS=<folder> keeps a picture of every place where a visitor is stuck.
 // They need the page (`bun run dev`, or the finished one: `bun dev/online.ts try`), the pretend computer (`bun run pretend`) and PRETEND_SCREEN set on Convex.
 // PAGE and DESK=<port of a second pretend computer>, so that two runs don't get into each other's way.
@@ -64,7 +64,7 @@ export function prepare({ lines, rooms, convex, film, odd, queue, spent, silent,
     const kind = lines[Math.min(n, lines.length - 1)];
     if (kind === "never" || (kind === "late" && performance.now() < 24_000)) return new Real(nobody);
     page.calls = ++n; // to computers that answered
-    const ws = page.computer = new Real(`${url}${kind === "late" || kind === "cut" ? "" : kind === "drop" || kind === "keep" ? `${kind}-${me}` : kind}&me=${me}${location.pathname.startsWith("/list") ? "&lesson=list" : ""}`);
+    const ws = page.computer = new Real(`${url}${kind === "late" || kind === "cut" ? "" : kind === "drop" || kind === "keep" ? `${kind}-${me}` : kind}&me=${me}${/^\/(list|poster)/.test(location.pathname) ? `&lesson=${location.pathname.slice(1).replace(".html", "")}` : ""}`);
     if (kind === "cut") ws.addEventListener("open", () => setTimeout(() => ws.close(), 1500)); // long before the visitor's turn
     return ws;
   }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3, prototype: Real.prototype });
@@ -170,7 +170,7 @@ export class Visitor {
   async fits(where: string) {
     if (!this.sizes) return;
     await this.page.waitForTimeout(400);
-    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, .manual, .noted, .with, .invite p, .invite input, .row14 input, .row14 + p, .poll > *, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); if (e.matches("button") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) return `${e.textContent}: cut off`; return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
+    const out = await this.page.evaluate(() => [...document.querySelectorAll(".gate, .say p, .manual, .noted, .with, .invite p, .invite input, .row14 input, .row14 + p, .word input, .word + p, .mine-poster img, .poll > *, nav button:not(.helper), nav a")].flatMap((e) => { const r = e.getBoundingClientRect(); if (e.matches("button") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)) return `${e.textContent}: cut off`; return r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 ? [] : `${e.className || e.textContent}: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`; }));
     if (out.length) throw new Error(`out of sight at "${where}": ${out.join(", ")}`);
   }
 }

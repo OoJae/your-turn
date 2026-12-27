@@ -10,6 +10,7 @@ import { sentence } from "../convex/firecrawl";
 import schema from "../convex/schema";
 import { MANUAL as LIST } from "../lessons/guest-list";
 import { MANUAL as PHOTO } from "../lessons/old-photo";
+import { MANUAL as POSTER } from "../lessons/poster";
 
 const modules = import.meta.glob("../convex/**/*.*s"), NOON = Date.UTC(2027, 0, 4, 12), DAY = 86_400_000, BROWSER = "a-browser-that-nobody-may-know";
 let crawled: { url: string; formats: unknown[] }[], sent: { url: string; init: RequestInit }[], answer: (n: number) => Response, sentry: () => Response;
@@ -41,7 +42,7 @@ async function open() {
   const read = async () => { let done = false; const it = t.action(internal.firecrawl.read, {}).finally(() => { done = true; }); while (!done) { await vi.advanceTimersByTimeAsync(500); } return it; };
   return { t, pass, come, read };
 }
-const MANUAL = { ...PHOTO, ...LIST }, ALL = Object.keys(MANUAL).length;
+const MANUAL = { ...PHOTO, ...LIST, ...POSTER }, ALL = Object.keys(MANUAL).length;
 /** What Sentry was told: the envelope's three lines. */
 const told = (n = 0) => { const [head, item, event] = (sent[n].init.body as string).split("\n"); return { head: JSON.parse(head), item: JSON.parse(item), event: JSON.parse(event), size: new TextEncoder().encode(event).length }; };
 
@@ -72,8 +73,8 @@ test("asks Firecrawl again when it is busy, not when it refuses, and nothing tha
   vi.stubEnv("FIRECRAWL_API_KEY", ""); crawled = []; await read(); expect(crawled.length).toBe(0);
 });
 test("a new lesson's steps are looked up at once, and only these", async () => {
-  const { t, read } = await open(); await t.mutation(internal.firecrawl.keep, { lines: Object.entries(PHOTO).map(([step, { url }]) => ({ step, says: "A line from yesterday, before there was a second lesson.", url })) }); await read();
-  expect(crawled.map((c) => c.url)).toEqual(Object.values(LIST).map((m) => m.url)); const { lines } = (await t.query(api.firecrawl.manual, {}))!; expect(lines.length).toBe(ALL); expect(lines.filter((l) => l.says.includes("yesterday")).length).toBe(Object.keys(PHOTO).length);
+  const { t, read } = await open(); await t.mutation(internal.firecrawl.keep, { lines: Object.entries(PHOTO).map(([step, { url }]) => ({ step, says: "A line from yesterday, before there were other lessons.", url })) }); await read();
+  expect(crawled.map((c) => c.url)).toEqual([...Object.values(LIST), ...Object.values(POSTER)].map((m) => m.url)); const { lines } = (await t.query(api.firecrawl.manual, {}))!; expect(lines.length).toBe(ALL); expect(lines.filter((l) => l.says.includes("yesterday")).length).toBe(Object.keys(PHOTO).length);
 });
 test("whoever is stuck is counted once for each step, and Sentry hears where, but not who", async () => {
   const { pass, come } = await open(), one = await come(), two = await come("somebody-else-altogether");

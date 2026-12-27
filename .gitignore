@@ -9,3 +9,7 @@ spike/results/
 .agents/
 .claude/
 skills-lock.json
+# the demo video: its footage, its project and the film itself. video/*.ts makes them
+video/takes/
+video/cut/
+video/*.mp4

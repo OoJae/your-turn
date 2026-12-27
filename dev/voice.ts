@@ -9,7 +9,10 @@ import { ownSay, SAY, SKIPPED, UNDONE, type Colour, type Place } from "../lesson
 import { about, OWN } from "../src/photo/own/words";
 import { coach, INSTEAD, MISSED, opening, reply, type Seen, type Step, tip } from "../src/photo/coach";
 import * as list from "../src/list/coach";
+import * as POSTER from "../lessons/poster";
+import * as poster from "../src/poster/coach";
 import { YOU, type State } from "../src/list/read";
+import type { Pile } from "../src/poster/read";
 import { COMING, HERE, later, onItsWay, RECONNECT, TIME, WIPED, WRAP } from "../src/player/words";
 import { HOLD, RETURNING, YOURS } from "../src/photo/rewind";
 import type { Snag } from "../src/live/desk";
@@ -45,6 +48,13 @@ export function lines() {
     add(later(list.INSTEAD(phone)), list.MISSED(phone), list.letter(phone), ...(["choose", "arrow", "letter", "sort"] satisfies Snag[]).map((at) => list.tip(at, phone)));
     for (const step of ["choose", "apart", "arrow", "together", "letter", "sort", "placed", "gone"] satisfies list.Step[]) for (const state of ["start", "together", "apart", "unclear"] satisfies State[]) for (const nuts of ["Hana", "Grandma Rose", YOU]) for (let n = 0; n < 16; n++)
       add(list.coach(step, { state, nuts, asking: !!(n & 1), picked: !!(n & 2), you: !!(n & 4), rested: !!(n & 8), place: 3, names: ["Name", "Ada", YOU, "Ben"] }, phone)?.say);
+  }
+  // The lesson with the sail.
+  { const { FRONT, BEHIND, PULL, STACKED, PUT_BACK, WRONG, GONE, WORD, WRITING, FAILED, YOURS, SAVING, LATE, SAVED, OUT } = poster; add(...Object.values(POSTER.SAY), POSTER.SKIPPED, FRONT, BEHIND, PULL, STACKED, PUT_BACK, WRONG, GONE, WORD, WRITING, FAILED, YOURS, SAVING, LATE, SAVED, OUT); }
+  for (const phone of [false, true]) {
+    add(poster.OPENING(phone), later(poster.INSTEAD(phone)), poster.MISSED(phone), poster.RECORDED(phone), poster.REDO(phone), ...(["lower", "pull", "raise"] satisfies Snag[]).map((at) => poster.tip(at, phone)));
+    for (const step of ["lower", "behind", "pull", "there", "dare", "raise", "stacked", "yours", "gone"] satisfies poster.Step[]) for (const state of ["front", "behind", "under", "unclear"] satisfies Pile["state"][]) for (const share of [0.3, 1]) for (let n = 0; n < 32; n++)
+      add(poster.coach(step, { state, share, edge: !!(n & 1), still: !!(n & 2), dragged: !!(n & 4), own: !!(n & 8), rested: !!(n & 16) }, phone)?.say);
   }
   return [...all];
 }

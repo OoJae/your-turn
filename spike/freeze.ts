@@ -2,8 +2,8 @@
 import { api, ARCH, DESK, explain, imageHome, newDesk, now, passing, put, region, remove, run, save, screenshot, sleep, start, waitFor, windows, type Machine } from "./daytona";
 import { difference } from "./picture";
 
-/** `kind` names the computer: "" for the photo lesson, "-list" for the list. `open` starts the program and gets it ready; `alone` is the title of the only window that may be open. IMAGE=<name> uses an image that was built before. */
-export async function freeze(kind: string, dockerfile: string, files: Record<string, string>, open: (m: Machine) => Promise<void>, alone: RegExp) {
+/** `kind` names the computer: "" for the photo lesson, "-list" for the list, "-poster" for the poster. `dockerfile`: one or more pieces of a recipe. `open` starts the program and gets it ready; `alone` is the title of the only window that may be open. IMAGE=<name> uses an image that was built before. */
+export async function freeze(kind: string, dockerfile: string[], files: Record<string, string | Uint8Array>, open: (m: Machine) => Promise<void>, alone: RegExp) {
   const stamp = process.env.STAMP ?? new Date().toISOString().slice(0, 16).replace(/\D/g, ""), at = (path: string) => Bun.file(`${import.meta.dir}/../${path}`).text();
   const image = process.env.IMAGE ?? `your-turn-desk${kind}-${region}-${stamp}`, snapshot = `your-turn-s0${kind}-${region}-${stamp}`, note = `base${kind}-${region}`, shot = `spike/results/${note}.png`;
   let m: Machine | undefined, result: Record<string, unknown> | undefined;
@@ -11,7 +11,7 @@ export async function freeze(kind: string, dockerfile: string, files: Record<str
     let t = now();
     let imageBytes: number | undefined, buildSeconds: number | undefined;
     if (!process.env.IMAGE) {
-      const op = await api("POST", "/images", { name: image, region_id: imageHome, cpu_arch: ARCH, dockerfile: await at(dockerfile) });
+      const op = await api("POST", "/images", { name: image, region_id: imageHome, cpu_arch: ARCH, dockerfile: (await Promise.all(dockerfile.map(at))).join("\n") });
       console.log(`building ${image} ...`);
       imageBytes = (await waitFor(`/images/${op.id}`, "ready", 20 * 60_000)).bytes;
       buildSeconds = Math.round((now() - t) / 1000);

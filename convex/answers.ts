@@ -18,7 +18,7 @@ const plain = ({ inside, computers, left, line }: House): House => ({ inside, co
 const same = (a: House | null, b: House) => !!a && a.inside === b.inside && a.computers === b.computers && a.left.everyone === b.left.everyone && a.left.contest === b.left.contest && a.line.join() === b.line.join();
 
 export const house = query({ args: {}, handler: async (ctx) => { const h = await ctx.db.query("house").first(); return h && plain(h); } });
-export const sea = query({ args: {}, handler: async (ctx) => { const s = await ctx.db.query("sea").first(); return s && { dots: s.dots, totals: s.totals }; } });
+export const sea = query({ args: {}, handler: async (ctx) => { const s = await ctx.db.query("sea").first(); return s && { dots: s.dots, boats: s.boats, totals: s.totals }; } });
 
 /** Something changed that everybody sees. However much happens, a page gets one update in ten seconds. */
 export const refresh = (ctx: MutationCtx): Promise<unknown> => ping(ctx, components.batchWorker, { name: "house", workQuery: internal.answers.news, workerMutation: internal.answers.hang, config: { debounceMs: 2000 } });
@@ -48,10 +48,11 @@ export const hang = internalMutation({
     const old = await ctx.db.query("house").first();
     if (!old) await ctx.db.insert("house", is); else if (!same(old, is)) await ctx.db.replace("house", old._id, is);
     if (fresh.length) {
-      const s = await ctx.db.query("sea").first(), totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0, ...s?.totals };
+      const s = await ctx.db.query("sea").first(), totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0, poster: 0, ...s?.totals };
       for (const a of fresh) totals[a.colour]++;
       const dots = [...(s?.dots ?? []), ...fresh.flatMap((a) => { const c = COLOURS.indexOf(a.colour as (typeof COLOURS)[number]); return c < 0 ? [] : a.x + 1280 * (a.y + 720 * c); })].slice(-NEWEST);
-      if (s) await ctx.db.replace("sea", s._id, { totals, dots }); else await ctx.db.insert("sea", { totals, dots });
+      const boats = [...(s?.boats ?? []), ...fresh.filter((a) => a.colour === "poster").map((a) => a.x + 1280 * a.y)].slice(-NEWEST); // one for each finished poster
+      if (s) await ctx.db.replace("sea", s._id, { totals, dots, boats }); else await ctx.db.insert("sea", { totals, dots, boats });
     }
     return { debounceMs: is.line.length ? BUSY : CALM };
   },

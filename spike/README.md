@@ -225,6 +225,17 @@ Built on 26 December 2026: a guest list in LibreOffice Calc, on a computer of it
 - **Even a hidden visitor has to wait for the picture.** On a phone it slides to the next step for 0.6 s. A check tapped after 0.5 s and missed the red jacket by 13 dots, and the teacher rightly answered what had been hit. The fault was the check's, and only a real computer showed it.
 - **The hand is quicker than the voice**, again. The teacher cut off "Everything is back in its place", and only the hidden visitor who listens to every sentence noticed.
 
+### What the third lesson taught
+Built on 27 December 2026: a word behind a sail in GIMP, on a computer of its own (`machine/poster/`, `dev/poster-computer.ts`, `dev/film-poster.ts`).
+
+- **Choose a sail, not a dog.** The usual example of this trick is a person or an animal, and cutting one out takes minutes. A sail has four straight edges, so the teacher needs four clicks and nothing has to be sped up or skipped.
+- **The page reads the pile by its small pictures.** GIMP shows one beside each layer. They look the same wherever the layer lies, so the page knows the order without reading a word (`src/poster/read.ts`). How much of the year stands out from behind the sail is a count of orange dots.
+- **Keys go to whatever is open.** The Tab key hid all of GIMP's boxes, and "m", which should have picked the Move tool, was written into the year. Now the teacher presses Enter there, and clicks the tool.
+- **A film must survive a dropped connection.** Mine went away while a finished film was being checked, and the recording was lost. `dev/roll.ts` now keeps a finished film, and `AGAIN=1` goes on from there.
+- **"Finish" threw the visitor's poster away**, a moment before they could have kept it. A hidden visitor who finishes first and saves later found it.
+- **GIMP leaves two windows of one dot behind** when somebody drags a layer out of the list. The program inside the computer counted them as open boxes, and refused to put the pile back. Only a real GIMP does this, so no pretend visitor could find it. Windows up to 9 dots wide don't count any more.
+- **Below a thumb there must be something to touch.** On a phone the arrows lay at the very edge of the picture, so a thumb that landed a little low hit the frame. The picture now sits 60 dots higher there.
+
 ### Would asking for two computers be quicker?
 Now and then a computer starts late, and the page then bridges the wait with the recording. A second request after 5 seconds could have been the cure, so I measured it on 25 December: one start every 50 seconds for an hour, from the film's own saved computer.
 

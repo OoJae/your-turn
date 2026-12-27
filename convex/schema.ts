@@ -1,9 +1,9 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-/** What a click did to the lesson's photo. The last three are only counted: "photo": somebody brought back a photo of their own, which we never see. "together", "apart": the button they pressed first in the lesson with the list. */
-export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"), v.literal("together"), v.literal("apart"));
-/** What a page says about its own turn. It stands here, because the files that need it import each other, and this one imports none of them. */
+/** What a click did to the lesson's photo. The others: "photo": somebody brought back a photo of their own, which we never see. "together", "apart": what they pressed first in the lesson with the list. "poster": they finished the one with the sail. */
+export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"), v.literal("together"), v.literal("apart"), v.literal("poster"));
+/** What a page says about its own turn. It stands here, because the files that need it import each other. */
 export const whose = { turn: v.id("turns"), browser: v.string() };
 export const potName = v.union(v.literal("everyone"), v.literal("contest"));
 
@@ -37,8 +37,7 @@ export default defineSchema({
     lent: v.optional(v.boolean()),
   }).index("by_state", ["state", "contest"]).index("by_browser", ["browser"]).index("by_code", ["code"]),
 
-  // The places that are taken. A list of its own, because a turn changes several times while its computer starts,
-  // and the doorkeeper must not have to start over each time.
+  // The places that are taken. A list of its own, because a turn changes while its computer starts, and the doorkeeper must not start over each time.
   seats: defineTable({ turn: v.id("turns"), contest: v.boolean() }).index("by_turn", ["turn"]),
 
   // Signs of life. Kept apart from turns, so that a beat doesn't wake up everything that watches a turn.
@@ -63,9 +62,9 @@ export default defineSchema({
     inside: v.number(),
     computers: v.number(),
     left: v.object({ everyone: v.number(), contest: v.number() }), // turns left today
-    line: v.array(v.id("turns")), // who waits, in order. Here, so that a long line costs no more to watch than a short one.
+    line: v.array(v.id("turns")), // who waits, in order. Here, so that a long line costs no more to watch
   }),
 
-  // Everyone's sea: the newest 200 clicks, each packed into one number, and a count of them all. Only pages that show it watch it.
-  sea: defineTable({ dots: v.array(v.number()), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()), together: v.optional(v.number()), apart: v.optional(v.number()) }) }),
+  // Everyone's sea: the newest 200 clicks and the newest 200 boats, each packed into one number, and a count of them all.
+  sea: defineTable({ dots: v.array(v.number()), boats: v.optional(v.array(v.number())), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()), together: v.optional(v.number()), apart: v.optional(v.number()), poster: v.optional(v.number()) }) }),
 });

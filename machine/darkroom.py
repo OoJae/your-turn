@@ -4,6 +4,10 @@
 #   open  {"do": "open", "size": 200000} and the photo      GIMP starts with it
 #   play  {"do": "play", "stages": {"linear": [["click", 1042, 165]]}}      the hand works, and says where it is
 #   save  {"do": "save"}      presses OK if a box is still open, and sends the photo as it is then
+# In the poster lesson the photo is a pile of layers, and there are three more:
+#   keep  {"do": "keep"}      puts the pile aside as it is now
+#   again {"do": "again"}     brings that pile back, whatever happened since
+#   word  {"do": "word", "text": "LAGOS"}      the visitor's own word takes the place of the one on the poster, letter by letter
 # Usage: python3 darkroom.py    Needs hand.py beside it.
 #        python3 darkroom.py /lesson/sails.jpg    asks the one that is running for a fresh GIMP with this photo
 import json, os, re, socket, socketserver, struct, subprocess, sys, threading, time
@@ -12,18 +16,18 @@ import hand
 from Xlib import X
 
 PORT, FU = 5902, 10008  # ours, and the one where GIMP takes scripts. Both can only be reached from inside.
-PHOTO, SAVED, MOST = "/tmp/photo.jpg", "/tmp/saved.jpg", 12_000_000  # bytes
+PHOTO, SAVED, PILE, MOST = "/tmp/photo.jpg", "/tmp/saved.jpg", "/lesson/pile.xcf", 12_000_000  # bytes
 SERVER = f'(plug-in-script-fu-server #:run-mode 1 #:ip "127.0.0.1" #:port {FU} #:logfile "/tmp/script-fu.log")'
 TITLE, ROLE = hand.d.intern_atom("_NET_WM_NAME"), hand.d.intern_atom("WM_WINDOW_ROLE")
 
 class Over(Exception): """Somebody opened another photo, or this one again."""
 
 def windows():
-    """Every window in sight that has a title."""
+    """Every window in sight that has a title. The window manager keeps a tiny one outside the screen, and so does GIMP once somebody has dragged a layer out of its list."""
     for w in hand.walk(hand.root):
         try:
             name = w.get_full_property(TITLE, X.AnyPropertyType)
-            if name and name.value and w.get_attributes().map_state == X.IsViewable: yield (name.value if isinstance(name.value, str) else bytes(name.value).decode("utf8", "replace")), w
+            if name and name.value and w.get_attributes().map_state == X.IsViewable and w.get_geometry().width > 9: yield (name.value if isinstance(name.value, str) else bytes(name.value).decode("utf8", "replace")), w
         except Exception: pass  # it went away while we looked
 def window(fits): return next((w for title, w in windows() if fits(title)), None)
 
@@ -46,7 +50,7 @@ def still(quiet=0.4, limit=5):
 def fu(script):
     """Asks GIMP to run a line of Script-Fu, and returns its answer."""
     with socket.create_connection(("127.0.0.1", FU), 5) as s:
-        s.settimeout(30); s.sendall(b"G" + struct.pack(">H", len(script)) + script.encode())
+        script = script.encode(); s.settimeout(30); s.sendall(b"G" + struct.pack(">H", len(script)) + script)
         with s.makefile("rb") as f: _, failed, n = struct.unpack(">cBH", f.read(4)); text = f.read(n).decode("utf8", "replace")
     if failed: raise RuntimeError(text)
     return text
@@ -54,7 +58,7 @@ def fu(script):
 gimp, image = None, 1  # the program, and its number for the photo
 def main(title=""): return window(lambda t: t.endswith("GIMP") and t.lstrip("*").startswith(title))
 def shown(photo, seconds):
-    until(lambda: main(f"[{os.path.splitext(os.path.basename(photo))[0]}]"), seconds, "photo in GIMP")
+    name = os.path.splitext(os.path.basename(photo))[0]; until(lambda: main(f"[{name}]") or main(f"{name}."), seconds, "photo in GIMP")  # in brackets, unless it is GIMP's own kind of file
     w = main(); w.configure(x=0, y=29, width=1278, height=600)  # as the lesson has it
     hand.glide(640, 690); hand.key("shift+ctrl+j"); still()  # the whole photo, as large as it fits
 
@@ -74,7 +78,7 @@ def swap(photo):
     """This photo takes the place of the one that is open now. Fails if somebody left GIMP in a state we don't know."""
     global image
     for _ in range(4): hand.key("esc"); time.sleep(0.12)  # menus, boxes, and a tool that isn't done
-    others = [t for t, _ in windows() if not t.endswith("GIMP") and t != "Xfwm4"]  # that one belongs to the window manager
+    others = [t for t, _ in windows() if not t.endswith("GIMP")]
     if others or box(): raise RuntimeError(f"still open: {others}")
     old, image = [int(n) for n in re.findall(r"\d+", fu("(car (gimp-get-images))"))], int(re.search(r"\d+", fu(f'(car (gimp-file-load 1 "{photo}"))'))[0])
     fu(f"(gimp-image-undo-enable {image})")  # GIMP leaves it off for a photo that a script has loaded
@@ -108,6 +112,26 @@ def save():
     fu(f'(file-jpeg-export #:run-mode 1 #:image {image} #:file "{SAVED}" #:options -1 #:quality 0.94 #:sub-sampling "sub-sampling-1x1")')
     with open(SAVED, "rb") as f: return f.read()
 
+# The poster. Everything here is measured in the photo's own dots.
+WIDE, EDGE, RIGHT, LARGEST, MIDDLE = 1816, 910, 1786, 440, 232  # the photo, where the big sail ends at the height of the word, where the word ends, how large its letters may be, and where its middle is
+OURS, OTHERS = "Caprasimo Regular", "DejaVu Serif Bold"  # the page's own typeface, and one for words with letters that it doesn't have
+def layers(): return [int(n) for n in re.findall(r"\d+", fu(f"(gimp-image-get-layers {image})"))]
+def size(text, font):
+    """How wide and high the letters are at 100 dots, and how wide the first one is."""
+    wide = [int(n) for n in re.findall(r"\d+", fu(f'(let ((f (car (gimp-font-get-by-name "{font}")))) (append (gimp-text-get-extents-font {quoted(text)} 100 f) (gimp-text-get-extents-font {quoted(text[0])} 100 f)))'))]
+    return wide[0], wide[1], wide[4]
+def quoted(text): return '"' + re.sub(r'(["\\])', r"\\\1", text) + '"'
+def word(text):
+    """The sail hides about a third of the first letter, and the rest fits beside it."""
+    found = [n for n in layers() if "1" in fu(f"(car (gimp-item-id-is-text-layer {n}))")]
+    if not found: raise RuntimeError("no word on the poster")
+    layer, font = found[0], OURS if re.fullmatch("[ -~\u00a1-\u00ff\u2018\u2019\u201c\u201d\u2013\u2014\u20ac]*", text) else OTHERS
+    wide, high, first = size(text, font); large = min(LARGEST, 100 * (RIGHT - EDGE) / (wide - first / 3)); x, y = EDGE - first / 300 * large, MIDDLE - high * large / 200
+    fu(f'(begin (gimp-image-undo-group-start {image}) (gimp-text-layer-set-text {layer} " ") (gimp-text-layer-set-font {layer} (car (gimp-font-get-by-name "{font}"))) (gimp-text-layer-set-font-size {layer} {large:.1f} 0) (gimp-layer-set-offsets {layer} {round(x)} {round(y)}) (gimp-image-reorder-item {image} {layer} 0 1) (gimp-image-set-selected-layers {image} (vector {layer})))')  # between the sail and the photo, wherever it was
+    try:
+        for i in range(1, len(text) + 1): fu(f"(begin (gimp-text-layer-set-text {layer} {quoted(text[:i])}) (gimp-displays-flush))"); time.sleep(0.09)
+    finally: fu(f"(gimp-image-undo-group-end {image})")
+
 busy, turn = threading.Lock(), 0
 class Visitor(socketserver.StreamRequestHandler):
     def tell(self, body=b"", **words):
@@ -140,6 +164,9 @@ class Visitor(socketserver.StreamRequestHandler):
                 if job.get("fresh"): raise RuntimeError("asked for")
                 swap(photo)
             except Exception as e: print("a fresh GIMP:", e, flush=True); self.tell(fresh=True); start(photo)
+        elif do == "keep": fu(f'(gimp-xcf-save 1 {image} "{PILE}")')
+        elif do == "again": swap(PILE); hand.key("m"); still()  # the Move tool in hand
+        elif do == "word": word(job["text"])
         elif do in ("play", "save"):
             def note(*now):
                 if mine != turn: raise Over
