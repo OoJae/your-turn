@@ -4,7 +4,7 @@
 import { late, newRoom } from "./darkroom";
 import { newScreen, visits } from "./pretend";
 
-const PORT = Number(process.env.PORT ?? 5184), PAGE = process.env.PAGE ?? "http://localhost:5183", fake = process.env.PRETEND === "1", SECONDS = 180;
+const PORT = Number(process.env.PORT ?? 5184), PAGES = (process.env.PAGE ?? "http://localhost:5183").split(","), fake = process.env.PRETEND === "1", SECONDS = 180;
 const real = fake ? undefined : { ...(await import("../spike/daytona")), ...(await import("../spike/view")) };
 const { snapshot } = fake ? { snapshot: "" } : await Bun.file(`${import.meta.dir}/../spike/results/turn-us.json`).json();
 const given = new Map<string, { end: () => void }>();
@@ -15,7 +15,7 @@ Bun.serve({
   async fetch(request, server) {
     const { pathname, searchParams } = new URL(request.url);
     // Only our own page may ask. Any other site open in this browser could otherwise start computers here.
-    if (request.headers.get("origin") !== PAGE) return new Response("not our page", { status: 403 });
+    if (!PAGES.includes(request.headers.get("origin") ?? "")) return new Response("not our page", { status: 403 });
     if (fake && (pathname === "/screen" || pathname === "/photo")) {
       const kind = searchParams.get("kind") ?? "", me = searchParams.get("me") ?? "";
       if (kind.startsWith("far")) await Bun.sleep(3 * late(kind)); // reaching the computer, agreeing on a cipher, and asking for the screen

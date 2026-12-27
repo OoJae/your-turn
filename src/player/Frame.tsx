@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { Here, Invite, Mate } from "../friend/Cards";
 import { NOBODY } from "../friend/words";
 import type { Spot } from "../../lessons/old-photo";
+import { SHELF } from "../../lessons/shelf";
 import { recorded } from "../voice/voice";
 import { phone, price } from "./excuses";
 import { LEADER, SKIP, spotIn, type Show } from "./useShow";
@@ -53,7 +54,7 @@ export function Frame<S extends string>({ show, talk, title, kind = "", ring, on
         {buttons}
         {lend && <button className={mate.friend!.lent ? "" : "quiet"} onClick={() => { show.touched.current = performance.now(); mate.lend(!mate.friend!.lent); }}>{mate.friend!.lent ? "Take the mouse back" : `Let ${callIt} click`}</button>}</>}
       </nav>
-      {(mode === "film" || over) && <p className="tally"><span>{news && `${news.people} ${turns === 0 ? "" : news.left}`}</span> {!over && <a href={next.href}>Next lesson: {next.name}</a>} <a href="/about.html" target="_blank">About this page</a></p>}
+      {(mode === "film" || over) && <p className="tally"><span>{news && `${news.people} ${turns === 0 ? "" : news.left}`}</span> {!over && <a href={next.href}>Next lesson: {next.name}</a>} <a href="/lessons">All {SHELF.length}<span className="long"> lessons</span></a> <a href="/about.html" target="_blank">About this page</a></p>}
       <div className="reel" aria-hidden="true"><div ref={show.bar} style={{ transform: "scaleX(0)" } as CSSProperties} /></div>
     </main>
   );

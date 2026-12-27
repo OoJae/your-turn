@@ -1,6 +1,7 @@
 // Hidden browsers with pretend visitors in them, for the checks of every lesson (dev/browser.ts, dev/browser-list.ts, dev/browser-poster.ts).
 // LOG=1 also prints what the page logs. SHOTS=<folder> keeps a picture of every place where a visitor is stuck.
 // They need the page (`bun run dev`, or the finished one: `bun dev/online.ts try`), the pretend computer (`bun run pretend`) and PRETEND_SCREEN set on Convex.
+// ALONE=1: the page was built without Convex (VITE_CONVEX_URL= bunx vite build), and dev/server.ts stands in for it. That costs nothing and needs no line, but whoever needs Convex itself stays at home.
 // PAGE and DESK=<port of a second pretend computer>, so that two runs don't get into each other's way.
 // SAFARI=<path to a WebKit> also tries Safari's engine. Never test in a window you can see: one move of your own mouse over it ends the hold.
 import { chromium, webkit, type Browser, type Page } from "playwright-core";
@@ -59,12 +60,12 @@ export function prepare({ lines, rooms, convex, film, odd, queue, spent, silent,
       ws.send = (data) => { if (String(data).includes("admission:ask")) page.asks++; if (!(inTime("mute") && String(data).includes("inside:still"))) send(data); };
       return ws;
     }
-    if (String(url).includes("/photo?kind=")) return new Real(`${url}${rooms[Math.min(visits++, rooms.length - 1)]}&me=${me}`);
-    if (!String(url).includes("/screen?kind=")) return new Real(url, protocols);
+    if (/\/photo\?(me=\d+&)?kind=/.test(String(url))) return new Real(`${url}${rooms[Math.min(visits++, rooms.length - 1)]}&me=${me}`);
+    if (!/\/screen\?(me=\d+&)?kind=/.test(String(url))) return new Real(url, protocols);
     const kind = lines[Math.min(n, lines.length - 1)];
     if (kind === "never" || (kind === "late" && performance.now() < 24_000)) return new Real(nobody);
     page.calls = ++n; // to computers that answered
-    const ws = page.computer = new Real(`${url}${kind === "late" || kind === "cut" ? "" : kind === "drop" || kind === "keep" ? `${kind}-${me}` : kind}&me=${me}${/^\/(list|poster)/.test(location.pathname) ? `&lesson=${location.pathname.slice(1).replace(".html", "")}` : ""}`);
+    const ws = page.computer = new Real(`${url}${kind === "late" || kind === "cut" ? "" : kind === "drop" || kind === "keep" ? `${kind}-${me}` : kind}&me=${me}${location.pathname.length > 1 ? `&lesson=${location.pathname.slice(1).replace(".html", "")}` : ""}`);
     if (kind === "cut") ws.addEventListener("open", () => setTimeout(() => ws.close(), 1500)); // long before the visitor's turn
     return ws;
   }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3, prototype: Real.prototype });
@@ -197,14 +198,14 @@ export class Mate {
   shot(name: string) { return process.env.SHOTS ? this.page.screenshot({ path: `${process.env.SHOTS}/friend-${name}.png` }) : undefined; }
 }
 
-/** One visitor. `says`: how the teacher's words begin, in order. A "?" in front: only a slow Mac hears it. `dots`: how many of their own are on the wall. `slow`: "it's on its way" may come at any time. `after`: a last look at the page. */
-export type Check<V extends Visitor = Visitor> = { name: string; lines?: string[]; rooms?: string[]; convex?: string; film?: string; odd?: string; phone?: boolean; sideways?: boolean; size?: [number, number]; safari?: boolean; late?: boolean; watch?: boolean; queue?: boolean; spent?: boolean; slow?: boolean; voice?: "film" | "turn"; play: (v: V) => Promise<unknown>; after?: (v: V) => Promise<unknown>; says: string[]; dots?: number };
+/** One visitor. `says`: how the teacher's words begin, in order. A "?" in front: only a slow Mac hears it. `dots`: how many of their own are on the wall. `slow`: "it's on its way" may come at any time. `house`: only Convex can do this. `after`: a last look at the page. */
+export type Check<V extends Visitor = Visitor> = { name: string; lines?: string[]; rooms?: string[]; convex?: string; film?: string; odd?: string; phone?: boolean; sideways?: boolean; size?: [number, number]; safari?: boolean; late?: boolean; watch?: boolean; house?: boolean; queue?: boolean; spent?: boolean; slow?: boolean; voice?: "film" | "turn"; play: (v: V) => Promise<unknown>; after?: (v: V) => Promise<unknown>; says: string[]; dots?: number };
 
 /** Lets them all in, four at a time, and says who got through. `maybe`: words that a slow visitor hears and a quick one doesn't. */
 export async function play<V extends Visitor>(checks: Check<V>[], make: (page: Page, finger: boolean, real: boolean) => V, maybe: string[]) {
   if (process.env.REAL && !process.argv[2]) { console.error("Say which visitors get a real computer."); process.exit(1); }
   const voiced = await Bun.file(`${import.meta.dir}/../src/voice/teacher.json`).exists(); // see dev/voice.ts
-  const wanted = checks.filter((c) => new RegExp(process.argv[2] ?? "").test(c.name) && (!c.safari || process.env.SAFARI) && (!c.voice || voiced));
+  const wanted = checks.filter((c) => new RegExp(process.argv[2] ?? "").test(c.name) && (!c.safari || process.env.SAFARI) && (!c.voice || voiced) && !(process.env.ALONE && (c.house || c.watch || c.convex || c.queue || c.spent || c.dots !== undefined || /^stuck|friend/.test(c.name))));
   const engines = new Map<string, Promise<Browser>>(), engine = (safari = false) => engines.get(`${safari}`) ?? engines.set(`${safari}`, safari ? webkit.launch({ executablePath: process.env.SAFARI }) : chromium.launch({ channel: "chrome" })).get(`${safari}`)!;
   const run = async (c: Check<V>) => {
     const from = Date.now(), context = await (await engine(c.safari)).newContext({ viewport: c.size ? { width: c.size[0], height: c.size[1] } : c.sideways ? { width: phone.height, height: phone.width } : c.phone ? phone : laptop, ...(c.phone ? { hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : {}) }), errors: string[] = [];

@@ -10,6 +10,7 @@
     "browser": "bun dev/browser.ts",
     "browser-list": "bun dev/browser-list.ts",
     "browser-poster": "bun dev/browser-poster.ts",
+    "browser-kit": "bun dev/browser-kit.ts",
     "crowd": "bun dev/crowd.ts",
     "real-crowd": "bun dev/real-crowd.ts us",
     "connect": "bun dev/connect.ts",

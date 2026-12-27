@@ -1,5 +1,6 @@
 // What a page may see and say about its own turn.
 import { v } from "convex/values";
+import { COUNTED } from "../lessons/shelf";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
@@ -35,7 +36,7 @@ export const still = mutation({
     const pulse = t && t.state !== "over" && (await ctx.db.query("pulses").withIndex("by_turn", (q) => q.eq("turn", t._id)).unique());
     if (!t || !pulse) return;
     if (t.state === "ready" && !t.counted && !OUTSIDE.has(step)) { await count(ctx, t); await ctx.db.patch("turns", t._id, { counted: true }); } // now they are in it, and one of today's turns is used
-    const fresh = t.state === "ready" ? marks.slice(0, MARKS - pulse.marks) : [], within = (n: number, most: number) => Math.round(Math.min(most, Math.max(0, n))) || 0; // 0 also for "not a number"
+    const fresh = t.state === "ready" ? marks.filter((m) => COUNTED.has(m.colour)).slice(0, MARKS - pulse.marks) : [], within = (n: number, most: number) => Math.round(Math.min(most, Math.max(0, n))) || 0; // 0 also for "not a number"
     for (const m of fresh) await ctx.db.insert("answers", { turn: t._id, colour: m.colour, x: within(m.x, 1279), y: within(m.y, 719), at: ctx.db.vars.commitTs });
     await ctx.db.patch("pulses", pulse._id, { at: now, step: step.slice(0, 20), marks: pulse.marks + fresh.length });
     if (fresh.length) await refresh(ctx);

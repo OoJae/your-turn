@@ -1,6 +1,7 @@
 // The photo lesson: one click in GIMP takes the pink out of a photo from 1973, and then out of the visitor's own.
 import { useEffect, useRef, useState } from "react";
 import { CANVAS, dim, dropper, FILMED, GREY, HAIR_LINE, LEVELS, likeness, LINE, LOOK, NEAR_OK, NOTES, OK, OK_CORNER, onPhoto, placeAt, RING, SAIL, SAY, sailColour, SKIPPED, UNDO, WHITE, within, type Colour, type Spot } from "../../lessons/old-photo";
+import { after } from "../../lessons/shelf";
 import { Credits } from "../credits/Credits";
 import { colourAt, difference, type Pixels } from "../live/compare";
 import type { Snag } from "../live/desk";
@@ -148,7 +149,7 @@ export function Photo({ film, signs }: { film: Film; signs: Signs }) {
   const helper = mode === "recording" || (inside && lesson && step === "click") ? `${phone ? "Tap" : "Click"} the sail for me` : inside && lesson && step === "ok" && !moved.current ? "Press OK for me" : "";
   const finish = <button className="quiet" onClick={show.wrap}>Finish</button>;
   return (
-    <Frame show={show} talk={talk} title="Bring back an old photo" kind={own.at === "teaching" ? "teaching" : ""} lends={lesson || own.at === "yours"} recording={(spot) => void inRecording(spot)} next={{ href: "/list", name: "a guest list" }}
+    <Frame show={show} talk={talk} title="Bring back an old photo" kind={own.at === "teaching" ? "teaching" : ""} lends={lesson || own.at === "yours"} recording={(spot) => void inRecording(spot)} next={after("photo")}
       ring={<Ring at={RING}><path className="trace" pathLength="1" d={trace} /></Ring>} leader={<img src="/film/photo.jpg" alt="" hidden />} small={own.at === "saved" && own.saved && !own.making && <small>{size(own.saved)}</small>}
       buttons={own.at && own.at !== "saved" && !over && !inside ? <button className="quiet" onClick={show.wrap}>Never mind</button>
         : own.at ? <>

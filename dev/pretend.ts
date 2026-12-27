@@ -3,6 +3,7 @@
 import { CANVAS, dropper, FILMED, LEVELS, likeness, OK, onPhoto, placeAt } from "../lessons/old-photo";
 import { colourAt } from "../src/live/compare";
 import { darkroom, dotAt, hang, late, type Own, type Room, type Screen } from "./darkroom";
+import { KitComputer, startOf } from "./pretend-kit";
 import { ListComputer, start as list } from "./pretend-list";
 import { PosterComputer, start as poster } from "./pretend-poster";
 import { filmed, unpack } from "./webp";
@@ -18,14 +19,15 @@ const early = Buffer.from(kept[0]); for (let y = CANVAS.y; y < CANVAS.y + CANVAS
 const CANCEL = 1137, RESET = 1046; // the buttons left of OK
 
 /** `photo` is the screen with the Levels box where the teacher left it, `box` how far the visitor dragged it, and `back` how many steps are undone, once it is closed. `lost`: it was closed without OK. `own`: a photo of the visitor's own took the lesson's place. `other`: it is the computer of the lesson with the guest list or of the one with the sail, and the rest means nothing. */
-type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own; other?: ListComputer | PosterComputer };
+type State = { photo: Buffer; box: [number, number]; back?: number; lost?: boolean; own?: Own; other?: ListComputer | PosterComputer | KitComputer };
+const first = (d: State) => (d.other instanceof ListComputer ? list : d.other instanceof KitComputer ? startOf(d.other.kit.id)! : d.other ? poster : start); // how its lesson begins
 type Data = State & { me: string; watch?: boolean; kind: string; stage: number; buffer: Buffer; goal: Buffer; screen: Buffer; sent?: Buffer; wanted: boolean; flows: boolean; part: number[]; asked: number[][]; mark?: number; free: number; small: boolean; down?: [number, number]; ctrl: boolean };
 /** What a computer looked like when its line broke, by the kind of the line: "drop" breaks by itself after the first change, "keep" whenever a check closes it. */
 const dropped = new Map<string, State>(), screens = new Map<string, Bun.ServerWebSocket<Data>>(); // by the name of the visitor who looks at it
 const friends = new Map<string, Set<Bun.ServerWebSocket<Data>>>(); // who else looks at that visitor's computer. They only watch
 export function newScreen(kind: string, me = "", watch = false, lesson = ""): Data {
   const theirs = watch && screens.get(me)?.data; if (theirs) return { ...newScreen(""), me, watch, screen: theirs.screen, goal: theirs.screen };
-  const state: State = dropped.get(kind) ?? { photo: kind === "wrong" ? clicked.sail : start, box: [0, 0], other: lesson === "list" ? new ListComputer(kind === "wrong") : lesson === "poster" ? new PosterComputer(kind === "wrong") : undefined };
+  const state: State = dropped.get(kind) ?? { photo: kind === "wrong" ? clicked.sail : start, box: [0, 0], other: lesson === "list" ? new ListComputer(kind === "wrong") : lesson === "poster" ? new PosterComputer(kind === "wrong") : startOf(lesson) ? new KitComputer(lesson, kind === "wrong") : undefined };
   const screen = paint(state);
   return { ...state, me, kind, stage: 0, buffer: Buffer.alloc(0), goal: screen, screen, wanted: false, flows: false, part: [0, 0, W, H], asked: [], free: 0, small: false, ctrl: false };
 }
@@ -74,7 +76,7 @@ function pass(ws: Bun.ServerWebSocket<Data>, out: Buffer) {
   const d = ws.data, size = 1 << 16;
   if (late(d.kind)) setTimeout(() => ws.send(out), late(d.kind));
   else if (d.kind === "thin") for (let i = 0; i < out.length; i += size) { d.free = Math.max(d.free, Date.now()) + 65; setTimeout(() => ws.send(out.subarray(i, i + size)), d.free - Date.now()); }
-  else if (d.kind !== "dead" || (d.other ? d.goal === list || d.goal === poster : !d.photo.equals(clicked.jacket))) ws.send(out);
+  else if (d.kind !== "dead" || (d.other ? d.goal === first(d) : !d.photo.equals(clicked.jacket))) ws.send(out);
 }
 /** The greetings before the first picture: three questions and answers. */
 const greet = (ws: Bun.ServerWebSocket<Data>, words: Uint8Array) => void (ws.data.kind.startsWith("far") ? setTimeout(() => ws.send(words), late(ws.data.kind)) : ws.send(words));
@@ -100,7 +102,7 @@ const room = darkroom((me): Screen | undefined => {
   const ws = screens.get(me), d = ws?.data; if (!ws || !d) return;
   return {
     get own() { return d.own; },
-    poster: d.other instanceof PosterComputer ? d.other : undefined,
+    poster: d.other instanceof PosterComputer ? d.other : undefined, kit: d.other instanceof KitComputer ? d.other : undefined,
     drawn() { draw(ws, paint(d)); },
     hang(own) { d.own = own; draw(ws, paint(d)); },
     reopened(stage) { if (stage === "open Levels") Object.assign(d, { photo: reset, box: [0, 0], lost: undefined, back: undefined }); if (stage === "brighter") d.photo = start; draw(ws, paint(d)); },
@@ -165,7 +167,7 @@ export const pretend: Bun.WebSocketHandler<Data> = {
           }
         }
         if (kind === 4 || kind === 5) { const next = paint(d); if (!next.equals(d.goal)) draw(ws, next, kind === 5 && d.kind.endsWith("-busy") ? 2000 : dragged); }
-        if (d.kind.startsWith("drop") && d.screen !== (d.other instanceof ListComputer ? list : d.other ? poster : start) && !dropped.has(d.kind)) { dropped.set(d.kind, { photo: d.photo, box: d.box, back: d.back, other: d.other }); ws.close(); return; }
+        if (d.kind.startsWith("drop") && d.screen !== first(d) && !dropped.has(d.kind)) { dropped.set(d.kind, { photo: d.photo, box: d.box, back: d.back, other: d.other }); ws.close(); return; }
         setTimeout(() => send(ws), 60);
       }
     }

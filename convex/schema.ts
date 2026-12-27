@@ -1,8 +1,8 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-/** What a click did to the lesson's photo. The others: "photo": somebody brought back a photo of their own, which we never see. "together", "apart": what they pressed first in the lesson with the list. "poster": they finished the one with the sail. */
-export const colour = v.union(v.literal("pink"), v.literal("white"), v.literal("green"), v.literal("other"), v.literal("photo"), v.literal("together"), v.literal("apart"), v.literal("poster"));
+/** What is counted. In the first lesson it is the colour that a click gave to the photo. Everything else that a page may count is in COUNTED (lessons/shelf.ts), and Convex takes nothing else. */
+export const colour = v.string();
 /** What a page says about its own turn. It stands here, because the files that need it import each other. */
 export const whose = { turn: v.id("turns"), browser: v.string() };
 export const potName = v.union(v.literal("everyone"), v.literal("contest"));
@@ -65,6 +65,6 @@ export default defineSchema({
     line: v.array(v.id("turns")), // who waits, in order. Here, so that a long line costs no more to watch
   }),
 
-  // Everyone's sea: the newest 200 clicks and the newest 200 boats, each packed into one number, and a count of them all.
-  sea: defineTable({ dots: v.array(v.number()), boats: v.optional(v.array(v.number())), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()), together: v.optional(v.number()), apart: v.optional(v.number()), poster: v.optional(v.number()) }) }),
+  // Everyone's sea: the newest 200 clicks and the newest 200 boats, each packed into one number, and a count of them all. `counts`: of the lessons that came later, by name.
+  sea: defineTable({ dots: v.array(v.number()), boats: v.optional(v.array(v.number())), totals: v.object({ pink: v.number(), white: v.number(), green: v.number(), other: v.number(), photo: v.optional(v.number()), together: v.optional(v.number()), apart: v.optional(v.number()), poster: v.optional(v.number()) }), counts: v.optional(v.record(v.string(), v.number())) }),
 });

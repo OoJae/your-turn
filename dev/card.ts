@@ -1,5 +1,5 @@
-// Makes the pictures that a chat shows under a link to the lessons: public/card.jpg, card-list.jpg and card-poster.jpg. Run it again after a new film: bun dev/card.ts
-// For the photo: one half as the teacher leaves it, the other as the real program made it with one click. For the guest list: the party, and the question that can ruin it. For the sail: the poster, and the pile that it is made of.
+// Makes the pictures that a chat shows under a link to the lessons: public/card.jpg, card-list.jpg, card-poster.jpg, and one for every lesson of the shelf. Run it again after a new film: bun dev/card.ts
+// For the photo: one half as the teacher leaves it, the other as the real program made it with one click. For the guest list: the party, and the question that can ruin it. For the sail: the poster, and the pile that it is made of. For all others: the film's last picture, and the hand where the visitor has to press.
 import { PNG } from "pngjs";
 import { chromium } from "playwright-core";
 import { createElement } from "react";
@@ -7,6 +7,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BOX, NEAR, TOGETHER } from "../lessons/guest-list";
 import { PHOTO, SAIL } from "../lessons/old-photo";
 import { DOWN } from "../lessons/poster";
+import { WRAPS } from "../lessons/picture";
+import type { Spot } from "../lessons/kit";
+import { KITS } from "../lessons/shelf";
 import { Party } from "../src/list/Cards";
 import { filmed, unpack } from "./webp";
 
@@ -37,7 +40,18 @@ const page = (words: string, picture: string, hand: string) => `<style>
   .gate img.question { left: 128px; top: 160px; width: 500px; height: auto; border-radius: 8px; box-shadow: 0 10px 30px #0009; }
   .gate .pile { position: absolute; right: 34px; bottom: 84px; width: 300px; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px #0009; } .gate .pile img { position: static; display: block; width: 100%; height: auto; clip-path: none; }
 </style><h1>Your<br>Turn</h1><p>${words}</p><div class="gate">${picture}<div class="hand">${HAND}</div></div>`;
+/** What the picture shows of the screen, where the hand points, and what stands beside it. */
+const SHELF: Record<string, { from: Place; hand: Spot; words: string }> = {
+  cards: { from: { x: 225, y: 128, w: 700, h: 446 }, hand: [634, 149], words: "One button, and nobody types a name." },
+  contents: { from: { x: 0, y: 92, w: 840, h: 535 }, hand: [120, 312], words: "One chapter is missing. Who tells the contents page?" },
+  sign: { from: { x: 34, y: 134, w: 700, h: 446 }, hand: [408, 470], words: "One click, and the paper is gone." },
+  secret: { from: { x: 215, y: 134, w: 800, h: 510 }, hand: [600, 494], words: "Is it safe to send this to everybody?" },
+  birthday: { from: { x: 440, y: 76, w: 840, h: 536 }, hand: [900, 380], words: "One of these lines finds the twins." },
+  picture: { from: { x: 50, y: 90, w: 985, h: 628 }, hand: WRAPS[2], words: "Why did the picture tear my words apart?" },
+};
+const shelf = await Promise.all(KITS.map(async ({ id }) => { const { from, hand, words } = SHELF[id]; return [`card-${id}`, page(words, `<img src="${cut(await filmed(id), from)}">`, `width: 78px; left: ${((hand[0] - from.x) / from.w) * 756 - 25}px; top: ${((hand[1] + 8 - from.y) / from.h) * 482}px;`)] as const; }));
 const cards = {
+  ...Object.fromEntries(shelf),
   "card": page("A how-to video you can click inside.", `<img src="${before}"><img src="${after}"><i></i>`, `left: ${((SAIL[0] - photo.x) / photo.w) * 100}%; top: ${((SAIL[1] - photo.y) / photo.h) * 100}%;`),
   "card-list": page("One of these buttons ruins a party.", `${renderToStaticMarkup(createElement(Party))}<img class="question" src="${question}">`, `width: 78px; left: ${128 + ((NEAR.between - BOX.x) / BOX.w) * 500 - 25}px; top: ${160 + ((TOGETHER[1] + 4 - BOX.y) / BOX.w) * 500}px;`),
   "card-poster": page("How does a word get behind a sail?", `<img src="${poster}"><div class="pile"><img src="${cut(front, PILE)}"><img src="${cut(front, ARROWS)}"></div>`, `width: 72px; right: ${34 + 300 - ((DOWN[0] - ARROWS.x) / ARROWS.w) * 300 - 48}px; bottom: ${84 - 86}px;`),

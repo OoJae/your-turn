@@ -1,6 +1,7 @@
 // The pretend computer's darkroom (see pretend.ts). It speaks the language of machine/darkroom.py, and follows GIMP's own rule for the colours. Only for development and tests.
 import { PNG } from "pngjs";
 import { CANVAS, GREY, type Spot, type Step } from "../lessons/old-photo";
+import { fileOf, type KitComputer } from "./pretend-kit";
 import { poster, type PosterComputer } from "./pretend-poster";
 
 export type Shot = { data: Buffer; width: number; height: number }; // red, green, blue, see-through
@@ -41,7 +42,7 @@ async function turned(from: Uint8Array, was: string, to: string) {
 }
 
 /** What the darkroom may do with the computer's screen. */
-export type Screen = { own?: Own; poster?: PosterComputer; hang(own: Own): void; reopened(stage: string): void; drawn(): void };
+export type Screen = { own?: Own; poster?: PosterComputer; kit?: KitComputer; hang(own: Own): void; reopened(stage: string): void; drawn(): void };
 export type Room = { room: true; me: string; kind: string; buffer: Buffer; jobs: Promise<void> };
 type Job = { do: string; size?: number; text?: string; stages?: Record<string, Step[]> };
 export const newRoom = (me: string, kind: string): Room => ({ room: true, me, kind, buffer: Buffer.alloc(0), jobs: Promise.resolve() });
@@ -54,7 +55,10 @@ export const darkroom = (screen: (me: string) => Screen | undefined) => {
   async function work(ws: Bun.ServerWebSocket<Room>, job: Job, body: Uint8Array) {
     const { me, kind } = ws.data, at = screen(me); if (!at) return tell(ws, { no: "no screen" });
     if (kind === "cut") return ws.close(); // in the middle of the work
-    if (at.poster) { // the lesson with the sail
+    if (at.kit) { // a lesson that is a list of screens (machine/office/office.py)
+      await sleep(700); if (job.do === "save") return tell(ws, {}, await fileOf(at.kit.kit));
+      if (job.do === "own") at.kit.own(); else at.kit.again(); at.drawn(); await sleep(700);
+    } else if (at.poster) { // the lesson with the sail
       if (job.do === "save") { await sleep(500); return tell(ws, {}, await Bun.file(poster).bytes()); }
       if (job.do === "again") { await sleep(1500); at.poster.again(); at.drawn(); await sleep(700); } else for (let i = 1; i <= job.text!.length; i++) { at.poster.word(job.text!.slice(0, i)); at.drawn(); await sleep(90); }
     } else if (job.do === "open") {

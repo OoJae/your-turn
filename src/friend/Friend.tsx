@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "
 import { LOOK as LIST } from "../../lessons/guest-list";
 import { LOOK as PHOTO } from "../../lessons/old-photo";
 import { LOOK as POSTER } from "../../lessons/poster";
+import { KITS } from "../../lessons/shelf";
+import { stepOf } from "../../lessons/kit";
 import { Live } from "../live/live";
 import { wave } from "../live/desk";
 import { phone } from "../player/excuses";
@@ -12,7 +14,7 @@ import { LENT, LOOKING, OVER, TAKEN, task } from "./words";
 
 const BEAT = 10_000, KNOCK = 6000, NEAR = 90; // ms between two signs of life, and between two questions whether the line still lives. How near the edge a place must be before a phone moves there, in dots
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
-const LOOK: Record<string, number> = { ...POSTER, ...LIST, ...PHOTO }; // each lesson has steps of its own
+const LOOK: Record<string, number> = { ...POSTER, ...LIST, ...PHOTO, ...Object.fromEntries(KITS.flatMap((k) => Object.entries(k.scenes).map(([s, { look }]) => [stepOf(k.id, s), look ?? 0]))) }; // each lesson has steps of its own
 /** The same name for this tab after a reload, so that nobody finds their own place taken. */
 const ME = (() => { try { return (sessionStorage.friend ??= crypto.randomUUID()) as string; } catch { return crypto.randomUUID(); } })();
 

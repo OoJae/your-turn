@@ -11,6 +11,7 @@ import schema from "../convex/schema";
 import { MANUAL as LIST } from "../lessons/guest-list";
 import { MANUAL as PHOTO } from "../lessons/old-photo";
 import { MANUAL as POSTER } from "../lessons/poster";
+import { MANUALS } from "../lessons/shelf";
 
 const modules = import.meta.glob("../convex/**/*.*s"), NOON = Date.UTC(2027, 0, 4, 12), DAY = 86_400_000, BROWSER = "a-browser-that-nobody-may-know";
 let crawled: { url: string; formats: unknown[] }[], sent: { url: string; init: RequestInit }[], answer: (n: number) => Response, sentry: () => Response;
@@ -42,7 +43,7 @@ async function open() {
   const read = async () => { let done = false; const it = t.action(internal.firecrawl.read, {}).finally(() => { done = true; }); while (!done) { await vi.advanceTimersByTimeAsync(500); } return it; };
   return { t, pass, come, read };
 }
-const MANUAL = { ...PHOTO, ...LIST, ...POSTER }, ALL = Object.keys(MANUAL).length;
+const MANUAL: Record<string, { url: string; find: string }> = { ...PHOTO, ...LIST, ...POSTER, ...MANUALS }, ALL = Object.keys(MANUAL).length;
 /** What Sentry was told: the envelope's three lines. */
 const told = (n = 0) => { const [head, item, event] = (sent[n].init.body as string).split("\n"); return { head: JSON.parse(head), item: JSON.parse(item), event: JSON.parse(event), size: new TextEncoder().encode(event).length }; };
 
@@ -51,6 +52,7 @@ test("a sentence counts only if it is whole, short, and really stands on the pag
   expect(sentence("8.10. Levels\n\nThe Levels tool can make an image **lighter** or darker, and [change its contrast](x.html).", page)).toBe("The Levels tool can make an image lighter or darker, and change its contrast.");
   expect(sentence("The Levels tool brings back any photo by magic. Another line that stands here as well.", page)).toBe("Another line that stands here as well."); // the first one was made up
   expect(sentence("To rotate, click the Straighten button after measuring the angle.", "To rotate, click\nthe\n_Straighten_ button after measuring the angle, or not. To rotate, click\nthe\n_Straighten_ button after measuring the angle.")).toBe("To rotate, click the Straighten button after measuring the angle."); // as Firecrawl really sends them
+  expect(sentence("| Condition | Description |\n| --- | --- |\n| is duplicate | The cell and at least one other cell in the range have equal contents. |", "| is error | The cell shows an error. |\n| is duplicate | The cell and at least one other cell in the range have equal contents. |")).toBe("The cell and at least one other cell in the range have equal contents."); // out of a table
   expect(sentence("and change its contrast.", page)).toBeUndefined();
   expect(sentence("", page)).toBeUndefined();
   expect(sentence(`${"Long ".repeat(50)}sentence.`, `${"Long ".repeat(50)}sentence.`)).toBeUndefined();
@@ -74,7 +76,7 @@ test("asks Firecrawl again when it is busy, not when it refuses, and nothing tha
 });
 test("a new lesson's steps are looked up at once, and only these", async () => {
   const { t, read } = await open(); await t.mutation(internal.firecrawl.keep, { lines: Object.entries(PHOTO).map(([step, { url }]) => ({ step, says: "A line from yesterday, before there were other lessons.", url })) }); await read();
-  expect(crawled.map((c) => c.url)).toEqual([...Object.values(LIST), ...Object.values(POSTER)].map((m) => m.url)); const { lines } = (await t.query(api.firecrawl.manual, {}))!; expect(lines.length).toBe(ALL); expect(lines.filter((l) => l.says.includes("yesterday")).length).toBe(Object.keys(PHOTO).length);
+  expect(crawled.map((c) => c.url)).toEqual([...Object.values(LIST), ...Object.values(POSTER), ...Object.values(MANUALS)].map((m) => m.url)); const { lines } = (await t.query(api.firecrawl.manual, {}))!; expect(lines.length).toBe(ALL); expect(lines.filter((l) => l.says.includes("yesterday")).length).toBe(Object.keys(PHOTO).length);
 });
 test("whoever is stuck is counted once for each step, and Sentry hears where, but not who", async () => {
   const { pass, come } = await open(), one = await come(), two = await come("somebody-else-altogether");

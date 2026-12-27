@@ -1,6 +1,7 @@
 // The lesson with the sail: a year stands in front of a sail, and one click on an arrow puts it behind. Then the visitor does the same with a word of their own, and keeps the poster.
 import { useEffect, useRef, useState } from "react";
 import { DOWN, HOLD, LET_GO, LINE, LOOK, MANUAL, NEAR, NOTES, PHOTO, SAY, SKIPPED, TITLE, UP, type Spot } from "../../lessons/poster";
+import { after } from "../../lessons/shelf";
 import { Credits } from "../credits/Credits";
 import type { Pixels } from "../live/compare";
 import type { Snag } from "../live/desk";
@@ -119,7 +120,7 @@ export function Poster({ film }: { film: Film }) {
   const tiny = phone && innerHeight < 345; // a small phone held sideways has room for three buttons. A friend is still offered to whoever is stuck
   const helper = doing || !(inside || mode === "recording") ? "" : step === "lower" || step === "dare" || step === "raise" ? "Click it for me" : step === "pull" ? "Pull it for me" : "", ring = (inside || mode === "recording") && !doing && !hint && !show.back && !sea ? RINGS[step] : undefined;
   return (
-    <Frame show={show} talk={talk} title={TITLE} kind="poster" lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${step}`} at={ring} />} next={{ href: "/", name: "an old photo" }}
+    <Frame show={show} talk={talk} title={TITLE} kind="poster" lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${step}`} at={ring} />} next={after("poster")}
       buttons={doing === "own word" && inside ? <><button form="word">Put it there</button><button className="quiet" onClick={() => at(undefined)}>Back</button></>
         : doing === "own poster" && inside && poster ? <><Keep poster={poster} /><button className="quiet" onClick={() => at(undefined)}>Back to GIMP</button><button className="quiet" onClick={invite}>Another word</button><button className="quiet" onClick={show.wrap}>Finish</button></>
         : doing && inside ? null : <>
@@ -133,7 +134,7 @@ export function Poster({ film }: { film: Film }) {
           {!(tiny && poster) && <Wall show={show} end={!phone && done} what="See everyone’s fleet" />}{/* a phone has no room for it beside the buttons above, and shows it with the credits */}
           {((inside && done) || (mode === "recording" && show.answered && step !== "pull" && step !== "raise")) && <button className="quiet" onClick={show.wrap}>Finish</button>}
           {over && poster && <Keep poster={poster} />}
-          {over && <a className={`button${poster ? " quiet" : ""}`} href="/">Next: an old photo</a>}
+          {over && <a className={`button${poster ? " quiet" : ""}`} href={after("poster").href}>Next: {after("poster").name}</a>}
           <Again show={show} talk={talk} lost={step === "gone"} done={done} />
         </>}>
       {scene.name === "poster" && mode === "film" && <img className="card photo" src="/film/poster.jpg" alt="A poster: a sailing boat in rough water, and the year 1973 in large orange numbers, half behind its sail." />}

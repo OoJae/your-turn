@@ -4,19 +4,21 @@ import { v } from "convex/values";
 import { MANUAL as LIST } from "../lessons/guest-list";
 import { MANUAL as PHOTO } from "../lessons/old-photo";
 import { MANUAL as POSTER } from "../lessons/poster";
+import type { Manual } from "../lessons/kit";
+import { MANUALS } from "../lessons/shelf";
 import { api, internal } from "./_generated/api";
 import { env, internalAction, internalMutation, query } from "./_generated/server";
 
-const MANUAL = { ...PHOTO, ...LIST, ...POSTER }; // no step has the same name in two of them
+const MANUAL: Record<string, Manual> = { ...PHOTO, ...LIST, ...POSTER, ...MANUALS }; // no step has the same name in two of them
 const FRESH = 3 * 86_400_000; // ms. In a younger reading only what is missing is looked up.
 
-/** Text as a reader sees it, without Markdown's signs. */
-const plain = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`\\]+|^#+ |\b_|_\b/gm, "").replace(/[^\S\n]+/g, " ");
+/** Text as a reader sees it, without Markdown's signs. Each cell of a table stands alone. */
+const plain = (text: string) => text.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\|/g, "\n\n").replace(/[*`\\]+|^#+ |\b_|_\b/gm, "").replace(/[^\S\n]+/g, " ");
 const flat = (text: string) => plain(text).replace(/\s+/g, " ");
 /** The first whole sentence of what was picked that is short enough to show, and really stands on the page. An AI picks, so nobody takes its word for it. */
-export function sentence(picked: string, page: string) {
+export function sentence(picked: string, page: string, most = 150) {
   const all = flat(page), some = plain(picked).split(/\n\s*\n|(?<=[.!?])\s+(?=[A-Z“"])/).map((s) => s.replace(/\s+/g, " ").trim());
-  return some.find((s) => s.length >= 30 && s.length <= 150 && /^[A-Z“"].*[.!?]$/.test(s) && all.includes(s));
+  return some.find((s) => s.length >= 30 && s.length <= most && /^[A-Z“"].*[.!?]$/.test(s) && all.includes(s));
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -33,8 +35,8 @@ export const read = internalAction({ args: {}, handler: async (ctx): Promise<nul
   const old = await ctx.runQuery(api.firecrawl.manual, {});
   if (!env.FIRECRAWL_API_KEY) return null;
   const lines: { step: string; says: string; url: string }[] = [];
-  for (const [step, { url, find }] of Object.entries(MANUAL)) if (!old || Date.now() - old.readAt >= FRESH || !old.lines.some((l) => l.step === step)) try {
-    const { markdown, highlights } = await scrape(url, find), says = sentence(highlights ?? "", markdown ?? "");
+  for (const [step, { url, find, most }] of Object.entries(MANUAL)) if (!old || Date.now() - old.readAt >= FRESH || !old.lines.some((l) => l.step === step)) try {
+    const { markdown, highlights } = await scrape(url, find), says = sentence(highlights ?? "", markdown ?? "", most);
     if (says) lines.push({ step, says, url }); else console.warn(`no line of the manual for "${step}"`);
   } catch (e) { console.warn(`${step}: ${(e as Error).message}`); }
   if (lines.length) await ctx.runMutation(internal.firecrawl.keep, { lines });

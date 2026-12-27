@@ -4,7 +4,9 @@ export function convex(...args: string[]) {
   for (let i = 0; i < 3; i++) { const r = Bun.spawnSync(["bunx", "convex", ...args], { stderr: "ignore", timeout: 20_000 }); if (r.success) return r.stdout.toString().trim(); }
   return "";
 }
-const pretend = convex("env", "get", "PRETEND_SCREEN").startsWith("ws://127.0.0.1");
+const alone = !!process.env.ALONE; // no Convex at all, see hidden.ts
+if (alone && process.env.REAL) { console.error("ALONE=1 has no real computers."); process.exit(1); }
+const pretend = alone || convex("env", "get", "PRETEND_SCREEN").startsWith("ws://127.0.0.1");
 if (!pretend && !process.env.REAL) { console.error("This Convex hands out real computers. Set PRETEND_SCREEN first."); process.exit(1); }
 if (pretend && process.env.REAL) { console.error("This Convex hands out pretend computers. Remove PRETEND_SCREEN first."); process.exit(1); }
-convex("run", "--component", "rateLimiter", "lib:clearAll", "{}"); // all our visitors come from one network, and it may only ask so often
+if (!alone) convex("run", "--component", "rateLimiter", "lib:clearAll", "{}"); // all our visitors come from one network, and it may only ask so often

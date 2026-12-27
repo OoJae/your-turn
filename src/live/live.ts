@@ -9,7 +9,7 @@ const FINE = 8, LIGHT = 6, SLOW = 1500; // light for a line that needs longer th
 const THINK = 1500; // ms the real program may take to show its answer to a click or a key
 const EDGE = [719 >> 8, 719 & 255]; // the screen's lowest line
 const SILENCE = 10_000; // ms without a word after we asked for one: the line is dead
-const SHIFT = 0xffe1, CONTROL = 0xffe3, KEYS = { enter: 0xff0d, tab: 0xff09, esc: 0xff1b, home: 0xff50 }; // the names that VNC has for them
+const SHIFT = 0xffe1, CONTROL = 0xffe3, KEYS = { enter: 0xff0d, tab: 0xff09, esc: 0xff1b, home: 0xff50, ctrl: CONTROL, shift: SHIFT, up: 0xff52, down: 0xff54, delete: 0xffff }; // the names that VNC has for them
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Whether anything has arrived yet. Until then the screen is all black. */
 const drawn = (p?: Pixels) => !!p?.data.some((v, k) => k % 4 !== 3 && v);
@@ -115,6 +115,11 @@ export class Live {
     this.rfb.sendKey(CONTROL, "ControlLeft", true); this.rfb.sendKey(letter.charCodeAt(0), `Key${letter.toUpperCase()}`); this.rfb.sendKey(CONTROL, "ControlLeft", false);
   }
   key(name: keyof typeof KEYS, control = false) { for (const down of [true, false]) { if (control) this.rfb?.sendKey(CONTROL, null, down); if (down) this.rfb?.sendKey(KEYS[name], null); } }
+  /** Some at once, as the lessons write them: "ctrl+a". */
+  keys(names: string) {
+    const all = names.split("+").map((n) => KEYS[n as keyof typeof KEYS] ?? (/^f\d+$/i.test(n) ? 0xffbd + Number(n.slice(1)) : n.charCodeAt(0)));
+    this.knock(); for (const k of all) this.rfb?.sendKey(k, null, true); for (const k of all.reverse()) this.rfb?.sendKey(k, null, false);
+  }
   /** Types a text, as if somebody did it on the computer's own keyboard. That one learns letters like ø only when they are first used, so they have to be used once before. */
   type(text: string) {
     for (const c of text.normalize("NFC")) {

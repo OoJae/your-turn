@@ -1,11 +1,13 @@
 // What the page says when two people share a computer.
+import { words } from "../../lessons/kit";
+import { kitOf } from "../../lessons/shelf";
 
 export const NOBODY = "Your friend";
 export const CARD = "Whoever opens this link sees this computer and can point for you. It works until your time is up.";
 export const CLOSED = "No more friends today. Too many people have asked for one.";
 /** What the friend is told about where the visitor is. `step` comes from the visitor's own page. */
 export function task(step: string, phone: boolean) {
-  const press = phone ? "Tap" : "Click";
+  const press = phone ? "Tap" : "Click", other = kitOf(step)?.scenes[step.split(":")[1]]?.task; if (other) return words(other, phone);
   return ({
     click: `They have to click the big sail. ${press} on it to show them.`,
     see: "There, the pink is gone. That was one click.",
@@ -32,7 +34,7 @@ export function task(step: string, phone: boolean) {
     stacked: "They did it. Whatever is higher in the list covers what is lower.",
     yours: "That’s their own word. They can pull it wherever they like.",
     "own word": "They’re thinking of a word of their own.",
-    "own writing": "GIMP writes their word on the poster.",
+    "own writing": "Their own words are on their way into the program.",
     "own pile": "The teacher stacks the pile again.",
     "own poster": "Their poster is ready.",
     "own name": "They’re writing themselves on the guest list.",
@@ -41,8 +43,11 @@ export function task(step: string, phone: boolean) {
     "own pick": "They’re choosing a photo of their own.",
     "own sending": "Their own photo is on its way into GIMP.",
     "own teaching": "The teacher prepares their photo.",
+    "own words": "They’re thinking of words of their own.",
+    "own page": "The teacher puts the page back.",
+    "own file": "Their file is ready.",
     "own yours": `This is their own photo. What in it should be white or grey? ${press} on it to show them.`,
-    "own saving": "GIMP is saving their photo.",
+    "own saving": "The program is saving their work.",
     "own saved": "Their photo has its colours back.",
   } as Record<string, string>)[step] ?? "This is their computer. Point at something, and they see your hand.";
 }

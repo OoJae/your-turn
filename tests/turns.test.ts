@@ -235,7 +235,14 @@ test("photos that people brought back are counted, and get no dot on the wall", 
   await pass(1); await v.bring();
   await t.mutation(api.inside.still, { ...v.me, step: "saved", active: true, marks: [{ x: 0, y: 0, colour: "photo" }] });
   await pass(25);
-  expect(await t.query(api.answers.sea, {})).toEqual({ dots: [], totals: { pink: 0, white: 0, green: 0, other: 0, photo: 1, together: 0, apart: 0, poster: 0 }, boats: [] });
+  expect(await t.query(api.answers.sea, {})).toEqual({ dots: [], totals: { pink: 0, white: 0, green: 0, other: 0, photo: 1, together: 0, apart: 0, poster: 0 }, boats: [], counts: {} });
+});
+test("a lesson of the shelf counts its first clicks and whoever finished it, and Convex takes no other word", async () => {
+  const { t, pass, ask } = await open(), v = await ask(1);
+  await pass(1); await v.bring();
+  await t.mutation(api.inside.still, { ...v.me, step: "picture:flow", active: true, marks: ["picture:flow", "picture", "picture:nowhere", "something rude", "toString"].map((colour) => ({ x: 0, y: 0, colour })) });
+  await pass(25);
+  expect(await t.query(api.answers.sea, {})).toMatchObject({ dots: [], boats: [], counts: { picture: 1, "picture:flow": 1 } }); expect(Object.keys((await t.query(api.answers.sea, {}))!.counts!).length).toBe(2);
 });
 test("a second tab gets the computer, but not when no turn is left: then the first one keeps it", async () => {
   const { t, pass, ask } = await open(), first = await ask(1);

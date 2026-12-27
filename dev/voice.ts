@@ -13,6 +13,9 @@ import * as POSTER from "../lessons/poster";
 import * as poster from "../src/poster/coach";
 import { YOU, type State } from "../src/list/read";
 import type { Pile } from "../src/poster/read";
+import { words } from "../lessons/kit";
+import { KITS } from "../lessons/shelf";
+import * as SHARED from "../src/kit/words";
 import { COMING, HERE, later, onItsWay, RECONNECT, TIME, WIPED, WRAP } from "../src/player/words";
 import { HOLD, RETURNING, YOURS } from "../src/photo/rewind";
 import type { Snag } from "../src/live/desk";
@@ -55,6 +58,14 @@ export function lines() {
     add(poster.OPENING(phone), later(poster.INSTEAD(phone)), poster.MISSED(phone), poster.RECORDED(phone), poster.REDO(phone), ...(["lower", "pull", "raise"] satisfies Snag[]).map((at) => poster.tip(at, phone)));
     for (const step of ["lower", "behind", "pull", "there", "dare", "raise", "stacked", "yours", "gone"] satisfies poster.Step[]) for (const state of ["front", "behind", "under", "unclear"] satisfies Pile["state"][]) for (const share of [0.3, 1]) for (let n = 0; n < 32; n++)
       add(poster.coach(step, { state, share, edge: !!(n & 1), still: !!(n & 2), dragged: !!(n & 4), own: !!(n & 8), rested: !!(n & 16) }, phone)?.say);
+  }
+  // The lessons that are lists of screens. Everything they say stands in the list.
+  add(SHARED.PUT_BACK, SHARED.GONE, SHARED.FAILED, SHARED.LATE);
+  for (const k of KITS) for (const phone of [false, true]) {
+    const w = (s?: string) => s && words(s, phone), { own, keep } = k;
+    add(...Object.values(k.say), k.skipped, later(w(k.instead)!), w(k.missed), w(SHARED.UNLOADED), w(own?.ask), w(own?.writing), w(own?.done), w(keep?.saving), w(keep?.saved));
+    for (const s of Object.values(k.scenes)) add(...s.say.map(w), w(s.again), w(s.tip));
+    for (const { to } of k.scenes.start.ways ?? []) add(`${w(k.scenes[to].say[0])} ${SHARED.FILMED}`); // the first answer in the recording
   }
   return [...all];
 }

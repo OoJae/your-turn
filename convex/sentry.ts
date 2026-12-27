@@ -1,5 +1,6 @@
 // Sentry gathers what goes wrong: the steps where people are stuck, computers that wouldn't come, and pages that broke. Never who it was: no name, no address, no picture.
 import { v } from "convex/values";
+import { STEPS } from "../lessons/shelf";
 import { internal } from "./_generated/api";
 import { env, internalAction, mutation, type MutationCtx } from "./_generated/server";
 import { own } from "./inside";
@@ -29,12 +30,13 @@ export const send = internalAction({
   },
 });
 
-const place = v.union(v.literal("click"), v.literal("drag"), v.literal("ok"), v.literal("undo"), v.literal("own"), v.literal("choose"), v.literal("arrow"), v.literal("letter"), v.literal("sort"), v.literal("lower"), v.literal("pull"), v.literal("raise")); // the photo's steps, the list's, the poster's
+/** The places where somebody can be stuck in the first three lessons. The others name theirs themselves (lessons/shelf.ts). */
+const PLACES = new Set(["click", "drag", "ok", "undo", "own", "choose", "arrow", "letter", "sort", "lower", "pull", "raise", ...STEPS]);
 /** Somebody pressed "I'm stuck". `before`: how many were stuck at this step before them. */
 export const stuck = mutation({
-  args: { ...whose, step: place, phone: v.boolean(), recording: v.boolean() },
+  args: { ...whose, step: v.string(), phone: v.boolean(), recording: v.boolean() },
   handler: async (ctx, { step, phone, recording, ...who }) => {
-    const t = await own(ctx, who); if (!t) return null;
+    const t = PLACES.has(step) && (await own(ctx, who)); if (!t) return null;
     const count = await ctx.db.query("stuck").withIndex("by_step", (q) => q.eq("step", step)).unique(), again = t.stuck?.includes(step), people = count?.people ?? 0;
     if (again) return { before: people - 1, noted: false };
     await ctx.db.patch("turns", t._id, { stuck: [...(t.stuck ?? []), step] });

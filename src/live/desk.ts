@@ -8,13 +8,13 @@ import { Line } from "./line";
 export type Why = "left" | "time" | "gone" | "spent" | "hour" | "tries" | "used" | "busy" | "closed" | "again" | "blind"; // "gone": for good. "blind" is the page's own: it can't see pictures in this browser
 /** `took`: ms until the computer was up. `left`: turns that this visitor still has today, after this one. */
 export type Turn = { id?: string; state: "line" | "asked" | "starting" | "ready" | "over"; why?: Why; tries: number; number?: number; address?: string; endsAt?: number; took?: number; left?: number; pretend: boolean };
-export type Mark = { x: number; y: number; colour: Colour | Counted };
+export type Mark = { x: number; y: number; colour: Colour | Counted | (string & {}) };
 /** What isn't a click on the photo. "photo": the visitor brought back a photo of their own. "together", "apart": the button they pressed first in the lesson with the list. "poster": one more boat in the fleet. */
 export type Counted = "photo" | "together" | "apart" | "poster";
 /** Where somebody can be stuck. In the photo lesson, with "own" at the click in a photo of their own, in the lesson with the list, and in the one with the sail. */
-export type Snag = "click" | "drag" | "ok" | "undo" | "own" | "choose" | "arrow" | "letter" | "sort" | "lower" | "pull" | "raise";
+export type Snag = "click" | "drag" | "ok" | "undo" | "own" | "choose" | "arrow" | "letter" | "sort" | "lower" | "pull" | "raise" | `${string}:${string}`; // the last kind: a screen of a lesson from lessons/shelf.ts
 export type House = { inside: number; computers: number; left: { everyone: number; contest: number }; line: string[] }; // `line`: the turns that wait, in order
-export type Clicks = { dots: number[]; boats?: number[]; totals: Record<Colour, number> & Partial<Record<Counted, number>> }; // each dot and each boat packed into one number (see Sea.tsx)
+export type Clicks = { dots: number[]; boats?: number[]; totals: Record<Colour, number> & Partial<Record<Counted, number>>; counts?: Record<string, number> }; // each dot and each boat packed into one number (see Sea.tsx)
 export type Manual = { lines: { step: string; says: string; url: string }[]; readAt: number };
 export type Noted = { before: number; noted: boolean }; // `before`: how many others were stuck there. `noted`: Sentry hears of it
 export interface Desk {
@@ -107,8 +107,8 @@ class StandIn implements Desk {
   bad() { this.end(); void this.bring(); }
   still(_: string, __: boolean, marks: Mark[]) {
     this.marks.push(...marks);
-    const totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0, poster: 0 }; for (const m of this.marks) totals[m.colour]++;
-    this.seen({ dots: [], totals });
+    const totals = { pink: 0, white: 0, green: 0, other: 0, photo: 0, together: 0, apart: 0, poster: 0 }; const counts: Record<string, number> = {}; for (const m of this.marks) if (m.colour in totals) totals[m.colour as keyof typeof totals]++; else counts[m.colour] = (counts[m.colour] ?? 0) + 1;
+    this.seen({ dots: [], totals, counts });
   }
   leave() { this.asked++; this.end(); }
   house() { return () => {}; }

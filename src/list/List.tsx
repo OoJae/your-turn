@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { APART, BOX, FOODS, GUESTS, LETTER, LINE, LOOK, MANUAL, NEAR, NOTES, rowAt, SAY, SKIPPED, SORT, TITLE, TOGETHER, UNDO, type Spot } from "../../lessons/guest-list";
 import { Credits } from "../credits/Credits";
+import { after } from "../../lessons/shelf";
 import type { Pixels } from "../live/compare";
 import type { Snag } from "../live/desk";
 import type { Live } from "../live/live";
@@ -123,7 +124,7 @@ export function List({ film }: { film: Film }) {
   const helper = doing || !(inside || mode === "recording") ? "" : step === "choose" ? "Press “Extend selection” for me" : step === "arrow" ? "Undo it for me" : step === "letter" ? "Press the letter A for me" : step === "sort" ? "Press Sort for me" : "";
   const ring = inside && !hint && !show.back ? (step === "arrow" ? TARGETS.arrow!.ring : nuts ? row(nuts) : mineAt ? row(mineAt) : undefined) : mode === "recording" && step === "apart" ? row(GUESTS.indexOf(FOODS.nuts) + 2) : undefined;
   return (
-    <Frame show={show} talk={talk} title={TITLE} kind={doing === "own hand" ? "list teaching" : "list"} lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${ring.y}`} at={ring} />} next={{ href: "/poster", name: "a word behind a sail" }}
+    <Frame show={show} talk={talk} title={TITLE} kind={doing === "own hand" ? "list teaching" : "list"} lends={!doing} recording={(spot) => void inRecording(spot)} on={ring && <Ring key={`${ring.x} ${ring.y}`} at={ring} />} next={after("list")}
       buttons={doing === "own name" && inside ? <><button form="row14">Write me in</button><button className="quiet" onClick={() => at(undefined)}>Back</button></> : doing && inside ? null : <>
         <Watching show={show} />
         <Ready show={show} />

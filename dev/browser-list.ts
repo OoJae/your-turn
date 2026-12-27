@@ -86,7 +86,7 @@ const checks: Check[] = [
       await v.join(); await friend.hears(task("letter", false)); await v.press("Let your friend click"); await friend.hears(LENT); await friend.click(LETTER); await v.hears(sort(!!p));
     },
   })),
-  { name: "no computer at all", lines: ["never"], says: [LATE, mixed("Hana"), THE_OTHER, WHOLE, NONE, WRAP], play: async (v) => { await recorded(v); await v.hears(NONE, 80_000); await v.press("Finish"); await v.hears(WRAP); const all = await v.page.locator(".credits").innerText(); if (/Daytona|noVNC/.test(all) || !all.includes("in a recording")) throw new Error(`the credits name what never ran: ${all}`); } },
+  { name: "no computer at all", house: true, lines: ["never"], says: [LATE, mixed("Hana"), THE_OTHER, WHOLE, NONE, WRAP], play: async (v) => { await recorded(v); await v.hears(NONE, 80_000); await v.press("Finish"); await v.hears(WRAP); const all = await v.page.locator(".credits").innerText(); if (/Daytona|noVNC/.test(all) || !all.includes("in a recording")) throw new Error(`the credits name what never ran: ${all}`); } },
   { name: "no computer at all, on a small phone", phone: true, size: [375, 553], lines: ["never"], says: [LATE, mixed("Hana"), THE_OTHER, WHOLE], play: recorded },
   { name: "nothing but wrong computers", lines: ["wrong"], says: [LATE, mixed("Hana"), THE_OTHER, WHOLE], play: recorded },
   { name: "a computer that comes late", lines: ["late"], says: [LATE, mixed("Hana"), THE_OTHER, WHOLE, HERE, ...both(false)], play: async (v) => { await recorded(v); await v.hears(HERE); await v.press("Your computer is ready"); await v.hears(TURN); await good(v); } },
