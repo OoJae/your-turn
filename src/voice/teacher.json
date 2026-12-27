@@ -7837,6 +7837,520 @@
     6880,
     7120
    ]
+  },
+  "It was December. Sixty payments, and one question: what for?": {
+   "id": "7e4a51c8c2",
+   "ms": 4392,
+   "words": [
+    0,
+    116,
+    436,
+    836,
+    1556,
+    2116,
+    2356,
+    2596,
+    3636,
+    3876
+   ]
+  },
+  "Here they are, in LibreOffice Calc. Every bus, every coffee, one line each.": {
+   "id": "eeadf2944a",
+   "ms": 5971,
+   "words": [
+    80,
+    320,
+    480,
+    960,
+    1200,
+    2080,
+    2880,
+    3280,
+    3840,
+    4320,
+    4880,
+    5120,
+    5440
+   ]
+  },
+  "This small table adds it all up. But a sum doesn’t say where it went.": {
+   "id": "270e31897c",
+   "ms": 4293,
+   "words": [
+    0,
+    338,
+    578,
+    1058,
+    1218,
+    1378,
+    1618,
+    2178,
+    2338,
+    2498,
+    2818,
+    3218,
+    3458,
+    3618,
+    3858
+   ]
+  },
+  "It’s called a pivot table. I click on it, and choose Insert, Pivot Table.": {
+   "id": "e09bcc5f77",
+   "ms": 5674,
+   "words": [
+    0,
+    178,
+    418,
+    578,
+    898,
+    1938,
+    2178,
+    2338,
+    2498,
+    3058,
+    3298,
+    3938,
+    4738,
+    5138
+   ]
+  },
+  "This is how it’s made. It adds up “Paid”, that’s all it was told.": {
+   "id": "3f5afd1324",
+   "ms": 4617,
+   "words": [
+    0,
+    143,
+    303,
+    463,
+    783,
+    1423,
+    1663,
+    1983,
+    2383,
+    3103,
+    3343,
+    3663,
+    3823,
+    4063
+   ]
+  },
+  "And the box for the rows is empty. So there’s only one line.": {
+   "id": "b6a4075df4",
+   "ms": 3102,
+   "words": [
+    0,
+    98,
+    258,
+    578,
+    658,
+    818,
+    1058,
+    1218,
+    1698,
+    1778,
+    2018,
+    2338,
+    2578
+   ]
+  },
+  "Let’s give it a word.": {
+   "id": "0cecb2e5ad",
+   "ms": 1156,
+   "words": [
+    0,
+    241,
+    321,
+    401,
+    641
+   ]
+  },
+  "Sixty payments, and a small table that only knows the sum.": {
+   "id": "3f19388b8b",
+   "ms": 3890,
+   "words": [
+    80,
+    480,
+    1200,
+    1360,
+    1600,
+    1920,
+    2320,
+    2560,
+    2880,
+    3200,
+    3360
+   ]
+  },
+  "Your computer is taking too long. Drag “What for” into Row Fields, in this recording for now.": {
+   "id": "021a1aa233",
+   "ms": 6602,
+   "words": [
+    0,
+    294,
+    694,
+    854,
+    1254,
+    1494,
+    2614,
+    3094,
+    3494,
+    4054,
+    4214,
+    4454,
+    4934,
+    5174,
+    5574,
+    5974,
+    6134
+   ]
+  },
+  "The recording only knows “What for” and “Where”, in the list on the right, and then OK.": {
+   "id": "8980f419d6",
+   "ms": 5565,
+   "words": [
+    0,
+    242,
+    642,
+    962,
+    1442,
+    1762,
+    2242,
+    2482,
+    2882,
+    3042,
+    3202,
+    3442,
+    3602,
+    3762,
+    4242,
+    4482,
+    5042
+   ]
+  },
+  "What did you buy, and what did it cost?": {
+   "id": "eb3d66c2a0",
+   "ms": 2295,
+   "words": [
+    0,
+    114,
+    274,
+    514,
+    914,
+    1154,
+    1314,
+    1474,
+    1714
+   ]
+  },
+  "It goes on the list. Then I tell the table to look again, because it never does that by itself.": {
+   "id": "29ff77ff03",
+   "ms": 5578,
+   "words": [
+    0,
+    128,
+    368,
+    528,
+    688,
+    1488,
+    1648,
+    1888,
+    2048,
+    2208,
+    2528,
+    2688,
+    3008,
+    3488,
+    3808,
+    4048,
+    4368,
+    4608,
+    4848,
+    5168
+   ]
+  },
+  "There it is, with a line of its own. The table knows as soon as you choose Refresh.": {
+   "id": "5f66bb48ae",
+   "ms": 5138,
+   "words": [
+    30,
+    190,
+    350,
+    670,
+    830,
+    990,
+    1230,
+    1310,
+    1550,
+    2350,
+    2510,
+    2990,
+    3310,
+    3550,
+    3710,
+    3790,
+    4030,
+    4590
+   ]
+  },
+  "Calc saves it for Excel, table and all.": {
+   "id": "29e16f24d9",
+   "ms": 2955,
+   "words": [
+    80,
+    480,
+    800,
+    960,
+    1360,
+    1920,
+    2240,
+    2480
+   ]
+  },
+  "Put your own December in, and the table does the rest.": {
+   "id": "4a2bc6ddd7",
+   "ms": 3063,
+   "words": [
+    0,
+    125,
+    365,
+    765,
+    1085,
+    1405,
+    1565,
+    1725,
+    2125,
+    2365,
+    2525
+   ]
+  },
+  "Your turn. Drag “What for” into the box called Row Fields.": {
+   "id": "7a2c5a335d",
+   "ms": 5173,
+   "words": [
+    80,
+    400,
+    1120,
+    1760,
+    2080,
+    2880,
+    3040,
+    3200,
+    3600,
+    4000,
+    4480
+   ]
+  },
+  "The boxes are as before. Drag “What for” into Row Fields.": {
+   "id": "7fc56dc6b7",
+   "ms": 4821,
+   "words": [
+    0,
+    143,
+    623,
+    943,
+    1343,
+    2063,
+    2623,
+    2943,
+    3663,
+    3823,
+    4143
+   ]
+  },
+  "“What for” is in the list on the right. Hold it, and pull it to the lower left box.": {
+   "id": "1d73f64c41",
+   "ms": 5319,
+   "words": [
+    80,
+    400,
+    800,
+    960,
+    1120,
+    1280,
+    1520,
+    1680,
+    1840,
+    2560,
+    2800,
+    3200,
+    3440,
+    3600,
+    3760,
+    3920,
+    4080,
+    4400,
+    4720
+   ]
+  },
+  "Good. One line for each thing, then.": {
+   "id": "e1407dcce1",
+   "ms": 2534,
+   "words": [
+    80,
+    800,
+    1040,
+    1360,
+    1520,
+    1840,
+    2080
+   ]
+  },
+  "Now press OK.": {
+   "id": "fda28b4ff7",
+   "ms": 1344,
+   "words": [
+    2,
+    242,
+    802
+   ]
+  },
+  "OK is at the lower right of the window.": {
+   "id": "724461db78",
+   "ms": 2386,
+   "words": [
+    160,
+    480,
+    640,
+    800,
+    960,
+    1280,
+    1520,
+    1680,
+    1840
+   ]
+  },
+  "“Where” is the name of the shop. Let’s see what comes of it.": {
+   "id": "98fad5e615",
+   "ms": 3416,
+   "words": [
+    80,
+    480,
+    640,
+    800,
+    960,
+    1120,
+    1360,
+    2160,
+    2480,
+    2640,
+    2800,
+    3040,
+    3200
+   ]
+  },
+  "Thirteen shops. Now I know where I was, but not what for.": {
+   "id": "0d3e4d75c7",
+   "ms": 4664,
+   "words": [
+    0,
+    640,
+    1840,
+    2160,
+    2320,
+    2560,
+    2800,
+    3040,
+    3440,
+    3600,
+    3840,
+    4160
+   ]
+  },
+  "I’ll open the boxes again.": {
+   "id": "0aae1ddf6c",
+   "ms": 1560,
+   "words": [
+    0,
+    133,
+    373,
+    533,
+    1093
+   ]
+  },
+  "Sixty lines are six now. The rent, the food, and in third place a goldfish.": {
+   "id": "29f4f93da8",
+   "ms": 5684,
+   "words": [
+    80,
+    560,
+    880,
+    1040,
+    1440,
+    2000,
+    2160,
+    2640,
+    2800,
+    3440,
+    3600,
+    3840,
+    4160,
+    4640,
+    4800
+   ]
+  },
+  "Gerald has three castles. I had no idea.": {
+   "id": "6542fd60f2",
+   "ms": 3322,
+   "words": [
+    80,
+    480,
+    720,
+    960,
+    2080,
+    2320,
+    2480,
+    2880
+   ]
+  },
+  "Good. One line for each thing, then. The real program did this when we filmed it.": {
+   "id": "463f3dd4ae",
+   "ms": 4922,
+   "words": [
+    80,
+    800,
+    1040,
+    1360,
+    1520,
+    1760,
+    2000,
+    2640,
+    2800,
+    3120,
+    3600,
+    3760,
+    4000,
+    4240,
+    4400,
+    4640
+   ]
+  },
+  "“Where” is the name of the shop. Let’s see what comes of it. The real program did this when we filmed it.": {
+   "id": "ea6f7923e8",
+   "ms": 5990,
+   "words": [
+    80,
+    560,
+    720,
+    880,
+    1040,
+    1200,
+    1440,
+    2080,
+    2320,
+    2480,
+    2720,
+    2960,
+    3120,
+    3680,
+    3840,
+    4160,
+    4640,
+    4880,
+    5040,
+    5280,
+    5440,
+    5760
+   ]
   }
  }
 }

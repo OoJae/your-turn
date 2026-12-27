@@ -4,6 +4,7 @@ import type { Reader } from "./read";
 import { art as birthday } from "./birthday";
 import { art as cards } from "./name-cards";
 import { art as contents } from "./contents";
+import { art as money } from "./money";
 import { art as picture } from "./picture";
 import { art as secret } from "./secret";
 import { art as sign } from "./sign";
@@ -14,4 +15,4 @@ export type Art = {
   /** Without it, the nearest of the filmed pictures is the answer. */
   read?: Reader;
 };
-export const ARTS: Record<string, Art> = { picture, birthday, secret, sign, contents, cards };
+export const ARTS: Record<string, Art> = { picture, birthday, secret, sign, contents, cards, money };

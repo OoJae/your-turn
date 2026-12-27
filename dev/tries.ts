@@ -26,6 +26,15 @@ export const TRIES: Record<string, Tried> = {
       ],
     ],
   },
+  money: {
+    own: "Ọlá’s 2 cinemas 1.012,50", lost: [["drag", 811, 286, 640, 270], ["wait", 0.5]],
+    visitors: [
+      [ // the right word after another one, and then no table at all
+        { name: "the day", want: undefined, do: [["drag", 797, 236, 420, 400]] }, { name: "and what for", want: undefined, do: [["drag", 811, 286, 420, 440]] }, { name: "OK all the same", want: undefined, do: [["click", 917, 577], ["wait", 1]] },
+      ],
+      [{ name: "cancelled", want: undefined, do: [["key", "esc"], ["wait", 0.5]] }],
+    ],
+  },
   sign: {
     own: "20,150 60,60 90,40 100,70 80,140 90,170 130,120 160,90 170,120 165,160 190,170 230,110;60,200 200,186", lost: [["click", 993, 505], ["wait", 0.8], ["drag", 300, 250, 420, 200], ["wait", 0.5]],
     visitors: [

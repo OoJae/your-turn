@@ -44,6 +44,7 @@ const page = (words: string, picture: string, hand: string) => `<style>
 const SHELF: Record<string, { from: Place; hand: Spot; words: string }> = {
   cards: { from: { x: 225, y: 128, w: 700, h: 446 }, hand: [634, 149], words: "One button, and nobody types a name." },
   contents: { from: { x: 0, y: 92, w: 840, h: 535 }, hand: [120, 312], words: "One chapter is missing. Who tells the contents page?" },
+  money: { from: { x: 280, y: 164, w: 700, h: 446 }, hand: [811, 292], words: "Sixty payments, and nobody knows what for." },
   sign: { from: { x: 34, y: 134, w: 700, h: 446 }, hand: [408, 470], words: "One click, and the paper is gone." },
   secret: { from: { x: 215, y: 134, w: 800, h: 510 }, hand: [600, 494], words: "Is it safe to send this to everybody?" },
   birthday: { from: { x: 440, y: 76, w: 840, h: 536 }, hand: [900, 380], words: "One of these lines finds the twins." },

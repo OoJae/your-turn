@@ -13,7 +13,7 @@ const NAMES = ["Maya", "Tunde", "Zoe", "Ada", "Leo", ""];
 /** Folded cards on a table. The last one has no name yet. */
 const Title = () => (
   <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Six folded name cards on a table. Five have names, and the last one is still empty">
-    <rect width="1280" height="720" fill="#d4501a" /><circle cx="640" cy="300" r="430" fill="#e79a2d" /><circle cx="640" cy="300" r="330" fill="#f0bd5a" /><rect y="500" width="1280" height="220" fill="#8e2f14" /><path d="M0 500h1280" stroke="#2e1a10" strokeWidth="8" />
+    <rect width="1280" height="720" fill="#d4501a" /><circle cx="640" cy="262" r="430" fill="#e79a2d" /><circle cx="640" cy="262" r="330" fill="#f0bd5a" /><rect y="262" width="1280" height="458" fill="#8e2f14" /><path d="M0 262h1280" stroke="#2e1a10" strokeWidth="8" />
     {NAMES.map((name, i) => {
       const x = 190 + (i % 3) * 320, y = i < 3 ? 190 : 420;
       return (
