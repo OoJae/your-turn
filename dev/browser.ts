@@ -165,7 +165,7 @@ const checks: Check[] = [
     },
   },
   {
-    name: "own photo: in a second computer", says: [TURN, ...LESSON, WRAP, OWN.pick, OWN.computer, OWN.sending, ...SETS, OWN.yours(false), GONE, OWN.saving, OWN.saved, WRAP],
+    name: "own photo: in a second computer", house: true, says: [TURN, ...LESSON, WRAP, OWN.pick, OWN.computer, OWN.sending, ...SETS, OWN.yours(false), GONE, OWN.saving, OWN.saved, WRAP],
     play: async (v) => {
       await v.lesson(); await v.press("Finish"); await v.page.getByRole("button", { name: "Go again (your last turn today)" }).waitFor();
       await v.press("Bring back your own photo"); await v.photo(); await v.press("Save my photo"); await v.hears(OWN.saved); await v.press("Finish"); await v.page.getByRole("button", { name: "Go again (recording only)" }).waitFor();
@@ -219,7 +219,7 @@ const checks: Check[] = [
     },
   },
   {
-    name: "own photo: never saved, and time runs out in the next turn", says: [TURN, ...LESSON, ...SENT, OWN.yours(false), GONE, WRAP, ...["brighter", "your turn"].map((s) => SAY[s]), TURN, ...LESSON, OWN.pick, "Time’s up."],
+    name: "own photo: never saved, and time runs out in the next turn", house: true, says: [TURN, ...LESSON, ...SENT, OWN.yours(false), GONE, WRAP, ...["brighter", "your turn"].map((s) => SAY[s]), TURN, ...LESSON, OWN.pick, "Time’s up."],
     play: async (v) => { // the lesson's own photo must not come back as theirs
       await v.lesson(); await v.press("Do this to your own photo"); await v.photo(); await v.press("Finish"); await v.press("Go again (your last turn today)"); await v.hears(opening(false), 60_000, 1); await v.page.waitForTimeout(500);
       const early = (await v.page.evaluate(() => (window as any).heads as string[])).filter((h) => h.startsWith("You’ve had your turns")); if (early.length) throw new Error("before the last turn the page says that there is none");
@@ -229,7 +229,7 @@ const checks: Check[] = [
     },
   },
   {
-    name: "own photo: after half a minute in line", says: [TURN, ...LESSON, WRAP, OWN.pick, OWN.computer, "Every computer is busy.", OWN.computer, OWN.sending, ...SETS, OWN.yours(false)],
+    name: "own photo: after half a minute in line", house: true, says: [TURN, ...LESSON, WRAP, OWN.pick, OWN.computer, "Every computer is busy.", OWN.computer, OWN.sending, ...SETS, OWN.yours(false)],
     play: async (v) => { await v.lesson(); await v.press("Finish"); await v.press("Bring back your own photo"); await v.pretend("line", 32_000); await v.take(); await v.hears("Every computer is busy."); await v.hears(OWN.yours(false), 60_000); },
   },
   {
@@ -320,7 +320,7 @@ const checks: Check[] = [
   { name: "a line that breaks while the film still plays", lines: ["cut", ""], says: [TURN, DONE], play: async (v) => { await v.click(SAIL); await v.hears(DONE); if ((await v.calls()) !== 2) throw new Error(`${await v.calls()} calls to the computer, not 2`); } },
   { name: "leaving the page and coming back", says: [TURN, DONE, AWAY], play: async (v) => { await v.click(SAIL); await v.hears(DONE); await v.page.evaluate(() => { dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })); }); await v.hears(AWAY); } },
   {
-    name: "a second tab", says: [TURN, DONE, OTHER],
+    name: "a second tab", house: true, says: [TURN, DONE, OTHER],
     play: async (v) => { await v.click(SAIL); await v.hears(DONE); const tab = new Visitor(await v.page.context().newPage(), false, true); await tab.arrive(); await v.hears(OTHER); await tab.hears(TURN); await tab.click(SAIL); await tab.hears(DONE); },
   },
   { name: "the film breaks off", film: "breaks", ...plain },
@@ -331,7 +331,7 @@ const checks: Check[] = [
   { name: "Convex: silent when the computer is there", convex: '"address"', late: true, ...plain },
   { name: "a wrong computer, then a right one", lines: ["wrong", ""], ...plain },
   { name: "nothing but wrong computers", lines: ["wrong"], says: [LATE, GREEN, CLUE], play: recorded },
-  { name: "no computer at all", lines: ["never"], says: [LATE, GREEN, CLUE, NONE, WRAP], play: async (v) => { await recorded(v); await v.hears(NONE, 80_000); await v.press("Finish"); await v.hears(WRAP); const roll = await v.page.locator(".credits").innerText(); if (/Daytona|noVNC/.test(roll) || !roll.includes("in a recording")) throw new Error(`the credits name what never ran: ${roll}`); } },
+  { name: "no computer at all", house: true, lines: ["never"], says: [LATE, GREEN, CLUE, NONE, WRAP], play: async (v) => { await recorded(v); await v.hears(NONE, 80_000); await v.press("Finish"); await v.hears(WRAP); const roll = await v.page.locator(".credits").innerText(); if (/Daytona|noVNC/.test(roll) || !roll.includes("in a recording")) throw new Error(`the credits name what never ran: ${roll}`); } },
   { name: "a computer that comes late", lines: ["late"], says: [LATE, GREEN, CLUE, HERE, TURN, DONE], play: async (v) => { await recorded(v); await v.hears(HERE); await v.press("Your computer is ready"); await v.hears(TURN); await v.click(SAIL); await v.hears(DONE); } },
   { name: "a line that drops", lines: ["drop"], says: [TURN, DONE, LOST, DONE], play: async (v) => { await v.click(SAIL); await v.hears(DONE); await v.hears(DONE, 20_000, 1); } },
   { name: "a line that dies without a word", lines: ["dead"], says: [TURN, SLOW, LOST, NOTHING], play: async (v) => { await v.click(JACKET); await v.hears(NOTHING); } }, // the pretend computer forgot the click

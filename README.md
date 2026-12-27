@@ -40,7 +40,13 @@ Each one is a problem that people really have, in a free program. In each, the f
 | [Change every slide at once](https://its-your-turn.pages.dev/slides) | LibreOffice Impress | Colour the one slide that nobody sees, and twelve follow | The slides, with a reason of your own |
 | [Take the hiss out of a recording](https://its-your-turn.pages.dev/hiss) | Audacity | Show the program what noise is, press OK, and hear the difference | Your own voice without the hiss |
 
+![Twelve small slides, all of them blue. The teacher says: All twelve. And you coloured only the one that nobody sees.](docs/slides.jpg)
+
 In the last one you hear what the real program plays. A cloud computer has no loudspeaker, so the page watches Audacity's playhead and plays the same second of the same sound ([src/kit/hear.tsx](src/kit/hear.tsx)).
+
+![The wave of a recording in Audacity, without its band of noise. A ring shows the Play button.](docs/hiss.jpg)
+
+Both are real computers, during the tests.
 
 ![Only the names moved. NUTS! now stands beside Hana, with a ring around it, and the teacher says so.](docs/guest-list.jpg)
 
@@ -117,9 +123,11 @@ If you don't click for six seconds, a button appears: "I'm stuck". The teacher t
 | 78 visitors in hidden browsers: mouse, finger, keyboard, Safari's engine, slow and broken lines, silent servers, small phones, photos of their own, sound on, stuck at every step, with a friend | 78 of 78, on pretend computers | `bun run browser` |
 | 60 more with the guest list: both buttons, too many undos, names in other alphabets, a guest overwritten, and the same bad lines | 60 of 60, on pretend computers | `bun run browser-list` |
 | 50 more with the sail: pulls too short and too long, layers in the wrong order, words in other alphabets, two posters, and the same bad lines | 50 of 50, on pretend computers | `bun run browser-poster` |
+| 203 more in the nine newer lessons: wrong answers, their own words and files, small phones, late computers and the same bad lines | 203 of 203, on pretend computers. Three needed a second try, after I had run too many at once on one Mac | `bun run browser-kit picture` |
 | The photo lesson on real computers, for 15 of them | 15 of 15, after I fixed seven faults that only real computers showed | `REAL=1 bun run browser "a mouse"` |
 | The guest list on real computers | 20 of 20 visitors | `REAL=1 bun run browser-list "a mouse"` |
 | The sail on real computers | 17 of 17 visitors, after I fixed one fault that only they showed | `REAL=1 bun run browser-poster "a mouse"` |
+| One visitor in each of the nine newer lessons, on real computers | 9 of 9, after I filmed one lesson again: its saved computer no longer matched the film, so the page turned it away | `REAL=1 bun run browser-kit picture "^a mouse$"` |
 | One turn | About 1 cent of free credit, 3 at most if you stay busy for ten minutes | [convex/budget.ts](convex/budget.ts) |
 
 Speeds were measured by a helper computer in the US, beside the machines. Add your own distance: 80 ms a click inside the US, more from far away. Tests that failed, and what I changed because of them, are in [spike/README.md](spike/README.md).

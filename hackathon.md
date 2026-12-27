@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-tts-1-1 (the teacher's voice, recorded once)
 - **Started:** 2026-12-23T09:36:26Z
-- **Last updated:** 2026-12-27T11:00:00Z
+- **Last updated:** 2026-12-27T16:40:00Z
 
 ## Partner evidence
 
@@ -36,6 +36,7 @@ On real computers, by a helper in the US beside the machines. How to repeat each
 - 78 visitors to the photo lesson in hidden browsers (mouse, finger, keyboard, Safari's engine, slow, broken and silent lines, small phones, photos of their own, sound on, stuck at every step, with a friend): 78 of 78, on pretend computers. Fifteen of them again on real computers: 15 of 15, after I fixed seven faults that only real computers showed.
 - 60 visitors to the guest list in hidden browsers: 60 of 60, on pretend computers. Twenty of them again on real computers: 20 of 20.
 - 50 visitors to the sail in hidden browsers: 50 of 50, on pretend computers. Seventeen of them again on real computers: 17 of 17, after I fixed one fault that only they showed.
+- 203 visitors to the nine newer lessons: 203 of 203, on pretend computers, three of them at the second try. One in each lesson on a real computer: 9 of 9, after I filmed one lesson again.
 
 ## What it can't do yet
 
