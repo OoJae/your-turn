@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-tts-1-1 (the teacher's voice, recorded once)
 - **Started:** 2026-12-23T09:36:26Z
-- **Last updated:** 2026-12-27T10:50:00Z
+- **Last updated:** 2026-12-27T11:00:00Z
 
 ## Partner evidence
 
@@ -85,4 +85,4 @@ Built the third lesson, "Put a word behind a sail". The teacher cuts out a sail 
 
 The hidden visitors found three real faults before anybody else could: "Finish" threw the poster away, a short pull got no answer, and on a phone the arrow lay so low that a thumb hit the frame instead (`src/poster/Poster.tsx`, `src/style.css`, `dev/browser-poster.ts`). Real computers showed a fourth: after a layer is dragged out of the list, GIMP keeps two windows of one dot, and the pile could not be put back (`machine/darkroom.py`).
 
-Filmed a demo video of 1:47 from six visits on real computers, narrated by the page's own teacher (`video/`).
+Filmed a demo video of 1:47 from six visits on real computers, narrated by the page's own teacher (`video/`). All three lessons are online, and a hidden visitor made a poster on the live page.
