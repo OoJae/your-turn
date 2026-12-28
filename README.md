@@ -4,6 +4,8 @@
 
 **Try it: https://its-your-turn.pages.dev** (no sign-in, works on a phone, silent until you switch the sound on)
 
+**Watch it: https://www.youtube.com/watch?v=RANf8IBMu_M** (1:47, with captions; it shows three of the twelve lessons)
+
 ![The film stops. A click on the sail in the film turns the pink photo blue-grey, because it is a real computer now.](docs/your-turn.gif)
 
 ## The first minute
